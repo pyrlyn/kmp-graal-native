@@ -100,3 +100,6 @@ public final class KmpComposeFeature implements Feature {
         }
     }
 }
+// Note on AWT: AWT native library loading on macOS (libawt*, shims, AWT JNI registration) is done by
+// native-image itself since GraalVM 25.4 (oracle/graal#13282). It cannot be done from a user Feature on
+// older releases because NativeLibrarySupport / NativeLibraries are internal, non-exported builder APIs.

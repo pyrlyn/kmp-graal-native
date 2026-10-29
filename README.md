@@ -17,11 +17,11 @@ Feature API and reachability metadata. No Kotlin compiler changes.
     `Compare.kt` (pixel diff).
   - `build.gradle.kts` – `org.graalvm.buildtools.native` with `--features=kmpgraal.KmpComposeFeature`, `-O3`.
 - `scripts/smoke.sh` – end-to-end smoke test.
-- `.tools/` – user-local GraalVM CE 25.0.2 (not system-wide).
+- `.tools/` – user-local GraalVM CE 25.4.4.1.1 (25.0.2 kept for the failure repro), not system-wide.
 
 ## Run
 ```bash
-export GRAALVM_HOME=$PWD/.tools/graalvm-community-openjdk-25.0.2+10.1/Contents/Home
+export GRAALVM_HOME=$PWD/.tools/graalvm-community-25.4.4.1.1+1.1/Contents/Home
 cd sample
 ./gradlew :nativeImage:run --args="app"                 # JVM: official sample window
 ./gradlew :nativeImage:nativeCompile                    # native image, -O3
@@ -32,13 +32,34 @@ cd .. && scripts/smoke.sh            # NI_OPT=default scripts/smoke.sh for the d
 Regenerate metadata: run the JVM build with
 `-agentlib:native-image-agent=config-merge-dir=agent-out` for `render` and `app`, copy the result into META-INF.
 
-## Status (2026-10-29, macOS arm64)
-- JVM: all 16 screenshots render; window opens.
-- Native Image build: PASS (-O3 accepted by GraalVM CE 25.0.2, "optimization level: 3").
-- Native run: FAIL at AWT native library loading, before any Skia rendering:
-  `java.lang.UnsatisfiedLinkError: Can't load library: awt | java.library.path = [.]`
-  from `java.awt.Toolkit.loadLibraries` (via `SwingUtilities.invokeLater` <- `org.jetbrains.skiko.SwingDispatcher`).
-  Skiko's own `libskiko-macos-arm64.dylib` loads (System.load succeeds). GraalVM Native Image does not
-  support AWT on macOS (no AWT JNI libs are produced next to the binary; pointing `java.library.path`
-  at the JDK's `libawt.dylib` does not help). Even offscreen `ImageComposeScene` needs AWT because
-  Compose desktop dispatches via Swing.
+## Status (2026-10-29, macOS arm64, Apple Silicon)
+GraalVM CE **25.4.4.1.1** (Innovation 4, JDK 25.0.4.1.1), user-local in `.tools/` - required.
+
+| check | -O3 | default (-O2) |
+|---|---|---|
+| native-image build | PASS, 1m17s | PASS, 61s |
+| binary size | 131 MiB | 98 MiB |
+| app mode: KMP entry + window process alive 8s | PASS | PASS |
+| 15 deterministic screenshots vs JVM | 15/15 identical | 15/15 identical |
+
+`sample_ChatAppWithScaffold` differs in every run (also JVM vs JVM): the sample itself uses
+`Random` colors, the wall clock and timed messages. O3 vs default: 15/15 identical.
+
+### Why AWT is needed
+Compose Desktop is built on AWT/Swing: `ComposeWindow` is a `JFrame`, Skiko renders through
+`skiko-awt` (`SkiaLayer` is an AWT component), and `Dispatchers.Main` / `postDelayed` use
+`org.jetbrains.skiko.SwingDispatcher` (`SwingUtilities.invokeLater`). Even offscreen
+`ImageComposeScene` goes through it. It cannot be excluded without changing Compose itself.
+
+### The `Can't load library: awt` failure and the fix
+With GraalVM CE 25.0.2 the binary fails with
+`java.lang.UnsatisfiedLinkError: Can't load library: awt | java.library.path = [.]`
+(`java.awt.Toolkit.loadLibraries`). Cause: on Darwin native-image did not copy AWT libraries,
+did not create the `libjvm`/`libjava` shims and did not register AWT JNI
+(`JNIRegistrationAWTSupport` was `@Platforms(LINUX, WINDOWS)`, `afterImageWrite` returned early on Darwin):
+oracle/graal#4124, #13272. A user Feature cannot fix this: the needed APIs
+(`com.oracle.svm.core.jdk.NativeLibrarySupport`, `com.oracle.svm.hosted.c.NativeLibraries`) are not exported,
+and pointing `java.library.path` at the JDK's `libawt.dylib` still fails (its `JNI_OnLoad` expects HotSpot).
+Fixed upstream by oracle/graal#13282 (GR-74511, merged 2026-05); GraalVM CE 25.4.4.1.1 emits
+`libawt*.dylib, libfontmanager, libfreetype, liblcms, libmlib_image, libjavajpeg, libosxapp, libosxui`
+plus `libjvm`/`libjava` shims next to the binary. Ship the whole `nativeCompile/` directory.
