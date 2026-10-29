@@ -32,6 +32,16 @@ cd .. && scripts/smoke.sh            # NI_OPT=default scripts/smoke.sh for the d
 Regenerate metadata: run the JVM build with
 `-agentlib:native-image-agent=config-merge-dir=agent-out` for `render` and `app`, copy the result into META-INF.
 
+## Versions (latest stable as of 2026-10-29)
+GraalVM CE 25.4.4.1.1, Kotlin 2.4.21, Compose Multiplatform 1.12.2 (Skiko 0.150.2), Gradle 9.8.2,
+org.graalvm.buildtools.native 1.1.17, org.graalvm.sdk:nativeimage 25.4.4.1.1.
+Bumped in the sample: `gradle.properties` (kotlin.version, compose.version) and the Gradle wrapper only.
+
+| GraalVM \ Compose | 1.12.0 (Kotlin 2.4.20, Gradle 9.5.0) | 1.12.2 (Kotlin 2.4.21, Gradle 9.8.2) |
+|---|---|---|
+| CE 25.0.2 | FAIL: `Can't load library: awt` | not run |
+| CE 25.4.4.1.1 | PASS (15/15 match) | PASS (15/15 match) - default |
+
 ## Status (2026-10-29, macOS arm64, Apple Silicon)
 GraalVM CE **25.4.4.1.1** (Innovation 4, JDK 25.0.4.1.1), user-local in `.tools/` - required.
 

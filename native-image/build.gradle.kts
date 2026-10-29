@@ -15,7 +15,7 @@ dependencies {
     implementation(compose.material)
     implementation(compose.components.resources)
     // Feature API only at build time (provided by native-image itself).
-    compileOnly("org.graalvm.sdk:nativeimage:25.0.2")
+    compileOnly("org.graalvm.sdk:nativeimage:25.4.4.1.1")
 }
 
 kotlin { jvmToolchain(21) }
