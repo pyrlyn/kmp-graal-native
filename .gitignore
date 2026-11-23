@@ -1,0 +1,8 @@
+.tools/
+**/build/
+**/.gradle/
+**/.kotlin/
+out/
+agent-out/
+*.log
+sample/local.properties
