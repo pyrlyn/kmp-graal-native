@@ -17,6 +17,8 @@ the current sample resolves it directly via a Gradle included build. It is **not
 In an external JVM desktop application with the library available, explicitly select
 `--features=dev.pyrlyn.kmpgraal.ComposeNativeImageFeature` in Native Build Tools. This
 registers Compose/Skiko rules only; keep application reachability metadata in the app.
+Explicit app packages/jar stems register declared members for reflective invocation/access as well
+as queries; default Compose/Skiko reflection rules remain query-only.
 If broad fallback registration is required, subclass and specify explicit Java package
 or application jar stem (sample adapter below):
 

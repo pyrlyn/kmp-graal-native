@@ -33,6 +33,11 @@ public final class RegistrationPolicyTest {
         eq(NONE, policy.classifyClass("sharedish.jar", "MainKt", false));
         eq(NONE, defaults.classifyClass("shared.jar", "MainKt", false));
         eq(JNI_AND_REFLECTION, policy.classifyClass("shared.jar", "org.jetbrains.skia.Canvas", false));
+        eq(true, policy.isApplicationClass("shared-desktop-1.0.jar", "MainKt"));
+        eq(true, policy.isApplicationClass("any.jar", "com.example.app.Foo"));
+        eq(false, policy.isApplicationClass("sharedish.jar", "MainKt"));
+        eq(false, defaults.isApplicationClass("runtime.jar", "androidx.compose.runtime.Composer"));
+        eq(false, defaults.isApplicationClass("skiko.jar", "org.jetbrains.skiko.SkiaLayer"));
         eq(true, defaults.includeResource("libskiko-macos-arm64.dylib"));
         eq(true, defaults.includeResource("native/libskiko-linux-x64.so.sha256"));
         eq(true, defaults.includeResource("skiko-windows-x64.dll"));
