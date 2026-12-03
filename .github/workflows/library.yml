@@ -1,0 +1,57 @@
+name: Library
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  library:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build standalone library and run policy checks
+        run: ./sample/gradlew -p compose-feature --no-daemon --max-workers=2 check jar
+      - name: Inspect library artifact
+        shell: bash
+        run: |
+          set -euo pipefail
+          jar tf compose-feature/build/libs/compose-feature-0.1.0-SNAPSHOT.jar > /tmp/compose-feature-entries.txt
+          grep -Fx 'dev/pyrlyn/kmpgraal/ComposeNativeImageFeature.class' /tmp/compose-feature-entries.txt
+          grep -Fx 'dev/pyrlyn/kmpgraal/RegistrationPolicy.class' /tmp/compose-feature-entries.txt
+          if grep -E '^kmpgraal/|^org/graalvm/|^META-INF/native-image/' /tmp/compose-feature-entries.txt; then
+            echo "Unexpected sample, SDK or sample metadata in library artifact" >&2
+            exit 1
+          fi
+  sample-render:
+    # Real Native Image / Compose rendering, not an interactive GUI test.
+    runs-on: macos-15
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fetch exact baseline GraalVM CE on ephemeral runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          archive="$RUNNER_TEMP/graalvm.tar.gz"
+          curl --fail --location --retry 3 -o "$archive" https://github.com/graalvm/graalvm-ce-builds/releases/download/graal-25.4.4.1.1/graalvm-community-jdk-25i4-25.0.4.1.1_macos-aarch64_bin.tar.gz
+          echo "4ec9932aa4aab1afca0ea31982d32d6f956615c61fe21a227b49756b25adda4f  $archive" | shasum -a 256 -c -
+          mkdir "$RUNNER_TEMP/graalvm"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/graalvm"
+          native_image="$(find "$RUNNER_TEMP/graalvm" -path '*/Contents/Home/bin/native-image' -print -quit)"
+          test -n "$native_image"
+          echo "GRAALVM_HOME=${native_image%/bin/native-image}" >> "$GITHUB_ENV"
+          "$native_image" --version
+      - name: Render and compare Compose sample on Native Image
+        run: scripts/render-smoke.sh

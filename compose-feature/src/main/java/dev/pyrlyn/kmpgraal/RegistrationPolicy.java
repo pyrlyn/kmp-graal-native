@@ -1,0 +1,93 @@
+package dev.pyrlyn.kmpgraal;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+import java.util.regex.Pattern;
+
+/**
+ * Explicit, immutable classpath registration rules for Compose Desktop on Native Image.
+ * For a consumer with application-specific reflection, prefer precise reachability metadata.
+ * Package and jar-wide registration are opt-in conservative fallbacks, not a requirement.
+ */
+public final class RegistrationPolicy {
+    public enum ClassRegistration { NONE, REFLECTION, JNI_AND_REFLECTION }
+
+    private static final Pattern SKIKO_RESOURCE =
+        Pattern.compile("(.*/)?(?:lib)?skiko-[^/]+\\.(dylib|so|dll)(\\.sha256)?");
+    private final List<String> applicationPackages;
+    private final List<String> applicationJars;
+
+    private RegistrationPolicy(List<String> packages, List<String> jars) {
+        applicationPackages = List.copyOf(packages);
+        applicationJars = List.copyOf(jars);
+    }
+
+    /** Compose/Skiko rules only. No application classes selected. */
+    public static RegistrationPolicy defaults() {
+        return new RegistrationPolicy(List.of(), List.of());
+    }
+
+    /** Select classes in an exact Java package or its subpackages. */
+    public RegistrationPolicy withApplicationPackage(String packageName) {
+        Objects.requireNonNull(packageName, "packageName");
+        if (!packageName.matches("[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*")) {
+            throw new IllegalArgumentException("Expected a nonempty Java package: " + packageName);
+        }
+        var next = new ArrayList<>(applicationPackages);
+        next.add(packageName);
+        return new RegistrationPolicy(next, applicationJars);
+    }
+
+    /** Select an app jar by exact filename, or filename stem followed by '-' (e.g. a version). */
+    public RegistrationPolicy withApplicationJarStem(String stem) {
+        Objects.requireNonNull(stem, "stem");
+        if (!stem.matches("[A-Za-z0-9][A-Za-z0-9._-]*") || stem.endsWith(".jar")) {
+            throw new IllegalArgumentException("Expected a jar filename stem: " + stem);
+        }
+        var next = new ArrayList<>(applicationJars);
+        next.add(stem);
+        return new RegistrationPolicy(applicationPackages, next);
+    }
+
+    public boolean isApplicationJar(String jarName) {
+        Objects.requireNonNull(jarName, "jarName");
+        return jarName.endsWith(".jar") && applicationJars.stream().anyMatch(
+            stem -> jarName.equals(stem + ".jar") || jarName.startsWith(stem + "-"));
+    }
+
+    /** Class name is binary (e.g. com.example.Foo$Nested), not a jar entry. */
+    public ClassRegistration classifyClass(String jarName, String className, boolean composePresent) {
+        Objects.requireNonNull(className, "className");
+        if (className.startsWith("org.jetbrains.skiko.") || className.startsWith("org.jetbrains.skia.")) {
+            return ClassRegistration.JNI_AND_REFLECTION;
+        }
+        if (isApplicationJar(jarName) || applicationPackages.stream().anyMatch(p -> className.startsWith(p + "."))) {
+            return ClassRegistration.REFLECTION;
+        }
+        if (composePresent && className.startsWith("androidx.compose.runtime.") && !className.contains("$$")) {
+            return ClassRegistration.REFLECTION;
+        }
+        return ClassRegistration.NONE;
+    }
+
+    /**
+     * Select known Compose/Skiko resources in classpath jars. Compose resource paths are
+     * namespaced by the producing library; consumers can also supply ordinary JSON metadata.
+     */
+    public boolean includeResource(String entryName) {
+        Objects.requireNonNull(entryName, "entryName");
+        return !entryName.endsWith("/") && (
+            SKIKO_RESOURCE.matcher(entryName).matches()
+            || entryName.equals("icudtl.dat")
+            || entryName.startsWith("composeResources/"));
+    }
+
+    /** Multi-release entries are not independent binary class names. */
+    public static String binaryClassName(String entryName) {
+        Objects.requireNonNull(entryName, "entryName");
+        if (!entryName.endsWith(".class") || entryName.startsWith("META-INF/")
+            || entryName.equals("module-info.class") || entryName.endsWith("/module-info.class")) return null;
+        return entryName.substring(0, entryName.length() - 6).replace('/', '.');
+    }
+}

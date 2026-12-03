@@ -36,3 +36,6 @@ include(":jsApp")
 // Added by kmp-graal-native: Native Image wiring module (outside the sample tree)
 include(":nativeImage")
 project(":nativeImage").projectDir = file("../native-image")
+
+// Resolve the standalone Feature library from source; external users use its Maven coordinate.
+includeBuild("../compose-feature")

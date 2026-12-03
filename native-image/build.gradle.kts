@@ -11,6 +11,7 @@ plugins {
 dependencies {
     implementation(project(":desktopApp"))
     implementation(project(":shared"))
+    implementation("dev.pyrlyn.kmpgraal:compose-feature:0.1.0-SNAPSHOT")
     implementation(compose.desktop.currentOs)
     implementation(compose.material)
     implementation(compose.components.resources)

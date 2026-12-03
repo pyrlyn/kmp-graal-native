@@ -3,13 +3,46 @@
 Compose Multiplatform (Kotlin Multiplatform + Skiko/Skia) on GraalVM Native Image using only the
 Feature API and reachability metadata. No Kotlin compiler changes.
 
+## Reusable library (experimental)
+
+The standalone `compose-feature/` Java library separates shared Native Image Feature logic
+from the chat sample. Build and run its registration policy checks with:
+
+```bash
+./sample/gradlew -p compose-feature check jar
+```
+
+It is intended as the hosted dependency `dev.pyrlyn.kmpgraal:compose-feature:0.1.0-SNAPSHOT`;
+the current sample resolves it directly via a Gradle included build. It is **not published** yet.
+In an external JVM desktop application with the library available, explicitly select
+`--features=dev.pyrlyn.kmpgraal.ComposeNativeImageFeature` in Native Build Tools. This
+registers Compose/Skiko rules only; keep application reachability metadata in the app.
+If broad fallback registration is required, subclass and specify explicit Java package
+or application jar stem (sample adapter below):
+
+```java
+import dev.pyrlyn.kmpgraal.ComposeNativeImageFeature;
+import dev.pyrlyn.kmpgraal.RegistrationPolicy;
+
+public final class AppFeature extends ComposeNativeImageFeature {
+    public AppFeature() {
+        super(RegistrationPolicy.defaults().withApplicationPackage("com.example.app"));
+    }
+}
+```
+
+Select the subclass instead of the default Feature; supply the Graal hosted API as
+`compileOnly` if compiling an adapter. The API is hosted at image build time, not
+the Kotlin/Native runtime. The library does not yet bundle audited platform metadata,
+and external native execution is not yet verified. See [research and roadmap](docs/RESEARCH.md).
+
 ## Layout
 - `sample/` – official JetBrains sample `examples/chat` copied verbatim from
   github.com/JetBrains/compose-multiplatform @ f8ca339d8b2ec19b4471ef216181747233363e61.
-  Only change: 3 lines appended to `sample/settings.gradle.kts` to include `:nativeImage`.
-- `native-image/` – added module:
-  - `src/main/java/kmpgraal/KmpComposeFeature.java` – Feature: JNI + reflection for skiko/skia,
-    reflection for sample + compose runtime, resources for `libskiko-*.dylib(.sha256)` and composeResources.
+  Local changes include wiring `:nativeImage` and the standalone Feature library in settings.
+- `compose-feature/` – standalone reusable hosted Java API and registration policy.
+- `native-image/` – sample integration module:
+  - `src/main/java/kmpgraal/KmpComposeFeature.java` – sample-specific adapter for the reusable Feature.
   - `src/main/resources/META-INF/native-image/kmpgraal/kmp-compose/reachability-metadata.json` –
     generated with `native-image-agent` (JVM render + app run).
   - `src/main/kotlin/kmpgraal/` – `Launcher.kt` (modes `app` | `render <dir>` | `compare <a> <b>`),
@@ -42,7 +75,7 @@ Bumped in the sample: `gradle.properties` (kotlin.version, compose.version) and 
 | CE 25.0.2 | FAIL: `Can't load library: awt` | not run |
 | CE 25.4.4.1.1 | PASS (15/15 match) | PASS (15/15 match) - default |
 
-## Status (2026-10-29, macOS arm64, Apple Silicon)
+## Historical prototype status (2026-10-29, macOS arm64, Apple Silicon)
 GraalVM CE **25.4.4.1.1** (Innovation 4, JDK 25.0.4.1.1), user-local in `.tools/` - required.
 
 | check | -O3 | default (-O2) |
