@@ -26,7 +26,7 @@ jobs:
           ./sample/gradlew -p compose-macos-arm64-metadata --no-daemon --max-workers=2 jar
           artifact=compose-macos-arm64-metadata/build/libs/compose-macos-arm64-metadata-0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2.jar
           jar tf "$artifact" > /tmp/platform-metadata-entries.txt
-          grep -Fx 'META-INF/native-image/dev.pyrlyn.kmpgraal/compose-macos-arm64-metadata/reachability-metadata.json' /tmp/platform-metadata-entries.txt
+          grep -Fx 'META-INF/native-image/io.github.pyrlyn/compose-macos-arm64-metadata/reachability-metadata.json' /tmp/platform-metadata-entries.txt
           if grep -E '\.class$|original-macos-arm64-trace' /tmp/platform-metadata-entries.txt; then
             echo "Unexpected code or historical evidence in platform metadata jar" >&2
             exit 1

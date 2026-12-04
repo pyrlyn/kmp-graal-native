@@ -2,7 +2,7 @@ plugins {
     `java-gradle-plugin`
     `maven-publish`
 }
-group = "dev.pyrlyn.kmpgraal"
+group = "io.github.pyrlyn"
 version = libs.versions.kmpGraalNative.get()
 java {
     toolchain { languageVersion.set(JavaLanguageVersion.of(21)) }
@@ -45,7 +45,7 @@ val generateLibraryCoordinates = tasks.register("generateLibraryCoordinates") {
             |    private LibraryCoordinates() {}
             |
             |    static final String LIBRARY_VERSION = "$libraryVersion";
-            |    static final String FEATURE_LIBRARY = "dev.pyrlyn.kmpgraal:compose-feature:" + LIBRARY_VERSION;
+            |    static final String FEATURE_LIBRARY = "io.github.pyrlyn:compose-feature:" + LIBRARY_VERSION;
             |    static final String SDK = "org.graalvm.sdk:nativeimage:$graalSdkVersion";
             |}
             |

@@ -12,7 +12,7 @@ from the chat sample. Build and run its registration policy checks with:
 ./sample/gradlew -p compose-feature check jar
 ```
 
-It is intended as the hosted dependency `dev.pyrlyn.kmpgraal:compose-feature:0.1.0-SNAPSHOT`;
+It is intended as the hosted dependency `io.github.pyrlyn:compose-feature:0.1.0-SNAPSHOT`;
 the current sample resolves it directly via a Gradle included build. It is **not published** yet.
 In an external JVM desktop application with the library available, explicitly select
 `--features=dev.pyrlyn.kmpgraal.ComposeNativeImageFeature` in Native Build Tools. This

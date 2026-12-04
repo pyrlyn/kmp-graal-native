@@ -3,7 +3,7 @@ plugins {
     `maven-publish`
 }
 
-group = "dev.pyrlyn.kmpgraal"
+group = "io.github.pyrlyn"
 version = libs.versions.kmpGraalNative.get()
 
 java {
