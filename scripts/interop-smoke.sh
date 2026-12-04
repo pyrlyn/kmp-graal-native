@@ -14,8 +14,10 @@ jars=("$EXAMPLE/bridge/build/interop-classpath/"*.jar)
 test "${#jars[@]}" -ge 3
 classpath="$(IFS=:; echo "${jars[*]}")"
 mkdir "$RUN_DIR/c-abi"
+# No positional main class: this shared library exposes only its annotated C entrypoints.
+# The Graal JDK25 no-main shared library example also supplies --shared and -o only.
 "$GRAALVM_HOME/bin/native-image" --shared --exact-reachability-metadata --no-fallback \
-    -cp "$classpath" -o "$RUN_DIR/c-abi/kmpinterop" example.Bridge
+    -cp "$classpath" -o "$RUN_DIR/c-abi/kmpinterop"
 test -f "$RUN_DIR/c-abi/kmpinterop.h"
 library=("$RUN_DIR/c-abi/"*kmpinterop.so)
 test "${#library[@]}" = 1
