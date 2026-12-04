@@ -1,0 +1,11 @@
+name: Set up pinned GraalVM CE
+description: >-
+  Downloads the GraalVM CE archive pinned in the repository's mise.toml, verifies
+  its SHA-256 and exports GRAALVM_HOME for later steps. Requires actions/checkout
+  to have run first. Linux and macOS runners only.
+runs:
+  using: composite
+  steps:
+    - name: Download and verify pinned GraalVM CE
+      shell: bash
+      run: bash "$GITHUB_ACTION_PATH/setup-graalvm.sh"

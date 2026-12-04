@@ -7,6 +7,7 @@ version = "0.1.0-SNAPSHOT"
 java {
     toolchain { languageVersion.set(JavaLanguageVersion.of(21)) }
     withSourcesJar()
+    withJavadocJar()
 }
 dependencies {
     implementation("org.graalvm.buildtools:native-gradle-plugin:1.1.17")
@@ -49,6 +50,8 @@ tasks.withType<AbstractArchiveTask>().configureEach {
     isPreserveFileTimestamps = false
     isReproducibleFileOrder = true
 }
+apply(from = rootDir.resolve("../gradle/pom-license.gradle.kts"))
+
 publishing {
     providers.gradleProperty("stagingRepositoryDir").orNull?.let { directory ->
         repositories {
@@ -67,7 +70,6 @@ publishing {
                 url.set("https://github.com/pyrlyn/kmp-graal-native")
                 connection.set("scm:git:https://github.com/pyrlyn/kmp-graal-native.git")
             }
-            // Root project license is intentionally pending owner decision.
         }
     }
 }

@@ -53,19 +53,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Fetch exact baseline GraalVM CE on ephemeral runner
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = arm64
-          archive="$RUNNER_TEMP/graalvm.tar.gz"
-          curl --fail --location --retry 3 -o "$archive" https://github.com/graalvm/graalvm-ce-builds/releases/download/graal-25.4.4.1.1/graalvm-community-jdk-25i4-25.0.4.1.1_macos-aarch64_bin.tar.gz
-          echo "4ec9932aa4aab1afca0ea31982d32d6f956615c61fe21a227b49756b25adda4f  $archive" | shasum -a 256 -c -
-          mkdir "$RUNNER_TEMP/graalvm"
-          tar -xzf "$archive" -C "$RUNNER_TEMP/graalvm"
-          native_image="$(find "$RUNNER_TEMP/graalvm" -path '*/Contents/Home/bin/native-image' -print -quit)"
-          test -n "$native_image"
-          echo "GRAALVM_HOME=${native_image%/bin/native-image}" >> "$GITHUB_ENV"
-          "$native_image" --version
+        uses: ./.github/actions/setup-graalvm
       - name: Trace JVM and render exact reachability Native Image
         env:
           NI_STRICT: '1'

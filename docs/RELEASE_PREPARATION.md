@@ -68,13 +68,21 @@ timestamps.
 
 ## License / NOTICE audit and blockers
 
-The baseline repository has **no root LICENSE or NOTICE** for new Pyrlyn code.
+The project license is the Apache License, Version 2.0. Root `LICENSE` and
+`NOTICE` are added in companion pull requests in this batch. Published module
+POMs (`compose-feature`, `runtime`, the Gradle plugin and its marker, and
+`compose-macos-arm64-metadata`) declare:
+
+- name: The Apache License, Version 2.0
+- url: https://www.apache.org/licenses/LICENSE-2.0.txt
+- distribution: repo
+
 The copied original JetBrains chat sample retains its own
 [sample/LICENSE.txt](../sample/LICENSE.txt), Apache-2.0, including JetBrains
 copyright notice. It remains a sample, not part of the published library jar.
-Do not infer that this inherited sample license also covers new project code.
-The owner must choose/approve the new-code license and copyright notice; no
-license metadata is asserted in candidate POMs until then.
+The Maven group remains `dev.pyrlyn.kmpgraal` (plugin id
+`dev.pyrlyn.kmp-graal-native`); tessera and procwatch use `io.github.pyrlyn`.
+Renaming the group is a separate owner decision and is not done here.
 
 Initial exact direct artifact audit, from their Maven POM declarations:
 
@@ -97,7 +105,10 @@ No standalone native distribution is published by this workflow.
 
 ## Release checklist
 
-- [ ] Owner approves project license, copyright/NOTICE and release coordinates.
+- [x] Project license is Apache-2.0; root LICENSE/NOTICE are in companion PRs;
+      published module POMs declare the license.
+- [ ] Owner approves release coordinates (Maven group is still
+      `dev.pyrlyn.kmpgraal` until a separate decision).
 - [ ] Complete actual transitive and redistributed-file license audit.
 - [ ] Exact-head CI: API baseline, repeated archive bytes, file-Maven POM/JAR
       inspection, actual staged JVM/native consumer and prior runtime/interop,
