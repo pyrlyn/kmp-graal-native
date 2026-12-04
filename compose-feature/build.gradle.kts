@@ -3,8 +3,8 @@ plugins {
     `maven-publish`
 }
 
-group = "dev.pyrlyn.kmpgraal"
-version = "0.1.0-SNAPSHOT"
+group = "io.github.pyrlyn"
+version = libs.versions.kmpGraalNative.get()
 
 java {
     toolchain { languageVersion.set(JavaLanguageVersion.of(21)) }
@@ -14,7 +14,7 @@ java {
 
 dependencies {
     // Hosted only: never put the Graal SDK into the consumer runtime distribution.
-    compileOnly("org.graalvm.sdk:nativeimage:25.4.4.1.1")
+    compileOnly(libs.graal.sdk.nativeimage)
 }
 
 val policyTestSources = sourceSets.create("policyTest") {
@@ -28,7 +28,13 @@ val policyTest = tasks.register<JavaExec>("policyTest") {
     mainClass.set("dev.pyrlyn.kmpgraal.RegistrationPolicyTest")
 }
 
-tasks.check { dependsOn(policyTest) }
+val scannerTest = tasks.register<JavaExec>("scannerTest") {
+    dependsOn(policyTestSources.classesTaskName)
+    classpath = policyTestSources.runtimeClasspath
+    mainClass.set("dev.pyrlyn.kmpgraal.ClasspathJarScannerTest")
+}
+
+tasks.check { dependsOn(policyTest, scannerTest) }
 
 apply(from = rootDir.resolve("../gradle/pom-license.gradle.kts"))
 

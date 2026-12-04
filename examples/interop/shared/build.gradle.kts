@@ -1,4 +1,4 @@
-plugins { kotlin("multiplatform") version "2.4.21" }
+plugins { alias(libs.plugins.kotlinMultiplatform) }
 kotlin {
     jvm("desktopEngine")
     jvmToolchain(21)

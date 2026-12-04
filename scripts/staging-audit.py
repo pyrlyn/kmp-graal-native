@@ -7,10 +7,11 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-GROUP = "dev.pyrlyn.kmpgraal"
+GROUP = "io.github.pyrlyn"
 VERSION = "0.1.0-SNAPSHOT"
 METADATA_VERSION = "0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2"
 PLUGIN_ID = "dev.pyrlyn.kmp-graal-native"
+SHARED_VERSION_CATALOG = ROOT / "gradle/libs.versions.toml"
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
 APACHE_LICENSE = {
     "name": "The Apache License, Version 2.0",
@@ -64,13 +65,13 @@ def prepare_consumer(directory):
                     ignore=shutil.ignore_patterns("build", ".gradle", ".kotlin"))
     # The staged plugin marker and implementation must resolve from the file repository,
     # not Gradle composite-build substitution or the user's ~/.m2.
-    (directory / "settings.gradle.kts").write_text('''pluginManagement {
+    settings = '''pluginManagement {
     repositories {
         maven {
             url = uri(System.getenv("KMP_GRAAL_STAGING_REPO") ?: error("Missing staging repo"))
             content {
                 includeGroup("dev.pyrlyn.kmp-graal-native")
-                includeGroup("dev.pyrlyn.kmpgraal")
+                includeGroup("io.github.pyrlyn")
             }
         }
         gradlePluginPortal()
@@ -81,14 +82,25 @@ dependencyResolutionManagement {
     repositories {
         maven {
             url = uri(System.getenv("KMP_GRAAL_STAGING_REPO") ?: error("Missing staging repo"))
-            content { includeGroup("dev.pyrlyn.kmpgraal") }
+            content { includeGroup("io.github.pyrlyn") }
         }
         mavenCentral()
+    }
+
+    // Same shared version catalog as examples/consumer; the copy lives under out/.
+    versionCatalogs {
+        create("libs") {
+            from(files(SHARED_VERSION_CATALOG))
+        }
     }
 }
 rootProject.name = "staged-kmp-consumer"
 include(":shared", ":launcher", ":plain")
-''', encoding="utf-8")
+'''
+    catalog = SHARED_VERSION_CATALOG.as_posix().replace("\\", "\\\\").replace('"', '\\"')
+    require(settings.count("SHARED_VERSION_CATALOG") == 1, "Unexpected catalog placeholder count")
+    (directory / "settings.gradle.kts").write_text(
+        settings.replace("SHARED_VERSION_CATALOG", f'"{catalog}"'), encoding="utf-8")
     for module in ("launcher", "plain"):
         path = directory / module / "build.gradle.kts"
         source = path.read_text(encoding="utf-8")
@@ -117,7 +129,7 @@ def main():
             "Sample metadata or classes leaked into Feature")
     require("dev/pyrlyn/kmpgraal/runtime/NativeResources.class" in runtime, "Runtime API missing")
     require(not any(e.startswith("META-INF/native-image/") for e in runtime), "App metadata leaked into runtime")
-    require("META-INF/native-image/dev.pyrlyn.kmpgraal/compose-macos-arm64-metadata/reachability-metadata.json" in metadata,
+    require("META-INF/native-image/io.github.pyrlyn/compose-macos-arm64-metadata/reachability-metadata.json" in metadata,
             "Metadata candidate missing")
     require(not any(e.endswith(".class") or "original-macos-arm64-trace" in e for e in metadata),
             "Compiled classes or historical evidence leaked into metadata jar")

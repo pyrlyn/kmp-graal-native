@@ -5,22 +5,22 @@ plugins {
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.composeMultiplatform)
     application
-    id("org.graalvm.buildtools.native") version "1.1.17"
+    alias(libs.plugins.graalvmNative)
 }
 
 dependencies {
     implementation(project(":desktopApp"))
     implementation(project(":shared"))
-    implementation("dev.pyrlyn.kmpgraal:compose-feature:0.1.0-SNAPSHOT")
+    implementation(libs.kmp.graal.native.feature)
     // The traced platform metadata is version/host-specific. Do not include it on other hosts.
     if (System.getProperty("os.name") == "Mac OS X" && System.getProperty("os.arch") == "aarch64") {
-        runtimeOnly("dev.pyrlyn.kmpgraal:compose-macos-arm64-metadata:0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2")
+        runtimeOnly(libs.compose.macos.arm64.metadata)
     }
     implementation(compose.desktop.currentOs)
     implementation(compose.material)
     implementation(compose.components.resources)
     // Feature API only at build time (provided by native-image itself).
-    compileOnly("org.graalvm.sdk:nativeimage:25.4.4.1.1")
+    compileOnly(libs.graal.sdk.nativeimage)
 }
 
 kotlin { jvmToolchain(21) }

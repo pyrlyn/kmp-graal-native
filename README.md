@@ -12,7 +12,7 @@ from the chat sample. Build and run its registration policy checks with:
 ./sample/gradlew -p compose-feature check jar
 ```
 
-It is intended as the hosted dependency `dev.pyrlyn.kmpgraal:compose-feature:0.1.0-SNAPSHOT`;
+It is intended as the hosted dependency `io.github.pyrlyn:compose-feature:0.1.0-SNAPSHOT`;
 the current sample resolves it directly via a Gradle included build. It is **not published** yet.
 In an external JVM desktop application with the library available, explicitly select
 `--features=dev.pyrlyn.kmpgraal.ComposeNativeImageFeature` in Native Build Tools. This
@@ -105,6 +105,23 @@ Published modules (`compose-feature`, `runtime`, `gradle-plugin`) also attach a 
 (`withJavadocJar()`), staged next to the binary and sources jars. The resource-only
 `compose-macos-arm64-metadata` artifact has no Java sources and publishes no javadoc.
 
+## Tests
+
+All tests are plain `main()`-style Java checks (no test framework dependency) and run as part of
+`check`:
+
+```bash
+./sample/gradlew -p compose-feature check   # policyTest (RegistrationPolicy) + scannerTest (classpath jar scanning)
+./sample/gradlew -p runtime check           # runtimeTest
+./sample/gradlew -p gradle-plugin check     # pluginTest (Gradle TestKit functional checks of the plugin)
+```
+
+`scannerTest` exercises the package-private `ClasspathJarScanner`, which selects resource and
+class entries from classpath jars before `ComposeNativeImageFeature` registers them with the
+Native Image hosted APIs. `pluginTest` uses Gradle TestKit (part of Gradle itself) with throwaway
+builds under `gradle-plugin/build/testkit` and an isolated Gradle user home there; it checks the
+plugin's dependencies, tasks, Native Image build arguments, KMP target wiring and validation errors.
+
 ## Layout
 - `sample/` – official JetBrains sample `examples/chat` copied verbatim from
   github.com/JetBrains/compose-multiplatform @ f8ca339d8b2ec19b4471ef216181747233363e61.
@@ -143,6 +160,26 @@ GraalVM CE 25.4.4.1.1, Kotlin 2.4.21, Compose Multiplatform 1.12.2 (Skiko 0.150.
 org.graalvm.buildtools.native 1.1.17, org.graalvm.sdk:nativeimage 25.4.4.1.1.
 Bumped in the sample: `gradle.properties` (kotlin.version, compose.version) and the Gradle wrapper only.
 
+Dependency, plugin and library versions live in one shared Gradle version catalog,
+[`gradle/libs.versions.toml`](gradle/libs.versions.toml). Each build (the library modules,
+`examples/*` and `sample/`, which also builds `native-image/`) imports it as `libs` in its
+`settings.gradle.kts`:
+
+```kotlin
+dependencyResolutionManagement {
+    versionCatalogs {
+        create("libs") {
+            from(files("../gradle/libs.versions.toml"))
+        }
+    }
+}
+```
+
+Build scripts then use `libs.*` accessors, and published module versions are
+`version = libs.versions.kmpGraalNative.get()`. The Gradle plugin's public constants
+`FEATURE_LIBRARY` and `SDK` are filled from the same catalog by the
+`generateLibraryCoordinates` task, so they contain no hardcoded version. Bump versions in the
+catalog (and the Gradle wrapper) only.
 ### Tool pins in `mise.toml`
 
 The root [`mise.toml`](mise.toml) records the tool versions this repository uses:
