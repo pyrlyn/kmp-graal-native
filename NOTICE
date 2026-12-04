@@ -1,0 +1,9 @@
+kmp-graal-native
+Copyright 2026 Ivan Tuhai
+
+This repository's sample/ directory contains code from the JetBrains
+Compose Multiplatform chat example
+(https://github.com/JetBrains/compose-multiplatform, commit
+f8ca339d8b2ec19b4471ef216181747233363e61), licensed under the Apache
+License, Version 2.0.
+Copyright 2020-2021 JetBrains s.r.o. and respective authors and developers.
