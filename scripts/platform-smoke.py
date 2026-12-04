@@ -46,7 +46,34 @@ def gradle(*args):
     return run(command, cwd=SAMPLE)
 
 
-def window(args, label, timeout=60):
+def sample_timed_out_child(proc, output):
+    """Darwin diagnostic only; inspect the exact child this harness launched."""
+    if platform.system() != "Darwin" or output is None or proc.poll() is not None:
+        return
+    sample = Path("/usr/bin/sample")
+    if not sample.is_file():
+        print("Darwin sample tool unavailable", flush=True)
+        return
+    try:
+        result = subprocess.run([str(sample), str(proc.pid), "3", "1", "-file", str(output)],
+                                timeout=12, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, encoding="utf-8", errors="replace")
+        print(f"Darwin sample exit={result.returncode}: {result.stdout}", flush=True)
+        if output.is_file():
+            lines = output.read_text(encoding="utf-8", errors="replace").splitlines()
+            # Preserve the report locally; print a bounded portion of the call graph
+            # and enough stacks to distinguish main-thread/EDT AppKit waits.
+            print("\n".join(lines[:180]), flush=True)
+            keys = ("com.apple.main-thread", "AWT-EventQueue", "MTLGraphicsConfig",
+                    "CGLGraphicsConfig", "CFRunLoop", "performSelector", "_NSThreadPerformInfo")
+            indexes = {i for n, line in enumerate(lines) if any(k in line for k in keys)
+                       for i in range(max(180, n - 3), min(len(lines), n + 8))}
+            print("\n".join(lines[i] for i in sorted(indexes)[:160]), flush=True)
+    except (OSError, subprocess.TimeoutExpired) as error:
+        print(f"Darwin sample failed: {error}", flush=True)
+
+
+def window(args, label, timeout=60, diagnostic=None):
     """Measure process start to actual window.isShowing marker, require clean exit."""
     begin = time.perf_counter()
     proc = subprocess.Popen(
@@ -67,6 +94,7 @@ def window(args, label, timeout=60):
         try:
             code = proc.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
+            sample_timed_out_child(proc, diagnostic)
             proc.terminate()
             try:
                 proc.wait(timeout=5)
@@ -166,7 +194,6 @@ def main():
     window_args = [*strict]
     if java_home is not None:
         window_args.append(f"-Djava.home={java_home}")
-    native_start = window([*window_args, "window-smoke"], "native-window")
     files = [p for p in relocated.rglob("*") if p.is_file()]
     metrics = {
         "host": platform.system(), "machine": platform.machine(), "display": args.display,
@@ -175,10 +202,16 @@ def main():
         "distribution_bytes": sum(p.stat().st_size for p in files),
         "distribution_file_count": len(files),
         "distribution_files": sorted(str(p.relative_to(relocated)) for p in files),
-        "jvm_window_shown_s": round(jvm_start, 3), "native_window_shown_s": round(native_start, 3),
+        "jvm_window_shown_s": round(jvm_start, 3),
         "deterministic_matches": 15, "inventory": 16,
         "metadata": "fresh host-specific app trace; strict build/runtime",
     }
+    # Record offscreen evidence even if the subsequent GUI gate times out.
+    print("OFFSCREEN_METRICS " + json.dumps(metrics, sort_keys=True), flush=True)
+    (directory / "offscreen-metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+    native_start = window([*window_args, "window-smoke"], "native-window",
+                          diagnostic=directory / "native-window-sample.txt")
+    metrics["native_window_shown_s"] = round(native_start, 3)
     (directory / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     print("PLATFORM_METRICS " + json.dumps(metrics, sort_keys=True), flush=True)
     print("PASS: relocated native render and real self-closing AWT window; not interactive user-desktop coverage")

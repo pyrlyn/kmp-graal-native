@@ -85,3 +85,31 @@ The first x64 JVM window logged a missing GL context before loading a fallback;
 the next run is intentionally a software-rendered virtual-display test, not a
 test of hardware accelerated OpenGL. The marker and strict equality gates are
 unchanged. macOS and Windows continue with their host-default rendering.
+
+## Second actual matrix (JAWT + EGL corrections)
+
+Run [47260478155](https://github.com/pyrlyn/kmp-graal-native/actions/runs/47260478155)
+at `9895e60` passed the full gate on Windows x64, Linux x64 and Linux ARM64:
+strict native 16-file inventory / 15 deterministic matches, relocated JAWT
+sidecars, actual WINDOW_SHOWN and normal disposal. Linux used explicit software
+compatibility under virtual Xvfb; Windows used host-default render selection.
+
+| Host | Native compile wall s | Executable bytes | Distribution bytes (11 files) | JVM window shown s | Native window shown s |
+|---|---:|---:|---:|---:|---:|
+| Windows x64 | 207.898 | 90,116,096 | 93,950,456 | 1.047 | 0.203 |
+| Linux x64 | 254.061 | 97,519,872 | 101,832,984 | 1.162 | 0.123 |
+| Linux ARM64 | 190.033 | 95,488,120 | 99,921,520 | 1.043 | 0.106 |
+
+macOS ARM64 again passed native offscreen 15/15 and JVM window. Native window
+reached WINDOW_APPLICATION_ENTER but timed out before WINDOW_CONTENT. This is
+consistent with the upstream [Darwin AWT/Swing event-loop hang #13994](https://github.com/oracle/graal/issues/13994):
+native main thread does not pump AppKit CFRunLoop while the EDT waits for it.
+The [proposed Graal fix #13996](https://github.com/oracle/graal/pull/13996) is open;
+the issue's application workaround uses internal JDK methods and may need forced
+`Runtime.halt(0)`, which is **not** a valid clean-exit solution here.
+
+Next run captures a bounded native call-stack sample only for the directly
+launched Darwin child on timeout, then terminates it and retains the failure.
+Offscreen metrics are recorded before the window gate so partial native render
+evidence is not lost. No skip, forced successful exit, or default GUI support
+claim; the macOS native window remains blocked pending evidence.
