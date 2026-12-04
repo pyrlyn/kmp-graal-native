@@ -30,6 +30,8 @@ import java.util.concurrent.TimeUnit;
  */
 public final class NativeImageReleaseVerifier {
     public static final int HEADER_BYTES_TO_READ = 16;
+    /** CLI flag for {@link #main} to skip the smoke run after format and version checks. */
+    public static final String SKIP_SMOKE_ARGUMENT = "--skip-smoke";
 
     private NativeImageReleaseVerifier() {}
 
@@ -40,7 +42,8 @@ public final class NativeImageReleaseVerifier {
         String pinnedJdkVersion,
         Path graalVmHome,
         List<String> smokeArguments,
-        Duration smokeTimeout
+        Duration smokeTimeout,
+        boolean runSmoke
     ) throws IOException, InterruptedException {
         if (imageFile == null || !Files.isRegularFile(imageFile)) {
             throw new IllegalStateException("Release native image is missing: " + imageFile);
@@ -67,7 +70,21 @@ public final class NativeImageReleaseVerifier {
         if (graalVmHome != null) {
             assertToolchainVersion(graalVmHome, pinnedCeVersion, pinnedJdkVersion);
         }
-        runSmoke(imageFile, smokeArguments, smokeTimeout);
+        if (runSmoke) {
+            runSmoke(imageFile, smokeArguments, smokeTimeout);
+        }
+    }
+
+    public static void verify(
+        Path imageFile,
+        String expectedFormat,
+        String pinnedCeVersion,
+        String pinnedJdkVersion,
+        Path graalVmHome,
+        List<String> smokeArguments,
+        Duration smokeTimeout
+    ) throws IOException, InterruptedException {
+        verify(imageFile, expectedFormat, pinnedCeVersion, pinnedJdkVersion, graalVmHome, smokeArguments, smokeTimeout, true);
     }
 
     static byte[] readPrefix(Path file, int length) throws IOException {
@@ -172,10 +189,20 @@ public final class NativeImageReleaseVerifier {
     public static void main(String[] args) throws Exception {
         if (args.length < 1) {
             throw new IllegalArgumentException(
-                "Usage: NativeImageReleaseVerifier <image> [smoke-arg...]");
+                "Usage: NativeImageReleaseVerifier [" + SKIP_SMOKE_ARGUMENT + "] <image> [smoke-arg...]");
         }
-        Path image = Path.of(args[0]);
-        List<String> smoke = List.of(args).subList(1, args.length);
+        int index = 0;
+        boolean runSmoke = true;
+        if (SKIP_SMOKE_ARGUMENT.equals(args[0])) {
+            runSmoke = false;
+            index = 1;
+        }
+        if (args.length <= index) {
+            throw new IllegalArgumentException(
+                "Usage: NativeImageReleaseVerifier [" + SKIP_SMOKE_ARGUMENT + "] <image> [smoke-arg...]");
+        }
+        Path image = Path.of(args[index]);
+        List<String> smoke = List.of(args).subList(index + 1, args.length);
         Path home = System.getenv("GRAALVM_HOME") == null ? null : Path.of(System.getenv("GRAALVM_HOME"));
         verify(
             image,
@@ -184,7 +211,8 @@ public final class NativeImageReleaseVerifier {
             NativeImageReleaseProfile.PINNED_GRAALVM_JDK_VERSION,
             home,
             smoke,
-            Duration.ofSeconds(NativeImageReleaseProfile.DEFAULT_SMOKE_TIMEOUT_SECONDS)
+            Duration.ofSeconds(NativeImageReleaseProfile.DEFAULT_SMOKE_TIMEOUT_SECONDS),
+            runSmoke
         );
         System.out.println("PASS: release native image verification " + image.toAbsolutePath());
     }

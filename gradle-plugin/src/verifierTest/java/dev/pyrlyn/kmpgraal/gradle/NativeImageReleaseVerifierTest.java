@@ -77,11 +77,6 @@ public final class NativeImageReleaseVerifierTest {
         isTrue(flags.contains("-O" + NativeImageReleaseProfile.SIZE_OPTIMIZATION_LEVEL), "has -Os");
         isTrue(flags.contains("--gc=" + NativeImageReleaseProfile.SERIAL_GC_NAME), "has serial gc");
         isTrue(flags.stream().anyMatch(a -> a.startsWith("-H:BuildOutputJSONFile=")), "has build-output JSON");
-        eq("app.exe", KmpGraalNativePlugin.imageFileNameForHost("app").endsWith(".exe")
-            && System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).contains("windows")
-            ? KmpGraalNativePlugin.imageFileNameForHost("app")
-            : (System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).contains("windows") ? "app.exe" : "app"));
-        // Explicit host-independent assertion of the helper's Windows suffix rule via the raw name.
         if (System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT).contains("windows")) {
             eq("app.exe", KmpGraalNativePlugin.imageFileNameForHost("app"));
         } else {
