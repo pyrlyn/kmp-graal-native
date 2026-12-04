@@ -15,6 +15,8 @@ val runtimeTest = tasks.register<JavaExec>("runtimeTest") {
     mainClass.set("dev.pyrlyn.kmpgraal.runtime.RuntimeTest")
 }
 tasks.check { dependsOn(runtimeTest) }
+apply(from = rootDir.resolve("../gradle/pom-license.gradle.kts"))
+
 publishing {
     publications {
         create<MavenPublication>("runtime") { from(components["java"]) }
@@ -45,7 +47,6 @@ publishing {
                 url.set("https://github.com/pyrlyn/kmp-graal-native")
                 connection.set("scm:git:https://github.com/pyrlyn/kmp-graal-native.git")
             }
-            // Root project license is intentionally pending owner decision.
         }
     }
 }
