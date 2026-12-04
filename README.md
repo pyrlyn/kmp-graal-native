@@ -17,6 +17,8 @@ the current sample resolves it directly via a Gradle included build. It is **not
 In an external JVM desktop application with the library available, explicitly select
 `--features=dev.pyrlyn.kmpgraal.ComposeNativeImageFeature` in Native Build Tools. This
 registers Compose/Skiko rules only; keep application reachability metadata in the app.
+Explicit app packages/jar stems register declared members for reflective invocation/access as well
+as queries; default Compose/Skiko reflection rules remain query-only.
 If broad fallback registration is required, subclass and specify explicit Java package
 or application jar stem (sample adapter below):
 
@@ -36,11 +38,60 @@ Select the subclass instead of the default Feature; supply the Graal hosted API 
 the Kotlin/Native runtime. The library does not yet bundle audited platform metadata,
 and external native execution is not yet verified. See [research and roadmap](docs/RESEARCH.md).
 
+## Gradle integration (experimental, composite build)
+
+A convention plugin now wires Native Build Tools to an existing Kotlin JVM target.
+It deliberately uses a **separate JVM launcher module**, which avoids applying Gradle's
+Java/application plugin to the Kotlin Multiplatform project itself.
+
+In an independent Gradle consumer, include the two source builds from an available checkout
+until Maven publication is ready:
+
+```kotlin
+// settings.gradle.kts
+pluginManagement { includeBuild("/path/to/kmp-graal-native/gradle-plugin") }
+includeBuild("/path/to/kmp-graal-native/compose-feature")
+include(":shared", ":launcher")
+```
+
+Keep your existing KMP target, e.g. `kotlin { jvm("desktopEngine") }`. In the launcher:
+
+```kotlin
+plugins { id("dev.pyrlyn.kmp-graal-native") }
+kmpGraalNative {
+    targetProject.set(":shared")      // explicit KMP producer project
+    jvmTarget.set("desktopEngine")   // exact existing JVM target name
+    mainClass.set("example.MainKt")
+    imageName.set("my-native-app")
+    optimization.set("1")           // default, 0, 1, 2, or 3
+    // featureClass.set("example.AppFeature") // optional app-owned Feature subclass
+}
+```
+
+Run:
+
+```bash
+./gradlew :launcher:run
+GRAALVM_HOME=/path/to/pinned/graalvm ./gradlew :launcher:nativeCompile
+./launcher/build/native/nativeCompile/my-native-app
+```
+
+Set neither `targetProject` nor `jvmTarget` for an ordinary Java/JVM launcher that
+contains its own application sources; `composeFeature.set(false)` disables the hosted
+Compose library for a plain app. The plugin requires a user-provided GraalVM installation;
+it does not download a toolchain. Supported API and exact version tuple are experimental.
+
+See [independent consumer fixture](examples/consumer), or run `scripts/consumer-smoke.sh jvm`
+for JVM plus configuration-negative checks; use `native` with GraalVM to build/run both
+real Native Image executables. This fixture is not Compose Desktop rendering; the separate
+chat sample render workflow continues to cover the Compose/Skiko stack.
+
 ## Layout
 - `sample/` – official JetBrains sample `examples/chat` copied verbatim from
   github.com/JetBrains/compose-multiplatform @ f8ca339d8b2ec19b4471ef216181747233363e61.
   Local changes include wiring `:nativeImage` and the standalone Feature library in settings.
 - `compose-feature/` – standalone reusable hosted Java API and registration policy.
+- `gradle-plugin/` – JVM launcher integration plugin; `examples/consumer/` tests its independent use.
 - `native-image/` – sample integration module:
   - `src/main/java/kmpgraal/KmpComposeFeature.java` – sample-specific adapter for the reusable Feature.
   - `src/main/resources/META-INF/native-image/kmpgraal/kmp-compose/reachability-metadata.json` –

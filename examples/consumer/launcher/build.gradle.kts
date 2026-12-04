@@ -1,0 +1,16 @@
+plugins { id("dev.pyrlyn.kmp-graal-native") }
+java { toolchain { languageVersion.set(JavaLanguageVersion.of(21)) } }
+
+kmpGraalNative {
+    targetProject.set(":shared")
+    if (!providers.gradleProperty("missingTargetName").isPresent) {
+        jvmTarget.set("desktopEngine")
+    }
+    mainClass.set("example.MainKt")
+    imageName.set("kmp-example")
+    featureClass.set("example.AppFeature")
+    optimization.set("1")
+}
+if (providers.gradleProperty("conflictingMain").isPresent) {
+    application { mainClass.set("example.WrongMain") }
+}

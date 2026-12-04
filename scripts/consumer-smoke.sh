@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Independent composite Gradle consumer, no publishing to the user's Maven cache.
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+CONSUMER="$ROOT/examples/consumer"
+mkdir -p "$ROOT/out"
+RUN_DIR="$(mktemp -d "$ROOT/out/consumer-smoke.XXXXXX")"
+gradle() {
+    "$ROOT/sample/gradlew" -p "$CONSUMER" --no-daemon --max-workers="${GRADLE_WORKERS:-2}" "-Dorg.gradle.jvmargs=-Xmx${GRADLE_HEAP:-1536m}" "$@"
+}
+gradle -q :launcher:run --args=example.ReflectiveMessage > "$RUN_DIR/launcher.jvm"
+grep -Fx 'Hello, KMP! desktopEngine' "$RUN_DIR/launcher.jvm"
+gradle -q :plain:run > "$RUN_DIR/plain.jvm"
+grep -Fx 'Hello, JVM!' "$RUN_DIR/plain.jvm"
+for spec in 'missingTargetName:Set both kmpGraalNative.targetProject and jvmTarget' 'conflictingMain:application.mainClass conflicts'; do
+    property="${spec%%:*}"
+    expected="${spec#*:}"
+    if gradle -q -P"$property" help > "$RUN_DIR/$property.log" 2>&1; then
+        echo "Expected configuration failure: $property" >&2
+        exit 1
+    fi
+    grep -F "$expected" "$RUN_DIR/$property.log"
+done
+if [ "${1:-jvm}" = native ]; then
+    : "${GRAALVM_HOME:?Supply the pinned GraalVM CE installation}"
+    gradle :launcher:nativeCompile :plain:nativeCompile
+    "$CONSUMER/launcher/build/native/nativeCompile/kmp-example" example.ReflectiveMessage > "$RUN_DIR/launcher.native"
+    "$CONSUMER/plain/build/native/nativeCompile/plain-example" > "$RUN_DIR/plain.native"
+    test "$(cat "$RUN_DIR/launcher.native")" = 'Hello, KMP! desktopEngine'
+    test "$(cat "$RUN_DIR/plain.native")" = 'Hello, JVM!'
+    grep -Fx 'Hello, KMP! desktopEngine' "$RUN_DIR/launcher.native"
+    grep -Fx 'Hello, JVM!' "$RUN_DIR/plain.native"
+fi
+echo "PASS: independent KMP custom-JVM and plain JVM consumer, ${1:-jvm} mode"

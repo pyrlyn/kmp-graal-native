@@ -60,6 +60,14 @@ public class ComposeNativeImageFeature implements Feature {
                         RuntimeReflection.registerAllDeclaredConstructors(type);
                         RuntimeReflection.registerAllDeclaredMethods(type);
                         RuntimeReflection.registerAllDeclaredFields(type);
+                        // The bulk RuntimeReflection calls above register member queries, not invocation.
+                        // Keep defaults query-only. Only explicitly opted-in app classes get declared
+                        // executable invocation and field access; prefer precise app metadata when possible.
+                        if (policy.isApplicationClass(file.getName(), className)) {
+                            RuntimeReflection.register(type.getDeclaredConstructors());
+                            RuntimeReflection.register(type.getDeclaredMethods());
+                            RuntimeReflection.register(type.getDeclaredFields());
+                        }
                         reflection++;
                         if (selection == RegistrationPolicy.ClassRegistration.JNI_AND_REFLECTION) {
                             RuntimeJNIAccess.register(type);

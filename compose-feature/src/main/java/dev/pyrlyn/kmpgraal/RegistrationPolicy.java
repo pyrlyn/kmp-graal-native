@@ -56,13 +56,22 @@ public final class RegistrationPolicy {
             stem -> jarName.equals(stem + ".jar") || jarName.startsWith(stem + "-"));
     }
 
+    /**
+     * Explicitly opted-in application class. Unlike the default runtime query rules,
+     * these classes also permit reflective invocation/access of their declared members.
+     */
+    public boolean isApplicationClass(String jarName, String className) {
+        Objects.requireNonNull(className, "className");
+        return isApplicationJar(jarName) || applicationPackages.stream().anyMatch(p -> className.startsWith(p + "."));
+    }
+
     /** Class name is binary (e.g. com.example.Foo$Nested), not a jar entry. */
     public ClassRegistration classifyClass(String jarName, String className, boolean composePresent) {
         Objects.requireNonNull(className, "className");
         if (className.startsWith("org.jetbrains.skiko.") || className.startsWith("org.jetbrains.skia.")) {
             return ClassRegistration.JNI_AND_REFLECTION;
         }
-        if (isApplicationJar(jarName) || applicationPackages.stream().anyMatch(p -> className.startsWith(p + "."))) {
+        if (isApplicationClass(jarName, className)) {
             return ClassRegistration.REFLECTION;
         }
         if (composePresent && className.startsWith("androidx.compose.runtime.") && !className.contains("$$")) {
