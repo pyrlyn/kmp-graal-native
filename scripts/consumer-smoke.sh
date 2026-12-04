@@ -26,7 +26,12 @@ for spec in 'missingTargetName:Set both kmpGraalNative.targetProject and jvmTarg
 done
 if [ "${1:-jvm}" = native ]; then
     : "${GRAALVM_HOME:?Supply the pinned GraalVM CE installation}"
-    gradle :launcher:nativeCompile :plain:nativeCompile
+    PROFILE="${NI_PROFILE:-default}"
+    PROFILE_PROPS=()
+    if [ "$PROFILE" = release ]; then
+        PROFILE_PROPS=(-PkmpGraalNativeProfile=release)
+    fi
+    gradle ${PROFILE_PROPS[@]+"${PROFILE_PROPS[@]}"} :launcher:nativeCompile :plain:nativeCompile
     "$CONSUMER/launcher/build/native/nativeCompile/kmp-example" example.ReflectiveMessage > "$RUN_DIR/launcher.native"
     "$CONSUMER/plain/build/native/nativeCompile/plain-example" > "$RUN_DIR/plain.native"
     printf '%s\n' 'Hello, KMP! desktopEngine' 'RUNTIME=native-executable' 'RESOURCE_CLEANUP=ok' > "$RUN_DIR/launcher.expected"
@@ -36,5 +41,10 @@ if [ "${1:-jvm}" = native ]; then
     grep -Fx 'RUNTIME=native-executable' "$RUN_DIR/launcher.native"
     grep -Fx 'RESOURCE_CLEANUP=ok' "$RUN_DIR/launcher.native"
     grep -Fx 'Hello, JVM!' "$RUN_DIR/plain.native"
+fi
+if [ "${1:-jvm}" = native ]; then
+    LAUNCHER_BYTES="$(wc -c < "$CONSUMER/launcher/build/native/nativeCompile/kmp-example" | tr -d ' ')"
+    PLAIN_BYTES="$(wc -c < "$CONSUMER/plain/build/native/nativeCompile/plain-example" | tr -d ' ')"
+    printf 'EXECUTABLE_BYTES_LAUNCHER=%s EXECUTABLE_BYTES_PLAIN=%s PROFILE=%s\n'         "$LAUNCHER_BYTES" "$PLAIN_BYTES" "${NI_PROFILE:-default}"
 fi
 echo "PASS: independent KMP custom-JVM and plain JVM consumer, ${1:-jvm} mode"
