@@ -139,6 +139,27 @@ GraalVM CE 25.4.4.1.1, Kotlin 2.4.21, Compose Multiplatform 1.12.2 (Skiko 0.150.
 org.graalvm.buildtools.native 1.1.17, org.graalvm.sdk:nativeimage 25.4.4.1.1.
 Bumped in the sample: `gradle.properties` (kotlin.version, compose.version) and the Gradle wrapper only.
 
+Dependency, plugin and library versions live in one shared Gradle version catalog,
+[`gradle/libs.versions.toml`](gradle/libs.versions.toml). Each build (the library modules,
+`examples/*` and `sample/`, which also builds `native-image/`) imports it as `libs` in its
+`settings.gradle.kts`:
+
+```kotlin
+dependencyResolutionManagement {
+    versionCatalogs {
+        create("libs") {
+            from(files("../gradle/libs.versions.toml"))
+        }
+    }
+}
+```
+
+Build scripts then use `libs.*` accessors, and published module versions are
+`version = libs.versions.kmpGraalNative.get()`. The Gradle plugin's public constants
+`FEATURE_LIBRARY` and `SDK` are filled from the same catalog by the
+`generateLibraryCoordinates` task, so they contain no hardcoded version. Bump versions in the
+catalog (and the Gradle wrapper) only.
+
 | GraalVM \ Compose | 1.12.0 (Kotlin 2.4.20, Gradle 9.5.0) | 1.12.2 (Kotlin 2.4.21, Gradle 9.8.2) |
 |---|---|---|
 | CE 25.0.2 | FAIL: `Can't load library: awt` | not run |

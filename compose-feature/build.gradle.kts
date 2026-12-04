@@ -4,7 +4,7 @@ plugins {
 }
 
 group = "dev.pyrlyn.kmpgraal"
-version = "0.1.0-SNAPSHOT"
+version = libs.versions.kmpGraalNative.get()
 
 java {
     toolchain { languageVersion.set(JavaLanguageVersion.of(21)) }
@@ -13,7 +13,7 @@ java {
 
 dependencies {
     // Hosted only: never put the Graal SDK into the consumer runtime distribution.
-    compileOnly("org.graalvm.sdk:nativeimage:25.4.4.1.1")
+    compileOnly(libs.graal.sdk.nativeimage)
 }
 
 val policyTestSources = sourceSets.create("policyTest") {
