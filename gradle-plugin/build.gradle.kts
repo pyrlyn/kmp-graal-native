@@ -21,3 +21,32 @@ gradlePlugin {
         }
     }
 }
+
+// Release audit writes only to an explicitly supplied local file repository.
+// No remote publication destination or credentials are configured.
+tasks.withType<AbstractArchiveTask>().configureEach {
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+}
+publishing {
+    providers.gradleProperty("stagingRepositoryDir").orNull?.let { directory ->
+        repositories {
+            maven {
+                name = "staging"
+                url = uri(file(directory))
+            }
+        }
+    }
+    publications.withType<MavenPublication>().configureEach {
+        pom {
+            name.convention(project.name)
+            description.set("KMP JVM launcher Native Image Gradle convention")
+            url.set("https://github.com/pyrlyn/kmp-graal-native")
+            scm {
+                url.set("https://github.com/pyrlyn/kmp-graal-native")
+                connection.set("scm:git:https://github.com/pyrlyn/kmp-graal-native.git")
+            }
+            // Root project license is intentionally pending owner decision.
+        }
+    }
+}
