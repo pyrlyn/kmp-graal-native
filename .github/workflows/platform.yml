@@ -36,32 +36,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Fetch pinned host GraalVM CE
-        shell: bash
-        env:
-          EXPECTED_ARCH: ${{ matrix.arch }}
-          ARCHIVE_NAME: ${{ matrix.archive }}
-          ARCHIVE_SHA: ${{ matrix.sha256 }}
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = "$EXPECTED_ARCH"
-          archive="$RUNNER_TEMP/graalvm.tar.gz"
-          curl --fail --location --retry 3 -o "$archive" "https://github.com/graalvm/graalvm-ce-builds/releases/download/graal-25.4.4.1.1/$ARCHIVE_NAME"
-          if [ "$(uname -s)" = Darwin ]; then
-            echo "$ARCHIVE_SHA  $archive" | shasum -a 256 -c -
-          else
-            echo "$ARCHIVE_SHA  $archive" | sha256sum -c -
-          fi
-          mkdir "$RUNNER_TEMP/graalvm"
-          tar -xzf "$archive" -C "$RUNNER_TEMP/graalvm"
-          if [ "$(uname -s)" = Darwin ]; then
-            native_image="$(find "$RUNNER_TEMP/graalvm" -path '*/Contents/Home/bin/native-image' -print -quit)"
-          else
-            native_image="$(find "$RUNNER_TEMP/graalvm" -maxdepth 3 -path '*/bin/native-image' -print -quit)"
-          fi
-          test -n "$native_image"
-          test -x "${native_image%/native-image}/java"
-          echo "GRAALVM_HOME=${native_image%/bin/native-image}" >> "$GITHUB_ENV"
-          "$native_image" --version
+        uses: ./.github/actions/setup-graalvm
       - name: Run real host Compose native render and window smoke
         shell: bash
         env:
