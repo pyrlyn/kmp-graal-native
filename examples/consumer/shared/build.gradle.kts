@@ -1,8 +1,8 @@
-plugins { kotlin("multiplatform") version "2.4.21" }
+plugins { alias(libs.plugins.kotlinMultiplatform) }
 kotlin {
     jvm("desktopEngine")
     jvmToolchain(21)
     sourceSets.named("desktopEngineMain") {
-        dependencies { implementation("dev.pyrlyn.kmpgraal:runtime:0.1.0-SNAPSHOT") }
+        dependencies { implementation(libs.kmp.graal.native.runtime) }
     }
 }
