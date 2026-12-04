@@ -7,7 +7,7 @@ remain unchanged. Three distinct boundaries are tested.
 
 ## Runtime library for JVM / Native Image application code
 
-Maven candidate (not published): `dev.pyrlyn.kmpgraal:runtime:0.1.0-SNAPSHOT`.
+Maven candidate (not published): `io.github.pyrlyn:runtime:0.1.0-SNAPSHOT`.
 
 Include the source build with `includeBuild("/path/to/repo/runtime")` and add
 the dependency to the relevant Kotlin JVM source set; it has no dependencies

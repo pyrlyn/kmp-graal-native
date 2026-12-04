@@ -2,7 +2,7 @@ plugins {
     `java-gradle-plugin`
     `maven-publish`
 }
-group = "dev.pyrlyn.kmpgraal"
+group = "io.github.pyrlyn"
 version = libs.versions.kmpGraalNative.get()
 java {
     toolchain { languageVersion.set(JavaLanguageVersion.of(21)) }
@@ -62,7 +62,7 @@ val generateLibraryCoordinates = tasks.register("generateLibraryCoordinates") {
             |    private LibraryCoordinates() {}
             |
             |    static final String LIBRARY_VERSION = "$libraryVersion";
-            |    static final String FEATURE_LIBRARY = "dev.pyrlyn.kmpgraal:compose-feature:" + LIBRARY_VERSION;
+            |    static final String FEATURE_LIBRARY = "io.github.pyrlyn:compose-feature:" + LIBRARY_VERSION;
             |    static final String SDK = "org.graalvm.sdk:nativeimage:$graalSdkVersion";
             |}
             |
@@ -74,6 +74,27 @@ val generateLibraryCoordinates = tasks.register("generateLibraryCoordinates") {
 sourceSets.main {
     java.srcDir(generateLibraryCoordinates)
 }
+
+// main()-style functional tests using Gradle TestKit (part of the Gradle distribution, no new dependency).
+val pluginTestSources = sourceSets.create("pluginTest")
+pluginTestSources.compileClasspath += sourceSets.main.get().output
+pluginTestSources.runtimeClasspath += sourceSets.main.get().output
+gradlePlugin {
+    testSourceSets(pluginTestSources)
+}
+dependencies {
+    add(pluginTestSources.implementationConfigurationName, gradleTestKit())
+}
+val pluginTest = tasks.register<JavaExec>("pluginTest") {
+    dependsOn(pluginTestSources.classesTaskName, tasks.pluginUnderTestMetadata)
+    classpath = pluginTestSources.runtimeClasspath
+    mainClass.set("dev.pyrlyn.kmpgraal.gradle.KmpGraalNativePluginTest")
+    // Isolated Gradle user home so the nested TestKit builds never write to the developer's ~/.gradle.
+    systemProperty("kmpGraalNative.testKitDir", layout.buildDirectory.dir("testkit").get().asFile.absolutePath)
+    systemProperty("kmpGraalNative.pluginBuildDir", layout.projectDirectory.asFile.absolutePath)
+    systemProperty("kmpGraalNative.gradleUserHome", layout.buildDirectory.dir("testkit-gradle-user-home").get().asFile.absolutePath)
+}
+tasks.check { dependsOn(pluginTest) }
 gradlePlugin {
     plugins {
         create("kmpGraalNative") {

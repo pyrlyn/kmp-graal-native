@@ -3,7 +3,7 @@ plugins {
     `maven-publish`
 }
 
-group = "dev.pyrlyn.kmpgraal"
+group = "io.github.pyrlyn"
 version = libs.versions.kmpGraalNative.get()
 
 java {
@@ -28,7 +28,13 @@ val policyTest = tasks.register<JavaExec>("policyTest") {
     mainClass.set("dev.pyrlyn.kmpgraal.RegistrationPolicyTest")
 }
 
-tasks.check { dependsOn(policyTest) }
+val scannerTest = tasks.register<JavaExec>("scannerTest") {
+    dependsOn(policyTestSources.classesTaskName)
+    classpath = policyTestSources.runtimeClasspath
+    mainClass.set("dev.pyrlyn.kmpgraal.ClasspathJarScannerTest")
+}
+
+tasks.check { dependsOn(policyTest, scannerTest) }
 
 apply(from = rootDir.resolve("../gradle/pom-license.gradle.kts"))
 

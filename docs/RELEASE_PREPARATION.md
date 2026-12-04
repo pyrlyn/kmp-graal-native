@@ -8,11 +8,11 @@ The upstream-blocked native GUI milestone #6 / PR #13 remains open.
 
 | Artifact | Coordinate |
 |---|---|
-| Hosted Feature | dev.pyrlyn.kmpgraal:compose-feature:0.1.0-SNAPSHOT |
-| Optional Java 21 runtime | dev.pyrlyn.kmpgraal:runtime:0.1.0-SNAPSHOT |
-| Gradle implementation | dev.pyrlyn.kmpgraal:kmp-graal-native-gradle-plugin:0.1.0-SNAPSHOT |
+| Hosted Feature | io.github.pyrlyn:compose-feature:0.1.0-SNAPSHOT |
+| Optional Java 21 runtime | io.github.pyrlyn:runtime:0.1.0-SNAPSHOT |
+| Gradle implementation | io.github.pyrlyn:kmp-graal-native-gradle-plugin:0.1.0-SNAPSHOT |
 | Gradle marker (POM) | dev.pyrlyn.kmp-graal-native:dev.pyrlyn.kmp-graal-native.gradle.plugin:0.1.0-SNAPSHOT |
-| Host-specific candidate | dev.pyrlyn.kmpgraal:compose-macos-arm64-metadata:0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2 |
+| Host-specific candidate | io.github.pyrlyn:compose-macos-arm64-metadata:0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2 |
 
 Versions are existing development coordinates, not a selected release version.
 The Java package/API namespace and Gradle plugin ID are existing consumer
@@ -80,9 +80,10 @@ POMs (`compose-feature`, `runtime`, the Gradle plugin and its marker, and
 The copied original JetBrains chat sample retains its own
 [sample/LICENSE.txt](../sample/LICENSE.txt), Apache-2.0, including JetBrains
 copyright notice. It remains a sample, not part of the published library jar.
-The Maven group remains `dev.pyrlyn.kmpgraal` (plugin id
-`dev.pyrlyn.kmp-graal-native`); tessera and procwatch use `io.github.pyrlyn`.
-Renaming the group is a separate owner decision and is not done here.
+The Maven group is `io.github.pyrlyn`, the same group tessera and procwatch publish
+under (previously `dev.pyrlyn.kmpgraal`). The Java package names
+(`dev.pyrlyn.kmpgraal.*`) and the Gradle plugin id (`dev.pyrlyn.kmp-graal-native`,
+which also fixes the plugin marker coordinates) are unchanged consumer contracts.
 
 Initial exact direct artifact audit, from their Maven POM declarations:
 
@@ -107,8 +108,9 @@ No standalone native distribution is published by this workflow.
 
 - [x] Project license is Apache-2.0; root LICENSE/NOTICE are in companion PRs;
       published module POMs declare the license.
-- [ ] Owner approves release coordinates (Maven group is still
-      `dev.pyrlyn.kmpgraal` until a separate decision).
+- [ ] Owner approves release coordinates (Maven group is now
+      `io.github.pyrlyn`; the Gradle plugin id is still
+      `dev.pyrlyn.kmp-graal-native`).
 - [ ] Complete actual transitive and redistributed-file license audit.
 - [ ] Exact-head CI: API baseline, repeated archive bytes, file-Maven POM/JAR
       inspection, actual staged JVM/native consumer and prior runtime/interop,

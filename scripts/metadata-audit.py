@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ORIGINAL = ROOT / "docs/metadata/original-macos-arm64-trace.json"
 APPLICATION = ROOT / "native-image/src/main/resources/META-INF/native-image/kmpgraal/kmp-compose/reachability-metadata.json"
-PLATFORM = ROOT / "compose-macos-arm64-metadata/src/main/resources/META-INF/native-image/dev.pyrlyn.kmpgraal/compose-macos-arm64-metadata/reachability-metadata.json"
+PLATFORM = ROOT / "compose-macos-arm64-metadata/src/main/resources/META-INF/native-image/io.github.pyrlyn/compose-macos-arm64-metadata/reachability-metadata.json"
 ORIGINAL_SHA256 = "dbe85c0efb67bf703274d707bdc6940c55bc015063c8203a5ae6774f2782eb9e"
 APP_TYPES = {"MainKt", "android.os.Build", "android.os.Build$VERSION"}
 APP_RESOURCE_PREFIX = "composeResources/chat_mpp.shared.generated.resources/"

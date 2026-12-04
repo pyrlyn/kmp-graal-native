@@ -12,7 +12,7 @@ from the chat sample. Build and run its registration policy checks with:
 ./sample/gradlew -p compose-feature check jar
 ```
 
-It is intended as the hosted dependency `dev.pyrlyn.kmpgraal:compose-feature:0.1.0-SNAPSHOT`;
+It is intended as the hosted dependency `io.github.pyrlyn:compose-feature:0.1.0-SNAPSHOT`;
 the current sample resolves it directly via a Gradle included build. It is **not published** yet.
 In an external JVM desktop application with the library available, explicitly select
 `--features=dev.pyrlyn.kmpgraal.ComposeNativeImageFeature` in Native Build Tools. This
@@ -112,6 +112,23 @@ release gates.
 Published modules (`compose-feature`, `runtime`, `gradle-plugin`) also attach a javadoc jar
 (`withJavadocJar()`), staged next to the binary and sources jars. The resource-only
 `compose-macos-arm64-metadata` artifact has no Java sources and publishes no javadoc.
+
+## Tests
+
+All tests are plain `main()`-style Java checks (no test framework dependency) and run as part of
+`check`:
+
+```bash
+./sample/gradlew -p compose-feature check   # policyTest (RegistrationPolicy) + scannerTest (classpath jar scanning)
+./sample/gradlew -p runtime check           # runtimeTest
+./sample/gradlew -p gradle-plugin check     # pluginTest (Gradle TestKit functional checks of the plugin)
+```
+
+`scannerTest` exercises the package-private `ClasspathJarScanner`, which selects resource and
+class entries from classpath jars before `ComposeNativeImageFeature` registers them with the
+Native Image hosted APIs. `pluginTest` uses Gradle TestKit (part of Gradle itself) with throwaway
+builds under `gradle-plugin/build/testkit` and an isolated Gradle user home there; it checks the
+plugin's dependencies, tasks, Native Image build arguments, KMP target wiring and validation errors.
 
 ## Layout
 - `sample/` – official JetBrains sample `examples/chat` copied verbatim from
