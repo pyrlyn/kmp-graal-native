@@ -12,6 +12,10 @@ dependencies {
     implementation(project(":desktopApp"))
     implementation(project(":shared"))
     implementation("dev.pyrlyn.kmpgraal:compose-feature:0.1.0-SNAPSHOT")
+    // The traced platform metadata is version/host-specific. Do not include it on other hosts.
+    if (System.getProperty("os.name") == "Mac OS X" && System.getProperty("os.arch") == "aarch64") {
+        runtimeOnly("dev.pyrlyn.kmpgraal:compose-macos-arm64-metadata:0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2")
+    }
     implementation(compose.desktop.currentOs)
     implementation(compose.material)
     implementation(compose.components.resources)
@@ -32,6 +36,9 @@ graalvmNative {
         named("main") {
             imageName.set("chat-native-O$niOpt")
             mainClass.set("kmpgraal.LauncherKt")
+            if (providers.gradleProperty("strictMetadata").orNull == "true") {
+                buildArgs.add("--exact-reachability-metadata")
+            }
             buildArgs.addAll(
                 "--features=kmpgraal.KmpComposeFeature",
                 if (niOpt == "default") "-H:+UnlockExperimentalVMOptions" else "-O$niOpt",
