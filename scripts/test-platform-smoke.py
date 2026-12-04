@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Dependency-free harness tests; no GUI, Gradle or native-image required."""
+import importlib.util
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+spec = importlib.util.spec_from_file_location("platform_smoke", Path(__file__).with_name("platform-smoke.py"))
+smoke = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(smoke)
+
+
+class HarnessTest(unittest.TestCase):
+    def test_inventory(self):
+        self.assertEqual(16, len(smoke.EXPECTED))
+        self.assertEqual(15, len(smoke.EXPECTED - {smoke.DYNAMIC}))
+        with tempfile.TemporaryDirectory() as path:
+            directory = Path(path)
+            (directory / "a.png").write_bytes(b"x")
+            (directory / "not.png").mkdir()
+            (directory / "b.txt").write_bytes(b"x")
+            self.assertEqual({"a.png"}, smoke.inventory(directory))
+
+    def test_window_marker(self):
+        self.assertGreaterEqual(smoke.window([sys.executable, "-c", 'print("WINDOW_SHOWN")'], "selftest", timeout=5), 0)
+
+    def test_window_requires_exactly_one_marker_and_success(self):
+        for code in ('print("wrong")', 'print("WINDOW_SHOWN"); print("WINDOW_SHOWN")',
+                     'print("WINDOW_SHOWN"); raise SystemExit(3)'):
+            with self.subTest(code=code), self.assertRaises(RuntimeError):
+                smoke.window([sys.executable, "-c", code], "negative", timeout=5)
+
+    def test_timeout(self):
+        with self.assertRaises(RuntimeError):
+            smoke.window([sys.executable, "-c", "import time; time.sleep(10)"], "timeout", timeout=0.1)
+
+
+if __name__ == "__main__":
+    unittest.main()

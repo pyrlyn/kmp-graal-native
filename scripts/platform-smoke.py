@@ -1,0 +1,160 @@
+#!/usr/bin/env python3
+"""Actual same-host JVM/native Compose render and self-closing AWT window smoke."""
+import argparse
+import json
+import os
+from pathlib import Path
+import platform
+import queue
+import shutil
+import subprocess
+import tempfile
+import threading
+import time
+
+ROOT = Path(__file__).resolve().parents[1]
+WINDOWS = os.name == "nt"
+SAMPLE = ROOT / "sample"
+NATIVE = ROOT / "native-image"
+EXPECTED = {
+    "button.png", "checkbox.png", "form.png", "textfield.png",
+    "sample_ChatAppWithScaffold.png", "sample_ChatMessage_friend.png",
+    "sample_ChatMessage_mine.png", "sample_SendMessage.png", "sample_Triangle.png",
+    "sample_UserPic.png", "tetris_f00.png", "tetris_f10.png", "tetris_f19.png",
+    "tetris_f20.png", "tetris_f40.png", "tetris_f80.png",
+}
+DYNAMIC = "sample_ChatAppWithScaffold.png"
+
+
+def run(args, *, cwd=ROOT, timeout=1800, capture=False):
+    proc = subprocess.run(
+        [str(a) for a in args], cwd=cwd, check=True, timeout=timeout,
+        text=True, encoding="utf-8", errors="replace",
+        stdout=subprocess.PIPE if capture else None,
+        stderr=subprocess.STDOUT if capture else None,
+    )
+    if capture:
+        print(proc.stdout, end="", flush=True)
+    return proc.stdout
+
+
+def gradle(*args):
+    wrapper = SAMPLE / ("gradlew.bat" if WINDOWS else "gradlew")
+    command = [str(wrapper), "--no-daemon", "--max-workers=2", "-Dorg.gradle.jvmargs=-Xmx3g", *args]
+    if WINDOWS:
+        command = [os.environ.get("COMSPEC", "cmd.exe"), "/d", "/c", subprocess.list2cmdline(command)]
+    return run(command, cwd=SAMPLE)
+
+
+def window(args, label, timeout=60):
+    """Measure process start to actual window.isShowing marker, require clean exit."""
+    begin = time.perf_counter()
+    proc = subprocess.Popen(
+        [str(a) for a in args], cwd=ROOT, stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace",
+        bufsize=1,
+    )
+    seen = queue.Queue()
+    def reader():
+        assert proc.stdout is not None
+        for line in proc.stdout:
+            print(f"{label}: {line}", end="", flush=True)
+            if line.strip() == "WINDOW_SHOWN":
+                seen.put(time.perf_counter() - begin)
+    thread = threading.Thread(target=reader, daemon=True)
+    thread.start()
+    try:
+        try:
+            code = proc.wait(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            proc.terminate()
+            try:
+                proc.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                proc.kill()
+                proc.wait(timeout=5)
+            raise RuntimeError(f"{label}: window process timed out") from None
+    finally:
+        thread.join(timeout=5)
+        if proc.stdout is not None:
+            proc.stdout.close()
+    if code != 0 or seen.qsize() != 1:
+        raise RuntimeError(f"{label}: expected one WINDOW_SHOWN and clean exit, exit={code}")
+    seconds = seen.get_nowait()
+    print(f"{label}: WINDOW_SHOWN latency={seconds:.3f}s", flush=True)
+    return seconds
+
+
+def inventory(directory):
+    return {p.name for p in directory.iterdir() if p.is_file() and p.suffix == ".png"}
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--display", choices=("hosted-desktop", "virtual-xvfb"), required=True)
+    args = parser.parse_args()
+    graal = Path(os.environ["GRAALVM_HOME"])
+    java = graal / "bin" / ("java.exe" if WINDOWS else "java")
+    native_image = graal / "bin" / ("native-image.cmd" if WINDOWS else "native-image")
+    if WINDOWS and not native_image.is_file():
+        native_image = graal / "bin" / "native-image.exe"
+    if not java.is_file() or not native_image.is_file():
+        raise RuntimeError("GRAALVM_HOME must point to an installed GraalVM with Native Image")
+    print(f"HOST {platform.system()} {platform.machine()} DISPLAY {args.display}", flush=True)
+    (ROOT / "out").mkdir(exist_ok=True)
+    directory = Path(tempfile.mkdtemp(prefix="platform-smoke.", dir=ROOT / "out"))
+    trace = directory / "trace"
+    trace.mkdir()
+    jvm = directory / "jvm"
+    native = directory / "native"
+    gradle(":nativeImage:installDist")
+    launcher = [java, "-Djava.awt.headless=false", "-cp",
+                str(NATIVE / "build/install/nativeImage/lib/*"), "kmpgraal.LauncherKt"]
+    # Agent is explicitly bound to this test app and host; never copied into source.
+    agent = launcher[:1] + [f"-agentlib:native-image-agent=config-merge-dir={trace}"] + launcher[1:]
+    run([*agent, "render", jvm], timeout=180)
+    window([*agent, "window-smoke"], "trace-window")
+    trace_file = trace / "reachability-metadata.json"
+    metadata = json.loads(trace_file.read_text(encoding="utf-8"))
+    if not metadata.get("reflection") or not metadata.get("resources"):
+        raise RuntimeError("Fresh per-host agent trace incomplete")
+    print("TRACE counts:", {key: len(value) for key, value in metadata.items()}, flush=True)
+    jvm_start = window([*launcher, "window-smoke"], "jvm-window")
+
+    begin = time.perf_counter()
+    gradle(":nativeImage:nativeCompile", "-PniOpt=default", "-PstrictMetadata=true",
+           f"-PexperimentMetadataDir={trace}")
+    build_seconds = time.perf_counter() - begin
+    relocated = directory / "relocated"
+    shutil.copytree(NATIVE / "build/native/nativeCompile", relocated)
+    binary = relocated / ("chat-native-Odefault.exe" if WINDOWS else "chat-native-Odefault")
+    if not binary.is_file():
+        raise RuntimeError("Missing relocated executable")
+    strict = [binary, "-XX:MissingRegistrationReportingMode=Exit"]
+    run([*strict, "render", native], timeout=180)
+    if inventory(jvm) != EXPECTED or inventory(native) != EXPECTED:
+        raise RuntimeError("Expected exact 16-file JVM and native inventories")
+    comparison = run([*launcher, "compare", jvm, native], timeout=120, capture=True)
+    matches = {line[6:] for line in comparison.splitlines() if line.startswith("MATCH ")}
+    if not EXPECTED - {DYNAMIC} <= matches:
+        raise RuntimeError("Expected all 15 deterministic screenshots to match")
+
+    native_start = window([*strict, "window-smoke"], "native-window")
+    files = [p for p in relocated.rglob("*") if p.is_file()]
+    metrics = {
+        "host": platform.system(), "machine": platform.machine(), "display": args.display,
+        "native_compile_wall_s": round(build_seconds, 3), "executable_bytes": binary.stat().st_size,
+        "distribution_bytes": sum(p.stat().st_size for p in files),
+        "distribution_file_count": len(files),
+        "distribution_files": sorted(str(p.relative_to(relocated)) for p in files),
+        "jvm_window_shown_s": round(jvm_start, 3), "native_window_shown_s": round(native_start, 3),
+        "deterministic_matches": 15, "inventory": 16,
+        "metadata": "fresh host-specific app trace; strict build/runtime",
+    }
+    (directory / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+    print("PLATFORM_METRICS " + json.dumps(metrics, sort_keys=True), flush=True)
+    print("PASS: relocated native render and real self-closing AWT window; not interactive user-desktop coverage")
+
+
+if __name__ == "__main__":
+    main()

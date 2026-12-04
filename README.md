@@ -127,6 +127,8 @@ Bumped in the sample: `gradle.properties` (kotlin.version, compose.version) and 
 | CE 25.0.2 | FAIL: `Can't load library: awt` | not run |
 | CE 25.4.4.1.1 | PASS (15/15 match) | PASS (15/15 match) - default |
 
+See [actual-host platform matrix](docs/PLATFORM_MATRIX.md) for strict relocated distribution and window smoke experiments.
+
 ## Historical prototype status (2026-10-29, macOS arm64, Apple Silicon)
 GraalVM CE **25.4.4.1.1** (Innovation 4, JDK 25.0.4.1.1), user-local in `.tools/` - required.
 

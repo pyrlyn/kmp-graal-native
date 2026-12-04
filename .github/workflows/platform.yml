@@ -1,0 +1,104 @@
+name: Platform
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  posix:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            arch: arm64
+            archive: graalvm-community-jdk-25i4-25.0.4.1.1_macos-aarch64_bin.tar.gz
+            sha256: 4ec9932aa4aab1afca0ea31982d32d6f956615c61fe21a227b49756b25adda4f
+            display: hosted-desktop
+          - runner: ubuntu-latest
+            arch: x86_64
+            archive: graalvm-community-jdk-25i4-25.0.4.1.1_linux-x64_bin.tar.gz
+            sha256: 05ccbbe783210b6886ff7b08fcd0b061c5dce4852b05db87284fc0e24abb08e2
+            display: virtual-xvfb
+          - runner: ubuntu-24.04-arm
+            arch: aarch64
+            archive: graalvm-community-jdk-25i4-25.0.4.1.1_linux-aarch64_bin.tar.gz
+            sha256: e5f5e2f59643cf96765c741dc00b206f86c69c8c1bf843fe26050c871e0e2dbc
+            display: virtual-xvfb
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fetch pinned host GraalVM CE
+        shell: bash
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+          ARCHIVE_NAME: ${{ matrix.archive }}
+          ARCHIVE_SHA: ${{ matrix.sha256 }}
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+          archive="$RUNNER_TEMP/graalvm.tar.gz"
+          curl --fail --location --retry 3 -o "$archive" "https://github.com/graalvm/graalvm-ce-builds/releases/download/graal-25.4.4.1.1/$ARCHIVE_NAME"
+          if [ "$(uname -s)" = Darwin ]; then
+            echo "$ARCHIVE_SHA  $archive" | shasum -a 256 -c -
+          else
+            echo "$ARCHIVE_SHA  $archive" | sha256sum -c -
+          fi
+          mkdir "$RUNNER_TEMP/graalvm"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/graalvm"
+          if [ "$(uname -s)" = Darwin ]; then
+            native_image="$(find "$RUNNER_TEMP/graalvm" -path '*/Contents/Home/bin/native-image' -print -quit)"
+          else
+            native_image="$(find "$RUNNER_TEMP/graalvm" -maxdepth 3 -path '*/bin/native-image' -print -quit)"
+          fi
+          test -n "$native_image"
+          test -x "${native_image%/native-image}/java"
+          echo "GRAALVM_HOME=${native_image%/bin/native-image}" >> "$GITHUB_ENV"
+          "$native_image" --version
+      - name: Run real host Compose native render and window smoke
+        shell: bash
+        env:
+          DISPLAY_KIND: ${{ matrix.display }}
+        run: |
+          set -euo pipefail
+          if [ "$DISPLAY_KIND" = virtual-xvfb ]; then
+            command -v xvfb-run
+            xvfb-run -a --server-args="-screen 0 1280x1024x24" python3 scripts/platform-smoke.py --display virtual-xvfb
+          else
+            python3 scripts/platform-smoke.py --display hosted-desktop
+          fi
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fetch pinned Windows x64 GraalVM CE
+        shell: pwsh
+        run: |
+          if ($env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw 'Expected Windows x64' }
+          $archive = Join-Path $env:RUNNER_TEMP 'graalvm.zip'
+          Invoke-WebRequest -Uri 'https://github.com/graalvm/graalvm-ce-builds/releases/download/graal-25.4.4.1.1/graalvm-community-jdk-25i4-25.0.4.1.1_windows-x64_bin.zip' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne '2733ea1331f1a98b05dd55a768b07347051dad48f030dbbfa191b11a2ccf4144') { throw 'GraalVM SHA mismatch' }
+          $dest = Join-Path $env:RUNNER_TEMP 'graalvm'
+          Expand-Archive -Path $archive -DestinationPath $dest
+          $native = Get-ChildItem $dest -Recurse -File | Where-Object {
+            $_.Name -in @('native-image.cmd', 'native-image.exe') -and (Test-Path (Join-Path $_.Directory.FullName 'java.exe'))
+          } | Select-Object -First 1
+          if (-not $native) { throw 'Missing GraalVM native-image' }
+          "GRAALVM_HOME=$($native.Directory.Parent.FullName)" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
+          & $native.FullName --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Run real host Compose native render and window smoke
+        shell: cmd
+        run: scripts\windows-platform-smoke.cmd
