@@ -28,6 +28,7 @@ public final class KmpGraalNativePlugin implements Plugin<Project> {
         settings.getOptimization().convention("default");
         settings.getComposeFeature().convention(true);
         settings.getFeatureClass().convention(FEATURE);
+        settings.getProfile().convention(NativeImageReleaseProfile.PROFILE_DEFAULT);
 
         var application = project.getExtensions().getByType(JavaApplication.class);
         application.getMainClass().convention(settings.getMainClass());
@@ -57,6 +58,14 @@ public final class KmpGraalNativePlugin implements Plugin<Project> {
             if (!List.of("default", "0", "1", "2", "3").contains(opt)) {
                 throw new GradleException("kmpGraalNative.optimization must be default or 0–3.");
             }
+            var profile = project.getProviders()
+                .gradleProperty(NativeImageReleaseProfile.PROFILE_PROPERTY)
+                .orElse(settings.getProfile())
+                .get();
+            if (!NativeImageReleaseProfile.isKnownProfile(profile)) {
+                throw new GradleException("kmpGraalNative.profile must be default or release.");
+            }
+            boolean release = NativeImageReleaseProfile.isRelease(profile);
             var targetProject = settings.getTargetProject().getOrNull();
             var target = settings.getJvmTarget().getOrNull();
             if ((targetProject == null) != (target == null)) {
@@ -107,7 +116,15 @@ public final class KmpGraalNativePlugin implements Plugin<Project> {
                     }
                 }
                 if (compose) options.getBuildArgs().add("--features=" + feature);
-                if (!"default".equals(opt)) options.getBuildArgs().add("-O" + opt);
+                if (release) {
+                    // Release uses -Os and the safe size flags, and ignores optimization.
+                    var json = project.getLayout().getBuildDirectory()
+                        .file("native/nativeCompile/" + NativeImageReleaseProfile.BUILD_OUTPUT_JSON_FILE_NAME)
+                        .get().getAsFile().getAbsolutePath();
+                    options.getBuildArgs().addAll(NativeImageReleaseProfile.sizeBuildArguments(json));
+                } else if (!"default".equals(opt)) {
+                    options.getBuildArgs().add("-O" + opt);
+                }
                 options.getBuildArgs().add("--no-fallback");
             });
         });

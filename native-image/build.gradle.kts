@@ -29,23 +29,51 @@ java { toolchain { languageVersion.set(JavaLanguageVersion.of(21)) } }
 application { mainClass.set("kmpgraal.LauncherKt") }
 
 val niOpt = (findProperty("niOpt") as String?) ?: "3"
+val niProfile = (findProperty("niProfile") as String?) ?: "default"
+val releaseProfile = niProfile == "release"
+val releaseImageName = "chat-native-release"
+val buildOutputJsonFileName = "native-image-build-output.json"
+val generateDebugInfoDisabled = "0"
+val sizeOptimizationLevel = "s"
+val serialGcName = "serial"
 
 graalvmNative {
     toolchainDetection.set(false) // use GRAALVM_HOME (user-local install in .tools)
     binaries {
         named("main") {
-            imageName.set("chat-native-O$niOpt")
+            imageName.set(if (releaseProfile) releaseImageName else "chat-native-O$niOpt")
             mainClass.set("kmpgraal.LauncherKt")
             if (providers.gradleProperty("strictMetadata").orNull == "true") {
                 buildArgs.add("--exact-reachability-metadata")
             }
-            buildArgs.addAll(
+            val defaultArgs = listOf(
                 "--features=kmpgraal.KmpComposeFeature",
                 if (niOpt == "default") "-H:+UnlockExperimentalVMOptions" else "-O$niOpt",
                 "-H:+ReportExceptionStackTraces",
                 "--no-fallback",
                 "-Djava.awt.headless=false",
             )
+            val releaseJson = layout.buildDirectory
+                .file("native/nativeCompile/$buildOutputJsonFileName")
+                .get().asFile.absolutePath
+            val releaseArgs = listOf(
+                "--features=kmpgraal.KmpComposeFeature",
+                "-O$sizeOptimizationLevel",
+                "-H:GenerateDebugInfo=$generateDebugInfoDisabled",
+                "-H:+StripDebugInfo",
+                "-H:+RemoveUnusedSymbols",
+                "-H:+DeleteLocalSymbols",
+                "-H:-IncludeAllLocales",
+                "-H:-AddAllCharsets",
+                "--gc=$serialGcName",
+                "-H:+ReduceImplicitExceptionStackTraceInformation",
+                "-H:+UnlockExperimentalVMOptions",
+                "-H:BuildOutputJSONFile=$releaseJson",
+                "-H:+ReportExceptionStackTraces",
+                "--no-fallback",
+                "-Djava.awt.headless=false",
+            )
+            buildArgs.addAll(if (releaseProfile) releaseArgs else defaultArgs)
         }
     }
     metadataRepository { enabled.set(true) }

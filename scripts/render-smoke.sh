@@ -4,6 +4,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 : "${GRAALVM_HOME:?Supply the pinned GraalVM CE installation}"
 OPT="${NI_OPT:-default}"
+PROFILE="${NI_PROFILE:-default}"
+RELEASE_IMAGE_NAME="chat-native-release"
 mkdir -p "$ROOT/out"
 RUN_DIR="$(mktemp -d "$ROOT/out/render-smoke.XXXXXX")"
 cd "$ROOT/sample"
@@ -19,10 +21,18 @@ else
     STRICT_BUILD=()
     STRICT_RUN=()
 fi
-./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g :nativeImage:nativeCompile -PniOpt="$OPT" ${STRICT_BUILD[@]+"${STRICT_BUILD[@]}"}
+PROFILE_PROPS=()
+if [ "$PROFILE" = release ]; then
+    PROFILE_PROPS=(-PniProfile=release)
+    IMAGE_NAME="$RELEASE_IMAGE_NAME"
+else
+    IMAGE_NAME="chat-native-O$OPT"
+fi
+./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g :nativeImage:nativeCompile -PniOpt="$OPT" ${PROFILE_PROPS[@]+"${PROFILE_PROPS[@]}"} ${STRICT_BUILD[@]+"${STRICT_BUILD[@]}"}
 # Relocation proves sidecar directory, not a lone executable, is the distribution unit.
 cp -R "$ROOT/native-image/build/native/nativeCompile" "$RUN_DIR/relocated"
-"$RUN_DIR/relocated/chat-native-O$OPT" ${STRICT_RUN[@]+"${STRICT_RUN[@]}"} render "$RUN_DIR/native"
+IMAGE="$RUN_DIR/relocated/$IMAGE_NAME"
+"$IMAGE" ${STRICT_RUN[@]+"${STRICT_RUN[@]}"} render "$RUN_DIR/native"
 # Compare both inventory and deterministic images; empty/stale directories must fail.
 for mode in jvm native; do
     (cd "$RUN_DIR/$mode" && find . -maxdepth 1 -name '*.png' -type f | LC_ALL=C sort) > "$RUN_DIR/$mode.files"
@@ -31,5 +41,8 @@ done
 diff -u "$RUN_DIR/jvm.files" "$RUN_DIR/native.files"
 JAVA_HOME="$GRAALVM_HOME" "$JVMBIN" compare "$RUN_DIR/jvm" "$RUN_DIR/native" | tee "$RUN_DIR/compare.log"
 test "$(grep -c '^MATCH ' "$RUN_DIR/compare.log")" -ge 15
+EXECUTABLE_BYTES="$(wc -c < "$IMAGE" | tr -d ' ')"
+DISTRIBUTION_BYTES="$(python3 -c "import os,sys; root=sys.argv[1]; print(sum(os.path.getsize(os.path.join(dp,f)) for dp,_,fs in os.walk(root) for f in fs))" "$RUN_DIR/relocated")"
 printf 'PASS: 15 deterministic screenshots (offscreen only); distribution size: '
 du -sh "$RUN_DIR/relocated"
+printf 'EXECUTABLE_BYTES=%s DISTRIBUTION_BYTES=%s PROFILE=%s IMAGE=%s\n'     "$EXECUTABLE_BYTES" "$DISTRIBUTION_BYTES" "$PROFILE" "$IMAGE_NAME"

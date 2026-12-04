@@ -18,4 +18,9 @@ public abstract class KmpGraalNativeExtension {
     public abstract Property<String> getFeatureClass();
     /** Include the Compose/Skiko hosted library. Defaults true. */
     public abstract Property<Boolean> getComposeFeature();
+    /**
+     * Build profile: {@code default} (unchanged flags) or {@code release} (safe size flags).
+     * Defaults to default. A CI job may override this with the {@code kmpGraalNativeProfile} property.
+     */
+    public abstract Property<String> getProfile();
 }

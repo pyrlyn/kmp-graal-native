@@ -86,6 +86,8 @@ public abstract org.gradle.api.provider.Property<java.lang.String> getFeatureCla
 descriptor: ()Lorg/gradle/api/provider/Property;
 public abstract org.gradle.api.provider.Property<java.lang.Boolean> getComposeFeature();
 descriptor: ()Lorg/gradle/api/provider/Property;
+public abstract org.gradle.api.provider.Property<java.lang.String> getProfile();
+descriptor: ()Lorg/gradle/api/provider/Property;
 }
 
 public final class dev.pyrlyn.kmpgraal.gradle.KmpGraalNativePlugin implements org.gradle.api.Plugin<org.gradle.api.Project> {
