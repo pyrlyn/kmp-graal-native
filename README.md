@@ -86,12 +86,21 @@ for JVM plus configuration-negative checks; use `native` with GraalVM to build/r
 real Native Image executables. This fixture is not Compose Desktop rendering; the separate
 chat sample render workflow continues to cover the Compose/Skiko stack.
 
+## Optional runtime / C interop
+
+See [runtime API and native interop](docs/RUNTIME_INTEROP.md) for the
+dependency-free Java 21 runtime artifact, explicit resource lifecycle,
+versioned C ABI shared-library example and independent JDK 25 FFM example.
+They are separate from GUI support and not yet published as packages.
+
 ## Layout
 - `sample/` – official JetBrains sample `examples/chat` copied verbatim from
   github.com/JetBrains/compose-multiplatform @ f8ca339d8b2ec19b4471ef216181747233363e61.
   Local changes include wiring `:nativeImage` and the standalone Feature library in settings.
 - `compose-feature/` – standalone reusable hosted Java API and registration policy.
 - `compose-macos-arm64-metadata/` – separate version-specific metadata candidate for the tested macOS ARM64 stack.
+- `runtime/` – optional dependency-free runtime context and resource lifecycle.
+- `examples/interop/` – external C host and independent JDK 25 FFM examples.
 - `gradle-plugin/` – JVM launcher integration plugin; `examples/consumer/` tests its independent use.
 - `native-image/` – sample integration module:
   - `src/main/java/kmpgraal/KmpComposeFeature.java` – sample-specific adapter for the reusable Feature.
