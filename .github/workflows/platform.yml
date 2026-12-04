@@ -70,6 +70,11 @@ jobs:
           set -euo pipefail
           if [ "$DISPLAY_KIND" = virtual-xvfb ]; then
             command -v xvfb-run
+            # Hosted ARM64 image lacked the loader's required EGL SONAME.
+            if ! ldconfig -p | grep -F 'libEGL.so.1' >/dev/null; then
+              sudo apt-get update
+              sudo apt-get install --no-install-recommends -y libegl1
+            fi
             xvfb-run -a --server-args="-screen 0 1280x1024x24" python3 scripts/platform-smoke.py --display virtual-xvfb
           else
             python3 scripts/platform-smoke.py --display hosted-desktop

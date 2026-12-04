@@ -31,6 +31,19 @@ class HarnessTest(unittest.TestCase):
             with self.subTest(code=code), self.assertRaises(RuntimeError):
                 smoke.window([sys.executable, "-c", code], "negative", timeout=5)
 
+    def test_packaged_jawt(self):
+        with tempfile.TemporaryDirectory() as path:
+            directory = Path(path)
+            with self.assertRaises(RuntimeError):
+                smoke.prepare_java_home(directory, "Linux")
+            (directory / "libjawt.so").write_bytes(b"emitted-linux")
+            self.assertEqual(directory, smoke.prepare_java_home(directory, "Linux"))
+            self.assertEqual(b"emitted-linux", (directory / "lib/libjawt.so").read_bytes())
+            (directory / "jawt.dll").write_bytes(b"emitted-windows")
+            self.assertEqual(directory, smoke.prepare_java_home(directory, "Windows"))
+            self.assertEqual(b"emitted-windows", (directory / "bin/jawt.dll").read_bytes())
+            self.assertIsNone(smoke.prepare_java_home(directory, "Darwin"))
+
     def test_timeout(self):
         with self.assertRaises(RuntimeError):
             smoke.window([sys.executable, "-c", "import time; time.sleep(10)"], "timeout", timeout=0.1)

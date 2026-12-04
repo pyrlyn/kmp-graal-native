@@ -50,3 +50,38 @@ GRAALVM_HOME=/path/to/exact/graalvm xvfb-run -a python3 scripts/platform-smoke.p
 ```
 Windows uses `scripts/windows-platform-smoke.cmd` from a runner with Visual
 Studio C++ tools and Python.
+
+## First actual matrix results and JAWT packaging follow-up
+
+Run [47252066373](https://github.com/pyrlyn/kmp-graal-native/actions/runs/47252066373)
+at `89c0ac9`: the native offscreen golden passed 15/15 on macOS ARM64, Linux
+x64 and Windows x64; all three native GUI runs failed. Linux ARM64 failed even
+earlier in the JVM renderer (runner missing `libEGL.so.1`).
+
+- Linux x64: Skiko's native loader attempted `(null)/lib/libjawt.so` and
+  aborted. Native Image did not emit a JAWT sidecar in this first build.
+- Windows x64: the generated directory contained `jawt.dll`, but Skiko
+  attempted `(null)\bin\jawt.dll` and aborted.
+- macOS ARM64: native window timed out before its marker; JVM window and
+  native offscreen render passed. Cause not established; added explicit stage
+  markers so the next run pinpoints the blocked boundary.
+
+In the exact [Skiko v0.150.2 loader](https://github.com/JetBrains/skiko/blob/v0.150.2/skiko/src/jvmMain/cpp/common/jawt.cc),
+JAWT is located via Java's `java.home` property, then a platform-specific
+subdirectory. Graal does not implicitly provide a complete JDK installation
+inside a native executable. Its [literal loadLibrary mechanism](https://github.com/oracle/graal/blob/graal-25.4.4.1.1/substratevm/src/com.oracle.svm.hosted/src/com/oracle/svm/hosted/jdk/JNIRegistrationSupport.java#L155)
+discovers JDK libraries during analysis. The follow-up explicitly requests
+`System.loadLibrary("jawt")` on Linux/Windows, requires the **emitted** matching
+sidecar, and constructs only the JAWT subdirectory within the relocated native
+distribution. The window process receives `-Djava.home=<relocated directory>`;
+it must not point to, or copy a random library from, the full builder JDK.
+Success of this layout is pending CI.
+
+The Linux hosted job installs the standard EGL loader package only when the
+SONAME is absent. Xvfb explicitly selects `SKIKO_RENDER_API=SOFTWARE_COMPAT`
+for both JVM and native via the documented
+[Skiko render selection](https://github.com/JetBrains/skiko/blob/v0.150.2/skiko/src/jvmMain/kotlin/org/jetbrains/skiko/SkikoProperties.kt).
+The first x64 JVM window logged a missing GL context before loading a fallback;
+the next run is intentionally a software-rendered virtual-display test, not a
+test of hardware accelerated OpenGL. The marker and strict equality gates are
+unchanged. macOS and Windows continue with their host-default rendering.

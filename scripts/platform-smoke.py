@@ -85,6 +85,23 @@ def window(args, label, timeout=60):
     return seconds
 
 
+def prepare_java_home(directory, system):
+    """Lay out only the emitted JAWT sidecar for Skiko's explicit java.home path."""
+    if system == "Linux":
+        name, subdirectory = "libjawt.so", "lib"
+    elif system == "Windows":
+        name, subdirectory = "jawt.dll", "bin"
+    else:
+        return None
+    sidecar = directory / name
+    if not sidecar.is_file():
+        raise RuntimeError(f"Native Image did not emit required JAWT sidecar: {name}")
+    target = directory / subdirectory
+    target.mkdir(exist_ok=True)
+    shutil.copy2(sidecar, target / name)
+    return directory
+
+
 def inventory(directory):
     return {p.name for p in directory.iterdir() if p.is_file() and p.suffix == ".png"}
 
@@ -100,7 +117,11 @@ def main():
         native_image = graal / "bin" / "native-image.exe"
     if not java.is_file() or not native_image.is_file():
         raise RuntimeError("GRAALVM_HOME must point to an installed GraalVM with Native Image")
-    print(f"HOST {platform.system()} {platform.machine()} DISPLAY {args.display}", flush=True)
+    render_api = "SOFTWARE_COMPAT" if args.display == "virtual-xvfb" else "host-default"
+    if render_api != "host-default":
+        # A virtual Xvfb screen is not a hardware GPU test.
+        os.environ["SKIKO_RENDER_API"] = render_api
+    print(f"HOST {platform.system()} {platform.machine()} DISPLAY {args.display} RENDER_API {render_api}", flush=True)
     (ROOT / "out").mkdir(exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="platform-smoke.", dir=ROOT / "out"))
     trace = directory / "trace"
@@ -139,10 +160,17 @@ def main():
     if not EXPECTED - {DYNAMIC} <= matches:
         raise RuntimeError("Expected all 15 deterministic screenshots to match")
 
-    native_start = window([*strict, "window-smoke"], "native-window")
+    java_home = prepare_java_home(relocated, platform.system())
+    # Never point to the builder JDK or silently copy its libraries. The generated
+    # sidecar layout is inside the distribution, and this property is local to the process.
+    window_args = [*strict]
+    if java_home is not None:
+        window_args.append(f"-Djava.home={java_home}")
+    native_start = window([*window_args, "window-smoke"], "native-window")
     files = [p for p in relocated.rglob("*") if p.is_file()]
     metrics = {
         "host": platform.system(), "machine": platform.machine(), "display": args.display,
+        "render_api": render_api,
         "native_compile_wall_s": round(build_seconds, 3), "executable_bytes": binary.stat().st_size,
         "distribution_bytes": sum(p.stat().st_size for p in files),
         "distribution_file_count": len(files),
