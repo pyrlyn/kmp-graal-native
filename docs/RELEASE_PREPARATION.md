@@ -15,6 +15,14 @@ The upstream-blocked native GUI milestone #6 / PR #13 remains open.
 | Host-specific candidate | dev.pyrlyn.kmpgraal:compose-macos-arm64-metadata:0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2 |
 
 Versions are existing development coordinates, not a selected release version.
+The Java package/API namespace and Gradle plugin ID are existing consumer
+contracts; changing either is a compatibility decision, not just publishing
+metadata. The marker group/artifact are derived from the plugin ID, while the
+implementation Maven group is separate. Verify ownership of the desired Maven
+namespace and Gradle Plugin Portal ID before selecting public coordinates. If
+a published namespace must change, review migration/alias options and rerun
+the independent consumer and API gates against the intended coordinates; do
+not silently rename packages or plugin IDs.
 The metadata jar is still explicitly opt-in and tied to the exact host/version
 tuple. No artifact embeds the entire Graal SDK or copied sample material.
 The Feature and runtime have no transitive runtime SDK dependency. The plugin marker
@@ -97,7 +105,9 @@ No standalone native distribution is published by this workflow.
 - [ ] Resolve #6 upstream macOS GUI blocker and complete the intended support
       matrix, or owner explicitly narrows the advertised release scope.
 - [ ] Document verified host/version tuple and explicit unsupported behavior.
-- [ ] Approve public publisher, credentials, package destination and version.
+- [ ] Verify namespace and plugin ID ownership and marker compatibility with
+      existing users; approve public publisher, credentials, package destination
+      and version.
 - [ ] Publish only after all above gates; verify consumer resolution from that
       destination and perform rollback/revocation planning.
 
