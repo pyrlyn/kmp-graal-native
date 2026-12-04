@@ -9,11 +9,20 @@ RUN_DIR="$(mktemp -d "$ROOT/out/render-smoke.XXXXXX")"
 cd "$ROOT/sample"
 ./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g :nativeImage:installDist
 JVMBIN="$ROOT/native-image/build/install/nativeImage/bin/nativeImage"
-JAVA_HOME="$GRAALVM_HOME" "$JVMBIN" render "$RUN_DIR/jvm"
-./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g :nativeImage:nativeCompile -PniOpt="$OPT"
+if [ "${NI_STRICT:-0}" = 1 ]; then
+    JAVA_HOME="$GRAALVM_HOME" JAVA_OPTS="-agentlib:native-image-agent=config-output-dir=$RUN_DIR/trace" "$JVMBIN" render "$RUN_DIR/jvm"
+    python3 "$ROOT/scripts/metadata-audit.py" --fresh "$RUN_DIR/trace/reachability-metadata.json"
+    STRICT_BUILD=(-PstrictMetadata=true)
+    STRICT_RUN=(-XX:MissingRegistrationReportingMode=Exit)
+else
+    JAVA_HOME="$GRAALVM_HOME" "$JVMBIN" render "$RUN_DIR/jvm"
+    STRICT_BUILD=()
+    STRICT_RUN=()
+fi
+./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g :nativeImage:nativeCompile -PniOpt="$OPT" ${STRICT_BUILD[@]+"${STRICT_BUILD[@]}"}
 # Relocation proves sidecar directory, not a lone executable, is the distribution unit.
 cp -R "$ROOT/native-image/build/native/nativeCompile" "$RUN_DIR/relocated"
-"$RUN_DIR/relocated/chat-native-O$OPT" render "$RUN_DIR/native"
+"$RUN_DIR/relocated/chat-native-O$OPT" ${STRICT_RUN[@]+"${STRICT_RUN[@]}"} render "$RUN_DIR/native"
 # Compare both inventory and deterministic images; empty/stale directories must fail.
 for mode in jvm native; do
     (cd "$RUN_DIR/$mode" && find . -maxdepth 1 -name '*.png' -type f | LC_ALL=C sort) > "$RUN_DIR/$mode.files"

@@ -35,8 +35,8 @@ public final class AppFeature extends ComposeNativeImageFeature {
 
 Select the subclass instead of the default Feature; supply the Graal hosted API as
 `compileOnly` if compiling an adapter. The API is hosted at image build time, not
-the Kotlin/Native runtime. The library does not yet bundle audited platform metadata,
-and external native execution is not yet verified. See [research and roadmap](docs/RESEARCH.md).
+the Kotlin/Native runtime. The Feature does not transitively bundle platform metadata. A separate opt-in
+macOS ARM64 metadata artifact is documented in [the reachability audit](docs/metadata/README.md). See [research and roadmap](docs/RESEARCH.md).
 
 ## Gradle integration (experimental, composite build)
 
@@ -91,11 +91,12 @@ chat sample render workflow continues to cover the Compose/Skiko stack.
   github.com/JetBrains/compose-multiplatform @ f8ca339d8b2ec19b4471ef216181747233363e61.
   Local changes include wiring `:nativeImage` and the standalone Feature library in settings.
 - `compose-feature/` – standalone reusable hosted Java API and registration policy.
+- `compose-macos-arm64-metadata/` – separate version-specific metadata candidate for the tested macOS ARM64 stack.
 - `gradle-plugin/` – JVM launcher integration plugin; `examples/consumer/` tests its independent use.
 - `native-image/` – sample integration module:
   - `src/main/java/kmpgraal/KmpComposeFeature.java` – sample-specific adapter for the reusable Feature.
   - `src/main/resources/META-INF/native-image/kmpgraal/kmp-compose/reachability-metadata.json` –
-    generated with `native-image-agent` (JVM render + app run).
+    sample-owned subset of the original `native-image-agent` trace. Platform records are in the separate metadata candidate.
   - `src/main/kotlin/kmpgraal/` – `Launcher.kt` (modes `app` | `render <dir>` | `compare <a> <b>`),
     `Render.kt` (component screenshots via `ImageComposeScene`), `Tetris.kt` (deterministic Canvas Tetris),
     `Compare.kt` (pixel diff).
@@ -113,8 +114,8 @@ cd sample
 ../native-image/build/native/nativeCompile/chat-native-O3 app
 cd .. && scripts/smoke.sh            # NI_OPT=default scripts/smoke.sh for the default level
 ```
-Regenerate metadata: run the JVM build with
-`-agentlib:native-image-agent=config-merge-dir=agent-out` for `render` and `app`, copy the result into META-INF.
+Compare fresh agent metadata and run strict native render:
+`GRAALVM_HOME=/path/to/exact/graalvm NI_STRICT=1 scripts/render-smoke.sh`. Review diffs before updating any metadata; do not blindly copy a new agent trace into the reusable artifact.
 
 ## Versions (latest stable as of 2026-10-29)
 GraalVM CE 25.4.4.1.1, Kotlin 2.4.21, Compose Multiplatform 1.12.2 (Skiko 0.150.2), Gradle 9.8.2,

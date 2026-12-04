@@ -18,6 +18,19 @@ jobs:
           java-version: '21'
       - name: Build standalone library and run policy checks
         run: ./sample/gradlew -p compose-feature --no-daemon --max-workers=2 check jar
+      - name: Audit historical metadata partition and build platform jar
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/metadata-audit.py
+          ./sample/gradlew -p compose-macos-arm64-metadata --no-daemon --max-workers=2 jar
+          artifact=compose-macos-arm64-metadata/build/libs/compose-macos-arm64-metadata-0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2.jar
+          jar tf "$artifact" > /tmp/platform-metadata-entries.txt
+          grep -Fx 'META-INF/native-image/dev.pyrlyn.kmpgraal/compose-macos-arm64-metadata/reachability-metadata.json' /tmp/platform-metadata-entries.txt
+          if grep -E '\.class$|original-macos-arm64-trace' /tmp/platform-metadata-entries.txt; then
+            echo "Unexpected code or historical evidence in platform metadata jar" >&2
+            exit 1
+          fi
       - name: Inspect library artifact
         shell: bash
         run: |
@@ -53,5 +66,7 @@ jobs:
           test -n "$native_image"
           echo "GRAALVM_HOME=${native_image%/bin/native-image}" >> "$GITHUB_ENV"
           "$native_image" --version
-      - name: Render and compare Compose sample on Native Image
+      - name: Trace JVM and render exact reachability Native Image
+        env:
+          NI_STRICT: '1'
         run: scripts/render-smoke.sh

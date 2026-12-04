@@ -39,3 +39,6 @@ project(":nativeImage").projectDir = file("../native-image")
 
 // Resolve the standalone Feature library from source; external users use its Maven coordinate.
 includeBuild("../compose-feature")
+
+// Explicit, versioned metadata artifact; not a transitive dependency of the Feature.
+includeBuild("../compose-macos-arm64-metadata")
