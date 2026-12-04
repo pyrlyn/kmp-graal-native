@@ -2,7 +2,8 @@
 # Independent composite Gradle consumer, no publishing to the user's Maven cache.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-CONSUMER="$ROOT/examples/consumer"
+CONSUMER="${KMP_GRAAL_CONSUMER_DIR:-$ROOT/examples/consumer}"
+test -f "$CONSUMER/settings.gradle.kts"
 mkdir -p "$ROOT/out"
 RUN_DIR="$(mktemp -d "$ROOT/out/consumer-smoke.XXXXXX")"
 gradle() {

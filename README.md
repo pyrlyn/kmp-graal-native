@@ -93,6 +93,14 @@ dependency-free Java 21 runtime artifact, explicit resource lifecycle,
 versioned C ABI shared-library example and independent JDK 25 FFM example.
 They are separate from GUI support and not yet published as packages.
 
+## Release preparation
+
+The [release audit](docs/RELEASE_PREPARATION.md) stages Maven artifacts and
+the Gradle plugin marker into a local file repository, checks public API
+descriptors and repeated jar bytes, and tests a staged consumer. This is not
+public publication. Project license and actual support matrix remain explicit
+release gates.
+
 ## Layout
 - `sample/` – official JetBrains sample `examples/chat` copied verbatim from
   github.com/JetBrains/compose-multiplatform @ f8ca339d8b2ec19b4471ef216181747233363e61.

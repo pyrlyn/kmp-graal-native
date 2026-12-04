@@ -1,0 +1,35 @@
+name: Release audit (local staging only)
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  staging:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fetch exact GraalVM CE on ephemeral runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          archive="$RUNNER_TEMP/graalvm.tar.gz"
+          curl --fail --location --retry 3 -o "$archive" https://github.com/graalvm/graalvm-ce-builds/releases/download/graal-25.4.4.1.1/graalvm-community-jdk-25i4-25.0.4.1.1_linux-x64_bin.tar.gz
+          echo "05ccbbe783210b6886ff7b08fcd0b061c5dce4852b05db87284fc0e24abb08e2  $archive" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/graalvm"
+          tar -xzf "$archive" -C "$RUNNER_TEMP/graalvm"
+          native_image="$(find "$RUNNER_TEMP/graalvm" -maxdepth 3 -path '*/bin/native-image' -print -quit)"
+          test -n "$native_image"
+          test -x "${native_image%/native-image}/java"
+          echo "GRAALVM_HOME=${native_image%/bin/native-image}" >> "$GITHUB_ENV"
+          "$native_image" --version
+      - name: Stage file Maven artifacts and run independent staged native consumer
+        run: scripts/release-audit.sh native
