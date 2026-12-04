@@ -60,7 +60,7 @@ graalvmNative {
                 "--features=kmpgraal.KmpComposeFeature",
                 "-O$sizeOptimizationLevel",
                 "-H:GenerateDebugInfo=$generateDebugInfoDisabled",
-                "-H:+StripDebugInfo",
+                // -H:+StripDebugInfo is rejected on macOS in GraalVM CE 25.4.4.1.1.
                 "-H:+RemoveUnusedSymbols",
                 "-H:+DeleteLocalSymbols",
                 "-H:-IncludeAllLocales",

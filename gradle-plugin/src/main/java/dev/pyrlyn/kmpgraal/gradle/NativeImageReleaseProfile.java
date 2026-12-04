@@ -53,7 +53,7 @@ public final class NativeImageReleaseProfile {
         return List.of(
             "-O" + SIZE_OPTIMIZATION_LEVEL,
             "-H:GenerateDebugInfo=" + GENERATE_DEBUG_INFO_DISABLED,
-            "-H:+StripDebugInfo",
+            // -H:+StripDebugInfo is rejected on macOS in GraalVM CE 25.4.4.1.1.
             "-H:+RemoveUnusedSymbols",
             "-H:+DeleteLocalSymbols",
             "-H:-IncludeAllLocales",
