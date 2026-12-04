@@ -1,0 +1,26 @@
+# Tool versions this repository actually uses.
+#
+# - java: Temurin 21, the Gradle toolchain (`JavaLanguageVersion.of(21)`) and the
+#   `actions/setup-java` version in every CI workflow.
+# - gradle: the Gradle wrapper distribution in sample/gradle/wrapper.
+#
+# GraalVM CE is deliberately not a [tools] entry. CI downloads the exact archive of
+# release tag graal-25.4.4.1.1 and verifies its SHA-256; mise's java plugin cannot
+# name that release tag. [env] below is the single source of truth for that pin:
+# .github/actions/setup-graalvm reads it, and `mise env` exports it locally.
+
+[tools]
+java = "temurin-21"
+gradle = "9.8.2"
+
+[env]
+# GraalVM CE 25.4.4.1.1 (Innovation 4, JDK 25.0.4.1.1)
+GRAALVM_CE_RELEASE_TAG = "graal-25.4.4.1.1"
+GRAALVM_CE_ARCHIVE_PREFIX = "graalvm-community-jdk-25i4-25.0.4.1.1"
+GRAALVM_CE_DOWNLOAD_BASE_URL = "https://github.com/graalvm/graalvm-ce-builds/releases/download"
+
+# SHA-256 of the *_bin archives published with that release, one key per platform.
+GRAALVM_CE_SHA256_LINUX_X64 = "05ccbbe783210b6886ff7b08fcd0b061c5dce4852b05db87284fc0e24abb08e2"
+GRAALVM_CE_SHA256_LINUX_AARCH64 = "e5f5e2f59643cf96765c741dc00b206f86c69c8c1bf843fe26050c871e0e2dbc"
+GRAALVM_CE_SHA256_MACOS_AARCH64 = "4ec9932aa4aab1afca0ea31982d32d6f956615c61fe21a227b49756b25adda4f"
+GRAALVM_CE_SHA256_WINDOWS_X64 = "2733ea1331f1a98b05dd55a768b07347051dad48f030dbbfa191b11a2ccf4144"
