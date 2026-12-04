@@ -101,6 +101,10 @@ descriptors and repeated jar bytes, and tests a staged consumer. This is not
 public publication. Project license and actual support matrix remain explicit
 release gates.
 
+Published modules (`compose-feature`, `runtime`, `gradle-plugin`) also attach a javadoc jar
+(`withJavadocJar()`), staged next to the binary and sources jars. The resource-only
+`compose-macos-arm64-metadata` artifact has no Java sources and publishes no javadoc.
+
 ## Layout
 - `sample/` – official JetBrains sample `examples/chat` copied verbatim from
   github.com/JetBrains/compose-multiplatform @ f8ca339d8b2ec19b4471ef216181747233363e61.
