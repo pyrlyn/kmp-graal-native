@@ -1,6 +1,6 @@
 plugins { `java-library`; `maven-publish` }
 group = "dev.pyrlyn.kmpgraal"
-version = "0.1.0-SNAPSHOT"
+version = libs.versions.kmpGraalNative.get()
 java {
     toolchain { languageVersion.set(JavaLanguageVersion.of(21)) }
     withSourcesJar()

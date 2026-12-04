@@ -1,11 +1,21 @@
+# Shared Gradle version catalog: the single source of truth for dependency, plugin and
+# library versions. Every build imports it as `libs` from its settings.gradle.kts via
+# versionCatalogs { create("libs") { from(files("<relative path>/gradle/libs.versions.toml")) } }.
+# The sample used to override kotlin/compose/agp from sample/gradle.properties; those
+# overrides were folded in here with the effective values (Kotlin 2.4.21, Compose 1.12.2).
 [versions]
-kotlin = "2.3.20" # overriden via gradle.properties
-compose = "1.10.1" # overriden via gradle.properties
-agp = "9.2.1" # overriden via gradle.properties
+kotlin = "2.4.21"
+compose = "1.12.2"
+agp = "9.2.1"
 kotlinxDatetime = "0.5.0"
 androidx-activity = "1.13.0"
 androidx-appcompat = "1.7.1"
 androidx-core = "1.18.0"
+materialIconsCore = "1.7.3"
+kmpGraalNative = "0.1.0-SNAPSHOT"
+composeMacosArm64Metadata = "0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2"
+graalSdk = "25.4.4.1.1"
+nativeBuildTools = "1.1.17"
 
 [libraries]
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
@@ -16,11 +26,21 @@ compose-ui-tooling-preview = { module = "org.jetbrains.compose.ui:ui-tooling-pre
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinxDatetime" }
 compose-desktop = { module = "org.jetbrains.compose.desktop:desktop", version.ref = "compose" }
 material = { module = "org.jetbrains.compose.material:material", version.ref = "compose" }
-material-icons-core = { module = "org.jetbrains.compose.material:material-icons-core", version = "1.7.3" }
+material-icons-core = { module = "org.jetbrains.compose.material:material-icons-core", version.ref = "materialIconsCore" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
 components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose"}
 
+# Coordinates are declared for external (Maven) resolution; composite includeBuild consumers
+# substitute them with the local projects of the same group and name.
+kmp-graal-native-feature = { module = "dev.pyrlyn.kmpgraal:compose-feature", version.ref = "kmpGraalNative" }
+kmp-graal-native-runtime = { module = "dev.pyrlyn.kmpgraal:runtime", version.ref = "kmpGraalNative" }
+compose-macos-arm64-metadata = { module = "dev.pyrlyn.kmpgraal:compose-macos-arm64-metadata", version.ref = "composeMacosArm64Metadata" }
+graal-sdk-nativeimage = { module = "org.graalvm.sdk:nativeimage", version.ref = "graalSdk" }
+graal-native-gradle-plugin = { module = "org.graalvm.buildtools:native-gradle-plugin", version.ref = "nativeBuildTools" }
+
 [plugins]
+graalvmNative = { id = "org.graalvm.buildtools.native", version.ref = "nativeBuildTools" }
+
 androidApplication = { id = "com.android.application", version.ref = "agp" }
 androidMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 composeMultiplatform = { id = "org.jetbrains.compose", version.ref = "compose" }

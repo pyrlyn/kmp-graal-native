@@ -12,8 +12,8 @@ import org.graalvm.buildtools.gradle.dsl.GraalVMExtension;
 /** Wires a separate JVM launcher (or Java application) to Native Build Tools. */
 public final class KmpGraalNativePlugin implements Plugin<Project> {
     private static final String FEATURE = "dev.pyrlyn.kmpgraal.ComposeNativeImageFeature";
-    public static final String FEATURE_LIBRARY = "dev.pyrlyn.kmpgraal:compose-feature:0.1.0-SNAPSHOT";
-    public static final String SDK = "org.graalvm.sdk:nativeimage:25.4.4.1.1";
+    public static final String FEATURE_LIBRARY = LibraryCoordinates.FEATURE_LIBRARY;
+    public static final String SDK = LibraryCoordinates.SDK;
 
     @Override
     public void apply(Project project) {

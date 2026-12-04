@@ -3,14 +3,59 @@ plugins {
     `maven-publish`
 }
 group = "dev.pyrlyn.kmpgraal"
-version = "0.1.0-SNAPSHOT"
+version = libs.versions.kmpGraalNative.get()
 java {
     toolchain { languageVersion.set(JavaLanguageVersion.of(21)) }
     withSourcesJar()
     withJavadocJar()
 }
 dependencies {
-    implementation("org.graalvm.buildtools:native-gradle-plugin:1.1.17")
+    implementation(libs.graal.native.gradle.plugin)
+}
+
+// Library coordinates used by the plugin are generated from the shared version catalog, so the
+// public constants FEATURE_LIBRARY / SDK stay compile-time constants without a hardcoded version.
+val sharedVersionCatalog = rootDir.resolve("../gradle/libs.versions.toml")
+val generatedCoordinatesDir = layout.buildDirectory.dir("generated/sources/libraryCoordinates/java")
+
+fun catalogVersion(catalog: String, name: String): String {
+    val pattern = Regex("""(?m)^\s*""" + Regex.escape(name) + """\s*=\s*"([^"]+)"""")
+    val matches = pattern.findAll(catalog).toList()
+    require(matches.size == 1) { "Expected exactly one version '$name' in $sharedVersionCatalog" }
+    return matches.single().groupValues[1]
+}
+
+val generateLibraryCoordinates = tasks.register("generateLibraryCoordinates") {
+    val catalogFile = sharedVersionCatalog
+    val outputDir = generatedCoordinatesDir
+    inputs.file(catalogFile).withPropertyName("versionCatalog")
+    outputs.dir(outputDir).withPropertyName("generatedSources")
+    doLast {
+        val catalog = catalogFile.readText()
+        val libraryVersion = catalogVersion(catalog, "kmpGraalNative")
+        val graalSdkVersion = catalogVersion(catalog, "graalSdk")
+        val target = outputDir.get().file("dev/pyrlyn/kmpgraal/gradle/LibraryCoordinates.java").asFile
+        target.parentFile.mkdirs()
+        target.writeText(
+            """
+            |package dev.pyrlyn.kmpgraal.gradle;
+            |
+            |/** Generated from gradle/libs.versions.toml by generateLibraryCoordinates. Do not edit. */
+            |final class LibraryCoordinates {
+            |    private LibraryCoordinates() {}
+            |
+            |    static final String LIBRARY_VERSION = "$libraryVersion";
+            |    static final String FEATURE_LIBRARY = "dev.pyrlyn.kmpgraal:compose-feature:" + LIBRARY_VERSION;
+            |    static final String SDK = "org.graalvm.sdk:nativeimage:$graalSdkVersion";
+            |}
+            |
+            """.trimMargin(),
+        )
+    }
+}
+
+sourceSets.main {
+    java.srcDir(generateLibraryCoordinates)
 }
 
 // main()-style functional tests using Gradle TestKit (part of the Gradle distribution, no new dependency).
