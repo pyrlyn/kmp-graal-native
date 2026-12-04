@@ -8,6 +8,7 @@ import org.gradle.api.GradleException;
 import org.gradle.api.file.RegularFileProperty;
 import org.gradle.api.provider.ListProperty;
 import org.gradle.api.provider.Property;
+import org.gradle.api.tasks.DisableCachingByDefault;
 import org.gradle.api.tasks.Input;
 import org.gradle.api.tasks.InputFile;
 import org.gradle.api.tasks.Optional;
@@ -16,6 +17,7 @@ import org.gradle.api.tasks.PathSensitivity;
 import org.gradle.api.tasks.TaskAction;
 
 /** Verifies a release-profile Native Image after {@code nativeCompile}. */
+@DisableCachingByDefault(because = "Smoke-runs the release executable; the result must not be loaded from the build cache.")
 public abstract class VerifyNativeReleaseImage extends DefaultTask {
     @InputFile
     @PathSensitive(PathSensitivity.NONE)
