@@ -41,6 +41,8 @@ jobs:
         shell: bash
         env:
           DISPLAY_KIND: ${{ matrix.display }}
+          # macOS arm64 native window hangs upstream (oracle/graal#13994); record it as xfail.
+          NATIVE_WINDOW_XFAIL: ${{ matrix.runner == 'macos-15' && 'oracle-graal-13994' || '' }}
         run: |
           set -euo pipefail
           if [ "$DISPLAY_KIND" = virtual-xvfb ]; then

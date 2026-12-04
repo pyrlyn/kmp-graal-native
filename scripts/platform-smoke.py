@@ -24,6 +24,10 @@ EXPECTED = {
     "tetris_f20.png", "tetris_f40.png", "tetris_f80.png",
 }
 DYNAMIC = "sample_ChatAppWithScaffold.png"
+# Opt-in xfail for the macOS arm64 native window hang (upstream oracle/graal#13994).
+NATIVE_WINDOW_XFAIL_ENV = "NATIVE_WINDOW_XFAIL"
+NATIVE_WINDOW_XFAIL_UPSTREAM = "oracle-graal-13994"
+NATIVE_WINDOW_TIMEOUT_MESSAGE = "native-window: window process timed out"
 
 
 def run(args, *, cwd=ROOT, timeout=1800, capture=False):
@@ -113,6 +117,34 @@ def window(args, label, timeout=60, diagnostic=None):
     return seconds
 
 
+def native_window_xfail_requested(value, system, machine):
+    """Return True when the known macOS arm64 native window hang is expected to fail.
+
+    Only the exact opt-in value enables it, and only on Darwin arm64, so Linux and
+    Windows native window checks can never be turned into expected failures.
+    """
+    if value in (None, ""):
+        return False
+    if value != NATIVE_WINDOW_XFAIL_UPSTREAM:
+        raise RuntimeError(f"{NATIVE_WINDOW_XFAIL_ENV} must be empty or {NATIVE_WINDOW_XFAIL_UPSTREAM!r}")
+    if system != "Darwin" or machine != "arm64":
+        raise RuntimeError(f"{NATIVE_WINDOW_XFAIL_ENV} is only supported on macOS arm64, got {system} {machine}")
+    return True
+
+
+def native_window_xfail_outcome(error):
+    """Classify a failed expected-failing native window check.
+
+    Only the hang (process timeout) is the known upstream failure; any other
+    failure, such as a missing marker or nonzero exit, still fails the job.
+    """
+    if error is None:
+        return "unexpected-pass"
+    if isinstance(error, RuntimeError) and str(error) == NATIVE_WINDOW_TIMEOUT_MESSAGE:
+        return "expected-failure"
+    return "unexpected-failure"
+
+
 def prepare_java_home(directory, system):
     """Lay out only the emitted JAWT sidecar for Skiko's explicit java.home path."""
     if system == "Linux":
@@ -150,6 +182,9 @@ def main():
         # A virtual Xvfb screen is not a hardware GPU test.
         os.environ["SKIKO_RENDER_API"] = render_api
     print(f"HOST {platform.system()} {platform.machine()} DISPLAY {args.display} RENDER_API {render_api}", flush=True)
+    # Reject a misconfigured xfail opt-in before any build work.
+    xfail = native_window_xfail_requested(os.environ.get(NATIVE_WINDOW_XFAIL_ENV),
+                                          platform.system(), platform.machine())
     (ROOT / "out").mkdir(exist_ok=True)
     directory = Path(tempfile.mkdtemp(prefix="platform-smoke.", dir=ROOT / "out"))
     trace = directory / "trace"
@@ -209,8 +244,30 @@ def main():
     # Record offscreen evidence even if the subsequent GUI gate times out.
     print("OFFSCREEN_METRICS " + json.dumps(metrics, sort_keys=True), flush=True)
     (directory / "offscreen-metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
-    native_start = window([*window_args, "window-smoke"], "native-window",
-                          diagnostic=directory / "native-window-sample.txt")
+    native_error = None
+    try:
+        native_start = window([*window_args, "window-smoke"], "native-window",
+                              diagnostic=directory / "native-window-sample.txt")
+    except RuntimeError as error:
+        if not xfail:
+            raise
+        native_error = error
+    if xfail:
+        outcome = native_window_xfail_outcome(native_error)
+        metrics["native_window"] = f"xfail {NATIVE_WINDOW_XFAIL_UPSTREAM}: {outcome}"
+        (directory / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
+        print("PLATFORM_METRICS " + json.dumps(metrics, sort_keys=True), flush=True)
+        if outcome == "expected-failure":
+            print(f"::warning title=Expected failure::{NATIVE_WINDOW_TIMEOUT_MESSAGE}; known upstream "
+                  "bug oracle/graal#13994, fix proposal oracle/graal#13996 unmerged. Recorded as xfail; "
+                  "JVM window smoke and native offscreen render above passed.", flush=True)
+            print("XFAIL: macOS arm64 native window hung (known upstream oracle/graal#13994); "
+                  "all earlier gates passed")
+            return
+        if outcome == "unexpected-pass":
+            raise RuntimeError("XPASS: macOS arm64 native window passed; remove "
+                               f"{NATIVE_WINDOW_XFAIL_ENV} to make it gate again")
+        raise native_error
     metrics["native_window_shown_s"] = round(native_start, 3)
     (directory / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n", encoding="utf-8")
     print("PLATFORM_METRICS " + json.dumps(metrics, sort_keys=True), flush=True)

@@ -48,6 +48,25 @@ class HarnessTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             smoke.window([sys.executable, "-c", "import time; time.sleep(10)"], "timeout", timeout=0.1)
 
+    def test_native_window_xfail_only_opt_in_on_macos_arm64(self):
+        self.assertFalse(smoke.native_window_xfail_requested(None, "Darwin", "arm64"))
+        self.assertFalse(smoke.native_window_xfail_requested("", "Linux", "x86_64"))
+        self.assertTrue(smoke.native_window_xfail_requested("oracle-graal-13994", "Darwin", "arm64"))
+        for system, machine in (("Linux", "x86_64"), ("Linux", "aarch64"), ("Windows", "AMD64")):
+            with self.subTest(system=system), self.assertRaises(RuntimeError):
+                smoke.native_window_xfail_requested("oracle-graal-13994", system, machine)
+        with self.assertRaises(RuntimeError):
+            smoke.native_window_xfail_requested("yes", "Darwin", "arm64")
+
+    def test_native_window_xfail_outcome_accepts_only_the_known_hang(self):
+        self.assertEqual("expected-failure", smoke.native_window_xfail_outcome(
+            RuntimeError("native-window: window process timed out")))
+        self.assertEqual("unexpected-failure", smoke.native_window_xfail_outcome(
+            RuntimeError("native-window: expected one WINDOW_SHOWN and clean exit, exit=1")))
+        self.assertEqual("unexpected-failure", smoke.native_window_xfail_outcome(
+            RuntimeError("jvm-window: window process timed out")))
+        self.assertEqual("unexpected-pass", smoke.native_window_xfail_outcome(None))
+
 
 if __name__ == "__main__":
     unittest.main()
