@@ -7,6 +7,7 @@ version = "0.1.0-SNAPSHOT"
 java {
     toolchain { languageVersion.set(JavaLanguageVersion.of(21)) }
     withSourcesJar()
+    withJavadocJar()
 }
 dependencies {
     implementation("org.graalvm.buildtools:native-gradle-plugin:1.1.17")
