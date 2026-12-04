@@ -1,0 +1,103 @@
+# feature
+public class dev.pyrlyn.kmpgraal.ComposeNativeImageFeature implements org.graalvm.nativeimage.hosted.Feature {
+public dev.pyrlyn.kmpgraal.ComposeNativeImageFeature();
+descriptor: ()V
+protected dev.pyrlyn.kmpgraal.ComposeNativeImageFeature(dev.pyrlyn.kmpgraal.RegistrationPolicy);
+descriptor: (Ldev/pyrlyn/kmpgraal/RegistrationPolicy;)V
+public java.lang.String getDescription();
+descriptor: ()Ljava/lang/String;
+public final void beforeAnalysis(org.graalvm.nativeimage.hosted.Feature$BeforeAnalysisAccess);
+descriptor: (Lorg/graalvm/nativeimage/hosted/Feature$BeforeAnalysisAccess;)V
+}
+
+public final class dev.pyrlyn.kmpgraal.RegistrationPolicy {
+public static dev.pyrlyn.kmpgraal.RegistrationPolicy defaults();
+descriptor: ()Ldev/pyrlyn/kmpgraal/RegistrationPolicy;
+public dev.pyrlyn.kmpgraal.RegistrationPolicy withApplicationPackage(java.lang.String);
+descriptor: (Ljava/lang/String;)Ldev/pyrlyn/kmpgraal/RegistrationPolicy;
+public dev.pyrlyn.kmpgraal.RegistrationPolicy withApplicationJarStem(java.lang.String);
+descriptor: (Ljava/lang/String;)Ldev/pyrlyn/kmpgraal/RegistrationPolicy;
+public boolean isApplicationJar(java.lang.String);
+descriptor: (Ljava/lang/String;)Z
+public boolean isApplicationClass(java.lang.String, java.lang.String);
+descriptor: (Ljava/lang/String;Ljava/lang/String;)Z
+public dev.pyrlyn.kmpgraal.RegistrationPolicy$ClassRegistration classifyClass(java.lang.String, java.lang.String, boolean);
+descriptor: (Ljava/lang/String;Ljava/lang/String;Z)Ldev/pyrlyn/kmpgraal/RegistrationPolicy$ClassRegistration;
+public boolean includeResource(java.lang.String);
+descriptor: (Ljava/lang/String;)Z
+public static java.lang.String binaryClassName(java.lang.String);
+descriptor: (Ljava/lang/String;)Ljava/lang/String;
+}
+
+public final class dev.pyrlyn.kmpgraal.RegistrationPolicy$ClassRegistration extends java.lang.Enum<dev.pyrlyn.kmpgraal.RegistrationPolicy$ClassRegistration> {
+public static final dev.pyrlyn.kmpgraal.RegistrationPolicy$ClassRegistration NONE;
+descriptor: Ldev/pyrlyn/kmpgraal/RegistrationPolicy$ClassRegistration;
+public static final dev.pyrlyn.kmpgraal.RegistrationPolicy$ClassRegistration REFLECTION;
+descriptor: Ldev/pyrlyn/kmpgraal/RegistrationPolicy$ClassRegistration;
+public static final dev.pyrlyn.kmpgraal.RegistrationPolicy$ClassRegistration JNI_AND_REFLECTION;
+descriptor: Ldev/pyrlyn/kmpgraal/RegistrationPolicy$ClassRegistration;
+public static dev.pyrlyn.kmpgraal.RegistrationPolicy$ClassRegistration[] values();
+descriptor: ()[Ldev/pyrlyn/kmpgraal/RegistrationPolicy$ClassRegistration;
+public static dev.pyrlyn.kmpgraal.RegistrationPolicy$ClassRegistration valueOf(java.lang.String);
+descriptor: (Ljava/lang/String;)Ldev/pyrlyn/kmpgraal/RegistrationPolicy$ClassRegistration;
+}
+
+# runtime
+public final class dev.pyrlyn.kmpgraal.runtime.MaterializedResource implements java.lang.AutoCloseable {
+public synchronized java.nio.file.Path path();
+descriptor: ()Ljava/nio/file/Path;
+public synchronized void close() throws java.io.IOException;
+descriptor: ()V
+}
+
+public final class dev.pyrlyn.kmpgraal.runtime.NativeResources {
+public static java.io.InputStream open(java.lang.Class<?>, java.lang.String) throws java.io.IOException;
+descriptor: (Ljava/lang/Class;Ljava/lang/String;)Ljava/io/InputStream;
+public static dev.pyrlyn.kmpgraal.runtime.MaterializedResource materialize(java.lang.Class<?>, java.lang.String, long) throws java.io.IOException;
+descriptor: (Ljava/lang/Class;Ljava/lang/String;J)Ldev/pyrlyn/kmpgraal/runtime/MaterializedResource;
+}
+
+public final class dev.pyrlyn.kmpgraal.runtime.RuntimeEnvironment {
+public static boolean isNativeImageRuntime();
+descriptor: ()Z
+public static boolean isNativeImageBuildTime();
+descriptor: ()Z
+public static boolean isNativeExecutable();
+descriptor: ()Z
+public static boolean isNativeSharedLibrary();
+descriptor: ()Z
+}
+
+# plugin
+public abstract class dev.pyrlyn.kmpgraal.gradle.KmpGraalNativeExtension {
+public dev.pyrlyn.kmpgraal.gradle.KmpGraalNativeExtension();
+descriptor: ()V
+public abstract org.gradle.api.provider.Property<java.lang.String> getMainClass();
+descriptor: ()Lorg/gradle/api/provider/Property;
+public abstract org.gradle.api.provider.Property<java.lang.String> getImageName();
+descriptor: ()Lorg/gradle/api/provider/Property;
+public abstract org.gradle.api.provider.Property<java.lang.String> getOptimization();
+descriptor: ()Lorg/gradle/api/provider/Property;
+public abstract org.gradle.api.provider.Property<java.lang.String> getTargetProject();
+descriptor: ()Lorg/gradle/api/provider/Property;
+public abstract org.gradle.api.provider.Property<java.lang.String> getJvmTarget();
+descriptor: ()Lorg/gradle/api/provider/Property;
+public abstract org.gradle.api.provider.Property<java.lang.String> getFeatureClass();
+descriptor: ()Lorg/gradle/api/provider/Property;
+public abstract org.gradle.api.provider.Property<java.lang.Boolean> getComposeFeature();
+descriptor: ()Lorg/gradle/api/provider/Property;
+}
+
+public final class dev.pyrlyn.kmpgraal.gradle.KmpGraalNativePlugin implements org.gradle.api.Plugin<org.gradle.api.Project> {
+public static final java.lang.String FEATURE_LIBRARY;
+descriptor: Ljava/lang/String;
+public static final java.lang.String SDK;
+descriptor: Ljava/lang/String;
+public dev.pyrlyn.kmpgraal.gradle.KmpGraalNativePlugin();
+descriptor: ()V
+public void apply(org.gradle.api.Project);
+descriptor: (Lorg/gradle/api/Project;)V
+public void apply(java.lang.Object);
+descriptor: (Ljava/lang/Object;)V
+}
+

@@ -8,3 +8,4 @@ dependencyResolutionManagement {
 rootProject.name = "independent-kmp-consumer"
 include(":shared", ":launcher", ":plain")
 includeBuild("../../compose-feature")
+includeBuild("../../runtime")

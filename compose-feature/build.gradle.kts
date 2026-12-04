@@ -29,10 +29,40 @@ val policyTest = tasks.register<JavaExec>("policyTest") {
 
 tasks.check { dependsOn(policyTest) }
 
+apply(from = rootDir.resolve("../gradle/pom-license.gradle.kts"))
+
 publishing {
     publications {
         create<MavenPublication>("library") {
             from(components["java"])
+        }
+    }
+}
+
+// Release audit writes only to an explicitly supplied local file repository.
+// No remote publication destination or credentials are configured.
+tasks.withType<AbstractArchiveTask>().configureEach {
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+}
+publishing {
+    providers.gradleProperty("stagingRepositoryDir").orNull?.let { directory ->
+        repositories {
+            maven {
+                name = "staging"
+                url = uri(file(directory))
+            }
+        }
+    }
+    publications.withType<MavenPublication>().configureEach {
+        pom {
+            name.convention(project.name)
+            description.set("Hosted Compose Desktop and Skiko reachability Feature")
+            url.set("https://github.com/pyrlyn/kmp-graal-native")
+            scm {
+                url.set("https://github.com/pyrlyn/kmp-graal-native")
+                connection.set("scm:git:https://github.com/pyrlyn/kmp-graal-native.git")
+            }
         }
     }
 }

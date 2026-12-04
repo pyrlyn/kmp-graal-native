@@ -1,0 +1,126 @@
+# Release preparation and compatibility gate (GNI06)
+
+This prepares a release locally; **it does not authorize or perform public
+package publication, a Git tag, deployment, or a general support claim**.
+The upstream-blocked native GUI milestone #6 / PR #13 remains open.
+
+## Local staging coordinates
+
+| Artifact | Coordinate |
+|---|---|
+| Hosted Feature | dev.pyrlyn.kmpgraal:compose-feature:0.1.0-SNAPSHOT |
+| Optional Java 21 runtime | dev.pyrlyn.kmpgraal:runtime:0.1.0-SNAPSHOT |
+| Gradle implementation | dev.pyrlyn.kmpgraal:kmp-graal-native-gradle-plugin:0.1.0-SNAPSHOT |
+| Gradle marker (POM) | dev.pyrlyn.kmp-graal-native:dev.pyrlyn.kmp-graal-native.gradle.plugin:0.1.0-SNAPSHOT |
+| Host-specific candidate | dev.pyrlyn.kmpgraal:compose-macos-arm64-metadata:0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2 |
+
+Versions are existing development coordinates, not a selected release version.
+The Java package/API namespace and Gradle plugin ID are existing consumer
+contracts; changing either is a compatibility decision, not just publishing
+metadata. The marker group/artifact are derived from the plugin ID, while the
+implementation Maven group is separate. Verify ownership of the desired Maven
+namespace and Gradle Plugin Portal ID before selecting public coordinates. If
+a published namespace must change, review migration/alias options and rerun
+the independent consumer and API gates against the intended coordinates; do
+not silently rename packages or plugin IDs.
+The metadata jar is still explicitly opt-in and tied to the exact host/version
+tuple. No artifact embeds the entire Graal SDK or copied sample material.
+The Feature and runtime have no transitive runtime SDK dependency. The plugin marker
+depends on its implementation, which depends on Native Build Tools.
+
+```bash
+# Staging only (JVM consumer)
+scripts/release-audit.sh jvm
+# Actual Linux x64 host with pinned GraalVM, also exercises staged native apps
+GRAALVM_HOME=/path/to/exact/graalvm scripts/release-audit.sh native
+```
+
+This creates a fresh Maven **file** repository under an owned `out/release-audit…`
+directory, publishes there using the explicit stagingRepositoryDir property,
+verifies actual POM coordinates/dependencies/JAR inventory/plugin marker, and
+copies the independent example into a fresh Gradle build with no included
+composite builds. Dependency resolution uses only that local repository for
+Pyrlyn coordinates, not ~/.m2 or source substitution; public upstream
+dependencies are resolved as usual. The same JVM/native resource/reflection
+consumer gates execute through the staged plugin marker and artifacts.
+
+No remote publication repository, release job, credentials, or package upload
+is configured. Staging output is not a release distribution.
+
+## API and reproducibility
+
+`docs/API_PUBLIC.txt` records public/protected class declarations, method and
+field descriptors from the merged GNI05 baseline `624ea775` using Java 21 javap.
+The build gate checks all eight documented API classes, including the
+protected Feature constructor, policy enum, runtime lifecycle, and Gradle
+extension/entrypoint. It intentionally fails for any signature change; additive
+changes require explicit review of source and binary compatibility before
+refreshing the baseline. It is a descriptor-level gate, not a proof of
+behavioral compatibility or downstream Kotlin exhaustive-switch safety.
+The separate real consumer and C ABI tests exercise behavior.
+
+Timestamps and archive entry order are normalized. The staging audit rebuilds
+each binary/source archive and compares SHA-256 bytes on the same toolchain
+and workspace, then inspects actual staged package contents. This is same-host
+repeatability, not a cross-host reproducible native binary or deterministic
+Maven snapshot timestamp guarantee. Snapshot publication metadata may contain
+timestamps.
+
+## License / NOTICE audit and blockers
+
+The project license is the Apache License, Version 2.0. Root `LICENSE` and
+`NOTICE` are added in companion pull requests in this batch. Published module
+POMs (`compose-feature`, `runtime`, the Gradle plugin and its marker, and
+`compose-macos-arm64-metadata`) declare:
+
+- name: The Apache License, Version 2.0
+- url: https://www.apache.org/licenses/LICENSE-2.0.txt
+- distribution: repo
+
+The copied original JetBrains chat sample retains its own
+[sample/LICENSE.txt](../sample/LICENSE.txt), Apache-2.0, including JetBrains
+copyright notice. It remains a sample, not part of the published library jar.
+The Maven group remains `dev.pyrlyn.kmpgraal` (plugin id
+`dev.pyrlyn.kmp-graal-native`); tessera and procwatch use `io.github.pyrlyn`.
+Renaming the group is a separate owner decision and is not done here.
+
+Initial exact direct artifact audit, from their Maven POM declarations:
+
+| Dependency | Version | Declared license | Evidence |
+|---|---|---|---|
+| org.graalvm.sdk:nativeimage | 25.4.4.1.1 | UPL-1.0 | [POM](https://repo.maven.apache.org/maven2/org/graalvm/sdk/nativeimage/25.4.4.1.1/nativeimage-25.4.4.1.1.pom) |
+| org.graalvm.sdk:word | 25.4.4.1.1 | UPL-1.0 | [POM](https://repo.maven.apache.org/maven2/org/graalvm/sdk/word/25.4.4.1.1/word-25.4.4.1.1.pom) |
+| org.graalvm.buildtools:native-gradle-plugin | 1.1.17 | UPL-1.0 | [POM](https://repo.maven.apache.org/maven2/org/graalvm/buildtools/native-gradle-plugin/1.1.17/native-gradle-plugin-1.1.17.pom) |
+| org.jetbrains.kotlin:kotlin-stdlib | 2.4.21 | Apache-2.0 | [POM](https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.21/kotlin-stdlib-2.4.21.pom) |
+| org.jetbrains.compose.desktop:desktop-jvm-macos-arm64 | 1.12.2 | Apache-2.0 | [POM](https://repo.maven.apache.org/maven2/org/jetbrains/compose/desktop/desktop-jvm-macos-arm64/1.12.2/desktop-jvm-macos-arm64-1.12.2.pom) |
+| org.jetbrains.skiko:skiko-awt | 0.150.2 | Apache-2.0 | [POM](https://repo.maven.apache.org/maven2/org/jetbrains/skiko/skiko-awt/0.150.2/skiko-awt-0.150.2.pom) |
+
+This is a factual declaration audit, **not a complete transitive or binary
+redistribution compliance determination**. Before publishing any artifact,
+review actual resolved transitive dependency graph and bundled files, preserve
+required third-party LICENSE/NOTICE, review the exact GraalVM CE distribution
+terms for any redistributed generated JDK library/shim sidecars, verify sample
+attribution and separately approve publishing credentials/namespace/version.
+No standalone native distribution is published by this workflow.
+
+## Release checklist
+
+- [x] Project license is Apache-2.0; root LICENSE/NOTICE are in companion PRs;
+      published module POMs declare the license.
+- [ ] Owner approves release coordinates (Maven group is still
+      `dev.pyrlyn.kmpgraal` until a separate decision).
+- [ ] Complete actual transitive and redistributed-file license audit.
+- [ ] Exact-head CI: API baseline, repeated archive bytes, file-Maven POM/JAR
+      inspection, actual staged JVM/native consumer and prior runtime/interop,
+      metadata and offscreen tests.
+- [ ] Resolve #6 upstream macOS GUI blocker and complete the intended support
+      matrix, or owner explicitly narrows the advertised release scope.
+- [ ] Document verified host/version tuple and explicit unsupported behavior.
+- [ ] Verify namespace and plugin ID ownership and marker compatibility with
+      existing users; approve public publisher, credentials, package destination
+      and version.
+- [ ] Publish only after all above gates; verify consumer resolution from that
+      destination and perform rollback/revocation planning.
+
+Until these decisions/checks are complete, milestone #8 remains open even if
+the local staging preparation PR is green.

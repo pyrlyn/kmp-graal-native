@@ -1,0 +1,11 @@
+{
+  "foreign": {
+    "downcalls": [
+      { "returnType": "int", "parameterTypes": ["int", "int", "void*"] },
+      { "returnType": "int", "parameterTypes": ["int", "void*", "void*"] }
+    ],
+    "directUpcalls": [
+      { "class": "example.FfmSmoke", "method": "doubleValue", "returnType": "int", "parameterTypes": ["int"] }
+    ]
+  }
+}

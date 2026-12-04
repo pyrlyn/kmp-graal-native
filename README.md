@@ -86,12 +86,29 @@ for JVM plus configuration-negative checks; use `native` with GraalVM to build/r
 real Native Image executables. This fixture is not Compose Desktop rendering; the separate
 chat sample render workflow continues to cover the Compose/Skiko stack.
 
+## Optional runtime / C interop
+
+See [runtime API and native interop](docs/RUNTIME_INTEROP.md) for the
+dependency-free Java 21 runtime artifact, explicit resource lifecycle,
+versioned C ABI shared-library example and independent JDK 25 FFM example.
+They are separate from GUI support and not yet published as packages.
+
+## Release preparation
+
+The [release audit](docs/RELEASE_PREPARATION.md) stages Maven artifacts and
+the Gradle plugin marker into a local file repository, checks public API
+descriptors and repeated jar bytes, and tests a staged consumer. This is not
+public publication. Project license and actual support matrix remain explicit
+release gates.
+
 ## Layout
 - `sample/` – official JetBrains sample `examples/chat` copied verbatim from
   github.com/JetBrains/compose-multiplatform @ f8ca339d8b2ec19b4471ef216181747233363e61.
   Local changes include wiring `:nativeImage` and the standalone Feature library in settings.
 - `compose-feature/` – standalone reusable hosted Java API and registration policy.
 - `compose-macos-arm64-metadata/` – separate version-specific metadata candidate for the tested macOS ARM64 stack.
+- `runtime/` – optional dependency-free runtime context and resource lifecycle.
+- `examples/interop/` – external C host and independent JDK 25 FFM examples.
 - `gradle-plugin/` – JVM launcher integration plugin; `examples/consumer/` tests its independent use.
 - `native-image/` – sample integration module:
   - `src/main/java/kmpgraal/KmpComposeFeature.java` – sample-specific adapter for the reusable Feature.
@@ -121,6 +138,21 @@ Compare fresh agent metadata and run strict native render:
 GraalVM CE 25.4.4.1.1, Kotlin 2.4.21, Compose Multiplatform 1.12.2 (Skiko 0.150.2), Gradle 9.8.2,
 org.graalvm.buildtools.native 1.1.17, org.graalvm.sdk:nativeimage 25.4.4.1.1.
 Bumped in the sample: `gradle.properties` (kotlin.version, compose.version) and the Gradle wrapper only.
+
+### Tool pins in `mise.toml`
+
+The root [`mise.toml`](mise.toml) records the tool versions this repository uses:
+Temurin 21 (`java`, the Gradle toolchain and `actions/setup-java`) and Gradle 9.8.2
+(the `sample/` wrapper).
+
+GraalVM CE is not a mise `[tools]` entry. CI needs the exact archive of release tag
+`graal-25.4.4.1.1` with a verified SHA-256, and mise's `java` plugin cannot name that
+release tag. Instead, the `[env]` table of `mise.toml` holds the release tag, the archive
+prefix, the download base URL and the SHA-256 of each platform archive. The composite
+action [`.github/actions/setup-graalvm`](.github/actions/setup-graalvm/action.yml) reads
+those values, so all workflows share one GraalVM download and verification step.
+`mise env` exports the same `GRAALVM_CE_*` variables in a local shell. When bumping
+GraalVM CE, update only `mise.toml`.
 
 | GraalVM \ Compose | 1.12.0 (Kotlin 2.4.20, Gradle 9.5.0) | 1.12.2 (Kotlin 2.4.21, Gradle 9.8.2) |
 |---|---|---|
