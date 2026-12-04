@@ -13,6 +13,11 @@ METADATA_VERSION = "0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2"
 PLUGIN_ID = "dev.pyrlyn.kmp-graal-native"
 SHARED_VERSION_CATALOG = ROOT / "gradle/libs.versions.toml"
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
+APACHE_LICENSE = {
+    "name": "The Apache License, Version 2.0",
+    "url": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+    "distribution": "repo",
+}
 
 
 def require(value, message):
@@ -35,7 +40,14 @@ def inspect_coordinate(repo, group, artifact, version, packaging):
          d.findtext("m:version", namespaces=NS))
         for d in root.findall("m:dependencies/m:dependency", NS)
     }
-    require(not root.findall("m:licenses/m:license", NS), "Project license must be decided before release")
+    licenses = root.findall("m:licenses/m:license", NS)
+    require(len(licenses) == 1, f"Expected one license in POM for {artifact}")
+    declared = {
+        key: licenses[0].findtext(f"m:{key}", namespaces=NS)
+        for key in APACHE_LICENSE
+    }
+    require(declared == APACHE_LICENSE,
+            f"Unexpected license in POM for {artifact}: {declared}")
     if packaging == "pom":
         require(not list(directory.glob("*.jar")), "Plugin marker must be POM-only")
         return dependencies, None

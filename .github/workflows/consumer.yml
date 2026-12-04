@@ -17,18 +17,6 @@ jobs:
           distribution: temurin
           java-version: '21'
       - name: Fetch exact GraalVM CE on ephemeral runner
-        shell: bash
-        run: |
-          set -euo pipefail
-          test "$(uname -m)" = x86_64
-          archive="$RUNNER_TEMP/graalvm.tar.gz"
-          curl --fail --location --retry 3 -o "$archive" https://github.com/graalvm/graalvm-ce-builds/releases/download/graal-25.4.4.1.1/graalvm-community-jdk-25i4-25.0.4.1.1_linux-x64_bin.tar.gz
-          echo "05ccbbe783210b6886ff7b08fcd0b061c5dce4852b05db87284fc0e24abb08e2  $archive" | sha256sum -c -
-          mkdir "$RUNNER_TEMP/graalvm"
-          tar -xzf "$archive" -C "$RUNNER_TEMP/graalvm"
-          native_image="$(find "$RUNNER_TEMP/graalvm" -path '*/bin/native-image' -print -quit)"
-          test -n "$native_image"
-          echo "GRAALVM_HOME=${native_image%/bin/native-image}" >> "$GITHUB_ENV"
-          "$native_image" --version
+        uses: ./.github/actions/setup-graalvm
       - name: Compile Gradle plugin, run JVM and real Native Image consumers
         run: scripts/consumer-smoke.sh native

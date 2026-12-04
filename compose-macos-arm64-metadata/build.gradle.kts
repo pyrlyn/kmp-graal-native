@@ -2,6 +2,8 @@ plugins { `java-library`; `maven-publish` }
 group = "dev.pyrlyn.kmpgraal"
 version = libs.versions.composeMacosArm64Metadata.get()
 java { toolchain { languageVersion.set(JavaLanguageVersion.of(21)) } }
+apply(from = rootDir.resolve("../gradle/pom-license.gradle.kts"))
+
 publishing {
     publications {
         create<MavenPublication>("metadata") { from(components["java"]) }
@@ -32,7 +34,6 @@ publishing {
                 url.set("https://github.com/pyrlyn/kmp-graal-native")
                 connection.set("scm:git:https://github.com/pyrlyn/kmp-graal-native.git")
             }
-            // Root project license is intentionally pending owner decision.
         }
     }
 }

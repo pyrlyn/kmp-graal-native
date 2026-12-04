@@ -101,6 +101,10 @@ descriptors and repeated jar bytes, and tests a staged consumer. This is not
 public publication. Project license and actual support matrix remain explicit
 release gates.
 
+Published modules (`compose-feature`, `runtime`, `gradle-plugin`) also attach a javadoc jar
+(`withJavadocJar()`), staged next to the binary and sources jars. The resource-only
+`compose-macos-arm64-metadata` artifact has no Java sources and publishes no javadoc.
+
 ## Layout
 - `sample/` – official JetBrains sample `examples/chat` copied verbatim from
   github.com/JetBrains/compose-multiplatform @ f8ca339d8b2ec19b4471ef216181747233363e61.
@@ -159,6 +163,20 @@ Build scripts then use `libs.*` accessors, and published module versions are
 `FEATURE_LIBRARY` and `SDK` are filled from the same catalog by the
 `generateLibraryCoordinates` task, so they contain no hardcoded version. Bump versions in the
 catalog (and the Gradle wrapper) only.
+### Tool pins in `mise.toml`
+
+The root [`mise.toml`](mise.toml) records the tool versions this repository uses:
+Temurin 21 (`java`, the Gradle toolchain and `actions/setup-java`) and Gradle 9.8.2
+(the `sample/` wrapper).
+
+GraalVM CE is not a mise `[tools]` entry. CI needs the exact archive of release tag
+`graal-25.4.4.1.1` with a verified SHA-256, and mise's `java` plugin cannot name that
+release tag. Instead, the `[env]` table of `mise.toml` holds the release tag, the archive
+prefix, the download base URL and the SHA-256 of each platform archive. The composite
+action [`.github/actions/setup-graalvm`](.github/actions/setup-graalvm/action.yml) reads
+those values, so all workflows share one GraalVM download and verification step.
+`mise env` exports the same `GRAALVM_CE_*` variables in a local shell. When bumping
+GraalVM CE, update only `mise.toml`.
 
 | GraalVM \ Compose | 1.12.0 (Kotlin 2.4.20, Gradle 9.5.0) | 1.12.2 (Kotlin 2.4.21, Gradle 9.8.2) |
 |---|---|---|

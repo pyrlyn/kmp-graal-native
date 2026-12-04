@@ -9,6 +9,7 @@ version = libs.versions.kmpGraalNative.get()
 java {
     toolchain { languageVersion.set(JavaLanguageVersion.of(21)) }
     withSourcesJar()
+    withJavadocJar()
 }
 
 dependencies {
@@ -28,6 +29,8 @@ val policyTest = tasks.register<JavaExec>("policyTest") {
 }
 
 tasks.check { dependsOn(policyTest) }
+
+apply(from = rootDir.resolve("../gradle/pom-license.gradle.kts"))
 
 publishing {
     publications {
@@ -61,7 +64,6 @@ publishing {
                 url.set("https://github.com/pyrlyn/kmp-graal-native")
                 connection.set("scm:git:https://github.com/pyrlyn/kmp-graal-native.git")
             }
-            // Root project license is intentionally pending owner decision.
         }
     }
 }
