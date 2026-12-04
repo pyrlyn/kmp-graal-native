@@ -11,6 +11,27 @@ java {
 dependencies {
     implementation("org.graalvm.buildtools:native-gradle-plugin:1.1.17")
 }
+
+// main()-style functional tests using Gradle TestKit (part of the Gradle distribution, no new dependency).
+val pluginTestSources = sourceSets.create("pluginTest")
+pluginTestSources.compileClasspath += sourceSets.main.get().output
+pluginTestSources.runtimeClasspath += sourceSets.main.get().output
+gradlePlugin {
+    testSourceSets(pluginTestSources)
+}
+dependencies {
+    add(pluginTestSources.implementationConfigurationName, gradleTestKit())
+}
+val pluginTest = tasks.register<JavaExec>("pluginTest") {
+    dependsOn(pluginTestSources.classesTaskName, tasks.pluginUnderTestMetadata)
+    classpath = pluginTestSources.runtimeClasspath
+    mainClass.set("dev.pyrlyn.kmpgraal.gradle.KmpGraalNativePluginTest")
+    // Isolated Gradle user home so the nested TestKit builds never write to the developer's ~/.gradle.
+    systemProperty("kmpGraalNative.testKitDir", layout.buildDirectory.dir("testkit").get().asFile.absolutePath)
+    systemProperty("kmpGraalNative.pluginBuildDir", layout.projectDirectory.asFile.absolutePath)
+    systemProperty("kmpGraalNative.gradleUserHome", layout.buildDirectory.dir("testkit-gradle-user-home").get().asFile.absolutePath)
+}
+tasks.check { dependsOn(pluginTest) }
 gradlePlugin {
     plugins {
         create("kmpGraalNative") {

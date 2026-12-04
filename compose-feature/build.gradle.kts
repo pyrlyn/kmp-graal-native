@@ -27,7 +27,13 @@ val policyTest = tasks.register<JavaExec>("policyTest") {
     mainClass.set("dev.pyrlyn.kmpgraal.RegistrationPolicyTest")
 }
 
-tasks.check { dependsOn(policyTest) }
+val scannerTest = tasks.register<JavaExec>("scannerTest") {
+    dependsOn(policyTestSources.classesTaskName)
+    classpath = policyTestSources.runtimeClasspath
+    mainClass.set("dev.pyrlyn.kmpgraal.ClasspathJarScannerTest")
+}
+
+tasks.check { dependsOn(policyTest, scannerTest) }
 
 publishing {
     publications {

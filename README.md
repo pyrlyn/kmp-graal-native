@@ -101,6 +101,23 @@ descriptors and repeated jar bytes, and tests a staged consumer. This is not
 public publication. Project license and actual support matrix remain explicit
 release gates.
 
+## Tests
+
+All tests are plain `main()`-style Java checks (no test framework dependency) and run as part of
+`check`:
+
+```bash
+./sample/gradlew -p compose-feature check   # policyTest (RegistrationPolicy) + scannerTest (classpath jar scanning)
+./sample/gradlew -p runtime check           # runtimeTest
+./sample/gradlew -p gradle-plugin check     # pluginTest (Gradle TestKit functional checks of the plugin)
+```
+
+`scannerTest` exercises the package-private `ClasspathJarScanner`, which selects resource and
+class entries from classpath jars before `ComposeNativeImageFeature` registers them with the
+Native Image hosted APIs. `pluginTest` uses Gradle TestKit (part of Gradle itself) with throwaway
+builds under `gradle-plugin/build/testkit` and an isolated Gradle user home there; it checks the
+plugin's dependencies, tasks, Native Image build arguments, KMP target wiring and validation errors.
+
 ## Layout
 - `sample/` – official JetBrains sample `examples/chat` copied verbatim from
   github.com/JetBrains/compose-multiplatform @ f8ca339d8b2ec19b4471ef216181747233363e61.
