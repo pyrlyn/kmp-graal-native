@@ -10,6 +10,7 @@ kmpGraalNative {
     imageName.set("kmp-example")
     featureClass.set("example.AppFeature")
     optimization.set("1")
+    releaseSmokeArguments.add("example.ReflectiveMessage")
 }
 if (providers.gradleProperty("conflictingMain").isPresent) {
     application { mainClass.set("example.WrongMain") }

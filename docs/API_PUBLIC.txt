@@ -88,6 +88,12 @@ public abstract org.gradle.api.provider.Property<java.lang.Boolean> getComposeFe
 descriptor: ()Lorg/gradle/api/provider/Property;
 public abstract org.gradle.api.provider.Property<java.lang.String> getProfile();
 descriptor: ()Lorg/gradle/api/provider/Property;
+public abstract org.gradle.api.provider.ListProperty<java.lang.String> getReleaseSmokeArguments();
+descriptor: ()Lorg/gradle/api/provider/ListProperty;
+public abstract org.gradle.api.provider.Property<java.lang.Integer> getReleaseSmokeTimeoutSeconds();
+descriptor: ()Lorg/gradle/api/provider/Property;
+public abstract org.gradle.api.provider.Property<java.lang.String> getExpectedGraalVmVersion();
+descriptor: ()Lorg/gradle/api/provider/Property;
 }
 
 public final class dev.pyrlyn.kmpgraal.gradle.KmpGraalNativePlugin implements org.gradle.api.Plugin<org.gradle.api.Project> {

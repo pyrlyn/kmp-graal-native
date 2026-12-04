@@ -29,6 +29,8 @@ public final class KmpGraalNativePlugin implements Plugin<Project> {
         settings.getComposeFeature().convention(true);
         settings.getFeatureClass().convention(FEATURE);
         settings.getProfile().convention(NativeImageReleaseProfile.PROFILE_DEFAULT);
+        settings.getReleaseSmokeTimeoutSeconds().convention(NativeImageReleaseProfile.DEFAULT_SMOKE_TIMEOUT_SECONDS);
+        settings.getExpectedGraalVmVersion().convention(NativeImageReleaseProfile.PINNED_GRAALVM_CE_VERSION);
 
         var application = project.getExtensions().getByType(JavaApplication.class);
         application.getMainClass().convention(settings.getMainClass());
@@ -127,10 +129,32 @@ public final class KmpGraalNativePlugin implements Plugin<Project> {
                 }
                 options.getBuildArgs().add("--no-fallback");
             });
+
+            if (release) {
+                var imageFileName = imageFileNameForHost(image);
+                var verify = project.getTasks().register(
+                    NativeImageReleaseProfile.VERIFY_TASK_NAME, VerifyNativeReleaseImage.class, task -> {
+                        task.getImageFile().set(
+                            project.getLayout().getBuildDirectory().file("native/nativeCompile/" + imageFileName));
+                        task.getExpectedFormat().set(
+                            NativeImageBinaryFormats.expectedFormatForHost(System.getProperty("os.name")));
+                        task.getPinnedGraalVmCeVersion().set(settings.getExpectedGraalVmVersion());
+                        task.getSmokeArguments().set(settings.getReleaseSmokeArguments());
+                        task.getSmokeTimeoutSeconds().set(settings.getReleaseSmokeTimeoutSeconds());
+                        task.getGraalVmHome().set(project.getProviders().environmentVariable("GRAALVM_HOME"));
+                        task.dependsOn("nativeCompile");
+                    });
+                project.getTasks().named("nativeCompile").configure(task -> task.finalizedBy(verify));
+            }
         });
     }
 
     private static void failKmp() {
         throw new GradleException("Apply dev.pyrlyn.kmp-graal-native in a separate JVM launcher module, then select the KMP JVM target explicitly.");
+    }
+
+    static String imageFileNameForHost(String imageName) {
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        return os.contains("windows") ? imageName + ".exe" : imageName;
     }
 }

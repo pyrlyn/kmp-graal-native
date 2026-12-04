@@ -81,7 +81,8 @@ GRAALVM_HOME=/path/to/pinned/graalvm ./gradlew :launcher:nativeCompile
 The plugin's default profile leaves Native Image flags unchanged. Set
 `kmpGraalNative.profile` to `release`, or pass `-PkmpGraalNativeProfile=release`,
 to apply the size-oriented flags (`-Os`, no debug info, default locales/charsets,
-serial GC). The sample module uses `-PniProfile=release` for the same profile.
+serial GC) and to run the post-build release verifier. The sample module uses
+`-PniProfile=release` for the same profile.
 
 Set neither `targetProject` nor `jvmTarget` for an ordinary Java/JVM launcher that
 contains its own application sources; `composeFeature.set(false)` disables the hosted

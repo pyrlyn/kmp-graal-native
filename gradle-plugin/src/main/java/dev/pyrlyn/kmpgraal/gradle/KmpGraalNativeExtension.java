@@ -1,5 +1,6 @@
 package dev.pyrlyn.kmpgraal.gradle;
 
+import org.gradle.api.provider.ListProperty;
 import org.gradle.api.provider.Property;
 
 /** Settings for a JVM application/launcher module, not a new KMP target. */
@@ -23,4 +24,11 @@ public abstract class KmpGraalNativeExtension {
      * Defaults to default. A CI job may override this with the {@code kmpGraalNativeProfile} property.
      */
     public abstract Property<String> getProfile();
+    /** Arguments passed to the release executable during post-build verification. */
+    public abstract ListProperty<String> getReleaseSmokeArguments();
+    /** Timeout in seconds for the release smoke run. */
+    public abstract Property<Integer> getReleaseSmokeTimeoutSeconds();
+    /** GraalVM CE vendor version expected to be embedded in the release image. */
+    public abstract Property<String> getExpectedGraalVmVersion();
 }
+

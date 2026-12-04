@@ -32,7 +32,15 @@ fi
 # Relocation proves sidecar directory, not a lone executable, is the distribution unit.
 cp -R "$ROOT/native-image/build/native/nativeCompile" "$RUN_DIR/relocated"
 IMAGE="$RUN_DIR/relocated/$IMAGE_NAME"
-"$IMAGE" ${STRICT_RUN[@]+"${STRICT_RUN[@]}"} render "$RUN_DIR/native"
+if [ "$PROFILE" = release ]; then
+    # Post-build release checks: format, embedded GraalVM pin, headless render smoke.
+    "$ROOT/sample/gradlew" -p "$ROOT/gradle-plugin" --no-daemon --max-workers=2 classes
+    java -cp "$ROOT/gradle-plugin/build/classes/java/main" \
+        dev.pyrlyn.kmpgraal.gradle.NativeImageReleaseVerifier \
+        "$IMAGE" ${STRICT_RUN[@]+"${STRICT_RUN[@]}"} render "$RUN_DIR/native"
+else
+    "$IMAGE" ${STRICT_RUN[@]+"${STRICT_RUN[@]}"} render "$RUN_DIR/native"
+fi
 # Compare both inventory and deterministic images; empty/stale directories must fail.
 for mode in jvm native; do
     (cd "$RUN_DIR/$mode" && find . -maxdepth 1 -name '*.png' -type f | LC_ALL=C sort) > "$RUN_DIR/$mode.files"
@@ -45,4 +53,4 @@ EXECUTABLE_BYTES="$(wc -c < "$IMAGE" | tr -d ' ')"
 DISTRIBUTION_BYTES="$(python3 -c "import os,sys; root=sys.argv[1]; print(sum(os.path.getsize(os.path.join(dp,f)) for dp,_,fs in os.walk(root) for f in fs))" "$RUN_DIR/relocated")"
 printf 'PASS: 15 deterministic screenshots (offscreen only); distribution size: '
 du -sh "$RUN_DIR/relocated"
-printf 'EXECUTABLE_BYTES=%s DISTRIBUTION_BYTES=%s PROFILE=%s IMAGE=%s\n'     "$EXECUTABLE_BYTES" "$DISTRIBUTION_BYTES" "$PROFILE" "$IMAGE_NAME"
+printf 'EXECUTABLE_BYTES=%s DISTRIBUTION_BYTES=%s PROFILE=%s IMAGE=%s\n' "$EXECUTABLE_BYTES" "$DISTRIBUTION_BYTES" "$PROFILE" "$IMAGE_NAME"
