@@ -4,6 +4,7 @@ version = "0.1.0-SNAPSHOT"
 java {
     toolchain { languageVersion.set(JavaLanguageVersion.of(21)) }
     withSourcesJar()
+    withJavadocJar()
 }
 val runtimeTestSources = sourceSets.create("runtimeTest") {
     compileClasspath += sourceSets.main.get().output
