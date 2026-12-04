@@ -1,5 +1,5 @@
 plugins { `java-library`; `maven-publish` }
-group = "dev.pyrlyn.kmpgraal"
+group = "io.github.pyrlyn"
 version = libs.versions.composeMacosArm64Metadata.get()
 java { toolchain { languageVersion.set(JavaLanguageVersion.of(21)) } }
 apply(from = rootDir.resolve("../gradle/pom-license.gradle.kts"))

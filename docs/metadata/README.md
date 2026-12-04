@@ -29,7 +29,7 @@ separate and opt-in**, not automatically selected by the Gradle convention plugi
 or transitively bundled with the Feature. Sample wiring opts in only on macOS ARM64.
 
 Proposed coordinate (not published):
-`dev.pyrlyn.kmpgraal:compose-macos-arm64-metadata:0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2`.
+`io.github.pyrlyn:compose-macos-arm64-metadata:0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2`.
 
 Use only for the tested tuple:
 

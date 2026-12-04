@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-GROUP = "dev.pyrlyn.kmpgraal"
+GROUP = "io.github.pyrlyn"
 VERSION = "0.1.0-SNAPSHOT"
 METADATA_VERSION = "0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2"
 PLUGIN_ID = "dev.pyrlyn.kmp-graal-native"
@@ -71,7 +71,7 @@ def prepare_consumer(directory):
             url = uri(System.getenv("KMP_GRAAL_STAGING_REPO") ?: error("Missing staging repo"))
             content {
                 includeGroup("dev.pyrlyn.kmp-graal-native")
-                includeGroup("dev.pyrlyn.kmpgraal")
+                includeGroup("io.github.pyrlyn")
             }
         }
         gradlePluginPortal()
@@ -82,7 +82,7 @@ dependencyResolutionManagement {
     repositories {
         maven {
             url = uri(System.getenv("KMP_GRAAL_STAGING_REPO") ?: error("Missing staging repo"))
-            content { includeGroup("dev.pyrlyn.kmpgraal") }
+            content { includeGroup("io.github.pyrlyn") }
         }
         mavenCentral()
     }
@@ -129,7 +129,7 @@ def main():
             "Sample metadata or classes leaked into Feature")
     require("dev/pyrlyn/kmpgraal/runtime/NativeResources.class" in runtime, "Runtime API missing")
     require(not any(e.startswith("META-INF/native-image/") for e in runtime), "App metadata leaked into runtime")
-    require("META-INF/native-image/dev.pyrlyn.kmpgraal/compose-macos-arm64-metadata/reachability-metadata.json" in metadata,
+    require("META-INF/native-image/io.github.pyrlyn/compose-macos-arm64-metadata/reachability-metadata.json" in metadata,
             "Metadata candidate missing")
     require(not any(e.endswith(".class") or "original-macos-arm64-trace" in e for e in metadata),
             "Compiled classes or historical evidence leaked into metadata jar")
