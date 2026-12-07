@@ -21,7 +21,7 @@ gradle -q :launcher-static:run --args=example.ReflectiveMessage > "$RUN_DIR/laun
 diff -u "$RUN_DIR/launcher.jvm" "$RUN_DIR/launcher-static.jvm"
 # The adapter variant must not get its type through metadata instead: the KMP jar carries the
 # generated registry, and no reachability metadata with a reflection section.
-SHARED_JAR="$CONSUMER/shared/build/libs/shared-desktopEngine.jar"
+SHARED_JAR="$CONSUMER/shared/build/libs/shared-desktopengine.jar"
 unzip -Z1 "$SHARED_JAR" > "$RUN_DIR/shared.entries"
 grep -Fx 'consumer/access/ConsumerAccess.class' "$RUN_DIR/shared.entries"
 grep -E '^META-INF/native-image/.*\.json$' "$RUN_DIR/shared.entries" > "$RUN_DIR/shared.metadata"
