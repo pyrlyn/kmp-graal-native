@@ -5,6 +5,7 @@ Reads <name>.build.json (Native Image build output) and <name>.feature.json (Fea
 for every image the smoke builds. Prints raw numbers; the only
 assertions are the ones the plan guarantees, never a size target.
 """
+import csv
 import json
 import sys
 from pathlib import Path
@@ -35,9 +36,50 @@ def load(run_dir, name):
     }
 
 
+def reached(run_dir, name):
+    """Methods the analysis reached, as "<class>#<method>(<parameter types>)", from the call tree report."""
+    with (run_dir / f"{name}.methods.csv").open(encoding="utf-8", newline="") as handle:
+        return {f"{row['Type']}#{row['Name']}({'' if row['Parameters'] == 'empty' else ','.join(row['Parameters'].replace(',', ' ').split())})"
+                for row in csv.DictReader(handle)}
+
+
+def embedded(run_dir, name):
+    return {entry["name"] for entry in json.loads((run_dir / f"{name}.resources.json").read_text(encoding="utf-8"))}
+
+
 def require(condition, message):
     if not condition:
         raise SystemExit("FAIL: " + message)
+
+
+# What the fixture calls, and what only a blanket registration keeps alive.
+USED_METHODS = ("fixture.plugins.Greeter#run(java.lang.String)", "fixture.plugins.Greeter#<init>()")
+UNUSED_METHODS = ("fixture.plugins.Greeter#run(int)", "fixture.plugins.Greeter#run(java.lang.String,int)",
+                  "fixture.plugins.Unused#repeat(java.lang.String,int)",
+                  "fixture.plugins.Unused#format(java.lang.String,java.lang.Object)")
+USED_RESOURCE = "composeResources/fixture.assets/files/used.txt"
+UNUSED_RESOURCE = "composeResources/fixture.assets/files/unused.txt"
+
+
+def evidence(run_dir):
+    """Named members and entries in the analysis reports, not only counts that happen to move."""
+    methods = {name: reached(run_dir, name) for name in ("compatibility", "optimized", "stale")}
+    resources = {name: embedded(run_dir, name) for name in ("compatibility", "optimized", "assets-stale")}
+    for method in USED_METHODS:
+        for name, found in methods.items():
+            require(method in found, f"{name}: {method} is called and must be reachable")
+    for method in UNUSED_METHODS:
+        # The positive case: without a contract, or with one that fell back, the member is retained.
+        require(method in methods["compatibility"], f"compatibility: blanket registration must retain {method}")
+        require(method in methods["stale"], f"stale: the fallback must retain {method}")
+        require(method not in methods["optimized"], f"optimized: {method} is not in the contract and must be unreachable")
+    for name, found in resources.items():
+        require(USED_RESOURCE in found, f"{name}: {USED_RESOURCE} is read and must be embedded")
+    require(UNUSED_RESOURCE in resources["compatibility"] and UNUSED_RESOURCE in resources["assets-stale"],
+            f"{UNUSED_RESOURCE} must stay embedded without an applicable resources contract")
+    require(UNUSED_RESOURCE not in resources["optimized"], f"optimized: {UNUSED_RESOURCE} must not be embedded")
+    print(f"analysis reports: {len(USED_METHODS)} used and {len(UNUSED_METHODS)} unused methods, "
+          "1 used and 1 unused resource are where they must be")
 
 
 def main():
@@ -79,6 +121,7 @@ def main():
     require(stale["resources left out by a contract"] == 1
             and stale["embedded resources"] == compatibility["embedded resources"] - 1,
             "the resources contract must not depend on the reflection contract")
+    evidence(run_dir)
 
 
 if __name__ == "__main__":

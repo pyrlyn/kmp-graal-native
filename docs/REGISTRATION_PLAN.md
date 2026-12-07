@@ -275,6 +275,14 @@ The native mode builds every image with `--exact-reachability-metadata`, runs it
 `-XX:MissingRegistrationReportingMode=Exit`, requires the same output as on the JVM, and compares
 registrations and code area between the compatible and the optimized image.
 
+The comparison does not rely on counts alone. Every image is built with the analysis call tree
+(`-H:+PrintAnalysisCallTree`) and the list of embedded resources (`-H:+GenerateEmbeddedResourcesFile`),
+and `scripts/reachability-compare.py` looks up named members in them: `Greeter.run(String)` must be
+reachable in every image; the unused overloads and both methods of `Unused` must be reachable with
+blanket registration and with a contract that fell back, and unreachable with the exact contract;
+`used.txt` must be embedded everywhere, `unused.txt` everywhere except under the applied resources
+contract. A symbol missing from a stripped executable is not used as evidence.
+
 ## Limits
 
 - A contract is as good as its evidence. The plan verifies that listed members exist, not that
