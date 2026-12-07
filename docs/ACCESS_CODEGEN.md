@@ -319,11 +319,14 @@ Steps taken, in order:
 3. Replace the reflective lookup by the registry lookup in a second entry point.
 4. Drop the package fallback (`featureClass`) for that entry point.
 
-`scripts/consumer-smoke.sh` runs both variants on the JVM and, in `native` mode, as strict images
+`scripts/consumer-smoke.sh` runs both variants on the JVM. In `native` mode it first builds and
+runs them the way a consumer gets them, with the default configuration or the profile selected by
+`NI_PROFILE` and without any strict flag, and then builds both again as strict images
 (`--exact-reachability-metadata` at build, `-XX:MissingRegistrationReportingMode=Exit` at run). It
-requires identical output from both, checks that the KMP jar carries no reflection metadata, and
-prints both Native Image build reports. It fails if the adapter variant does not have fewer
-reflection-registered types; every other field is printed, not asserted.
+requires identical output from both variants each time, checks that the KMP jar carries no
+reflection metadata, and prints both Native Image build reports of the strict builds. It fails if
+the adapter variant does not have fewer reflection-registered types; every other field is printed,
+not asserted.
 
 The generated registry of the consumer is placed outside the `example` package. Otherwise the
 package fallback of the legacy launcher would register the adapters for reflection and inflate
@@ -332,20 +335,21 @@ the "without adapter" image.
 ### Measured effect
 
 macOS arm64, GraalVM CE 25.4.4.1.1, `-O1`, strict images. Fields of the Native Image build report
-(`-H:BuildOutputJSONFile`), five builds of each variant, four in the tree and one of the staged
-copy made by the release audit; a single value means all five agreed.
+(`-H:BuildOutputJSONFile`), eight builds of each variant, six in the tree and two of the staged
+copy made by the release audit; a single value means all eight agreed. The last three builds were
+made after the merge of `origin/main` at `dc36ccb`.
 The `origin/main` column is the launcher before this change (one build, commit `97c7d95`), to show
 that carrying the annotation and the registry on the classpath does not inflate the legacy image.
 
 | Field | `origin/main` launcher | `:launcher` without adapter | `:launcher-static` with adapter |
 |---|---:|---:|---:|
 | `analysis_results.types.reflection` | 243 | 243 | 240 |
-| `analysis_results.methods.reflection` | 492 | 492 to 494 | 487 to 493 |
+| `analysis_results.methods.reflection` | 492 | 492 to 496 | 487 to 493 |
 | `analysis_results.fields.reflection` | 35 | 35 | 35 |
 | `analysis_results.types.reachable` | 4096 | 4096 | 4107 |
 | `analysis_results.methods.reachable` | 18453 | 18455 | 18469 |
 | `analysis_results.fields.reachable` | 4655 | 4655 | 4668 |
-| `image_details.code_area.bytes` | 5312800 | 5313008 to 5313024 | 5315216 to 5316544 |
+| `image_details.code_area.bytes` | 5312800 | 5312992 to 5313040 | 5315200 to 5316544 |
 | `image_details.total_bytes` | 13063896 | 13063896 | 13063904 |
 
 What the numbers say:

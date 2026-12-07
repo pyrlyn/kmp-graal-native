@@ -125,19 +125,20 @@ and migration steps are in [docs/ACCESS_CODEGEN.md](docs/ACCESS_CODEGEN.md).
 
 `examples/consumer` carries both variants: `:launcher` (reflection plus the `AppFeature` package
 fallback) and `:launcher-static` (generated registry, plain Java entry point, no application
-reflection). `scripts/consumer-smoke.sh native` builds both as strict images, requires identical
-output, and prints their build reports. Measured on macOS arm64 with GraalVM CE 25.4.4.1.1, `-O1`,
-five builds of each variant:
+reflection). `scripts/consumer-smoke.sh native` builds and runs both in the default configuration
+and again as strict images, requires identical output each time, and prints the build reports of
+the strict builds. Measured on macOS arm64 with GraalVM CE 25.4.4.1.1, `-O1`, eight builds of each
+variant:
 
 | Build report field | Without adapter | With adapter | Delta |
 |---|---:|---:|---:|
 | `types.reflection` | 243 | 240 | -3 |
-| `methods.reflection` | 492 to 494 | 487 to 493 | not reproducible |
+| `methods.reflection` | 492 to 496 | 487 to 493 | not reproducible |
 | `fields.reflection` | 35 | 35 | 0 |
 | `types.reachable` | 4096 | 4107 | +11 |
 | `methods.reachable` | 18455 | 18469 | +14 |
 | `fields.reachable` | 4655 | 4668 | +13 |
-| `code_area.bytes` | 5313008 to 5313024 | 5315216 to 5316544 | +2192 to +3536 |
+| `code_area.bytes` | 5312992 to 5313040 | 5315200 to 5316544 | +2176 to +3536 |
 | `total_bytes` | 13063896 | 13063904 | +8 |
 
 The migration removes the reflection registration of the application classes. For this one-type
