@@ -44,8 +44,8 @@ if [ "$SKIP_RENDER" = 1 ]; then
     # AWT GraphicsEnvironment JNI miss; still measure the binary and,
     # for release, check format and the embedded GraalVM pin.
     if [ "$PROFILE" = release ]; then
-        "$ROOT/sample/gradlew" -p "$ROOT/gradle-plugin" --no-daemon --max-workers=2 classes
-        java -cp "$ROOT/gradle-plugin/build/classes/java/main" \
+        "$ROOT/sample/gradlew" -p "$ROOT/gradle-plugin" --no-daemon --max-workers=2 verifierClasspath
+        java -cp "$ROOT/gradle-plugin/build/verifier-classpath/*" \
             dev.pyrlyn.kmpgraal.gradle.NativeImageReleaseVerifier \
             --skip-smoke "$IMAGE"
     fi
@@ -56,8 +56,8 @@ if [ "$SKIP_RENDER" = 1 ]; then
 fi
 if [ "$PROFILE" = release ]; then
     # Post-build release checks: format, embedded GraalVM pin, headless render smoke.
-    "$ROOT/sample/gradlew" -p "$ROOT/gradle-plugin" --no-daemon --max-workers=2 classes
-    java -cp "$ROOT/gradle-plugin/build/classes/java/main" \
+    "$ROOT/sample/gradlew" -p "$ROOT/gradle-plugin" --no-daemon --max-workers=2 verifierClasspath
+    java -cp "$ROOT/gradle-plugin/build/verifier-classpath/*" \
         dev.pyrlyn.kmpgraal.gradle.NativeImageReleaseVerifier \
         "$IMAGE" ${STRICT_RUN[@]+"${STRICT_RUN[@]}"} render "$RUN_DIR/native"
 else

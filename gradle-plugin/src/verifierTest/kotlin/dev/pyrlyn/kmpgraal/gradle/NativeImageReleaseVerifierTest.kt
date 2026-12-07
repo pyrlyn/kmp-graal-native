@@ -1,0 +1,138 @@
+package dev.pyrlyn.kmpgraal.gradle
+
+import java.nio.charset.StandardCharsets
+import java.nio.file.Files
+import java.nio.file.Path
+import java.time.Duration
+import java.util.Locale
+
+object NativeImageReleaseVerifierTest {
+    private var checks = 0
+
+    private fun eq(expected: Any?, actual: Any?) {
+        checks++
+        if (expected != actual) {
+            throw AssertionError("expected=$expected actual=$actual")
+        }
+    }
+
+    private fun isTrue(value: Boolean, message: String) {
+        checks++
+        if (!value) throw AssertionError(message)
+    }
+
+    private fun fails(needle: String, action: () -> Unit) {
+        checks++
+        try {
+            action()
+        } catch (ex: Exception) {
+            if (ex.message?.contains(needle) == true) return
+            throw AssertionError("unexpected failure: ${ex.message}", ex)
+        }
+        throw AssertionError("expected failure containing: $needle")
+    }
+
+    private fun be(value: Int): ByteArray = byteArrayOf(
+        ((value ushr 24) and 0xFF).toByte(),
+        ((value ushr 16) and 0xFF).toByte(),
+        ((value ushr 8) and 0xFF).toByte(),
+        (value and 0xFF).toByte(),
+    )
+
+    private fun write(dir: Path, name: String, header: ByteArray, text: String): Path {
+        val file = dir.resolve(name)
+        Files.write(file, header + text.toByteArray(StandardCharsets.UTF_8))
+        return file
+    }
+
+    private fun verify(image: Path, format: String) = NativeImageReleaseVerifier.verify(
+        image, format,
+        NativeImageReleaseProfile.PINNED_GRAALVM_CE_VERSION,
+        NativeImageReleaseProfile.PINNED_GRAALVM_JDK_VERSION,
+        null, emptyList(), Duration.ofSeconds(1),
+    )
+
+    @JvmStatic
+    @Throws(Exception::class)
+    fun main(args: Array<String>) {
+        val formats = NativeImageBinaryFormats
+        eq(formats.FORMAT_ELF, formats.detectFormat(be(formats.ELF_MAGIC)))
+        eq(formats.FORMAT_MACHO, formats.detectFormat(be(formats.MACHO_MAGIC_64)))
+        eq(formats.FORMAT_MACHO, formats.detectFormat(be(formats.MACHO_CIGAM_64)))
+        eq(formats.FORMAT_MACHO, formats.detectFormat(be(formats.MACHO_MAGIC_32)))
+        eq(formats.FORMAT_MACHO, formats.detectFormat(be(formats.MACHO_CIGAM_32)))
+        eq(formats.FORMAT_MACHO, formats.detectFormat(be(formats.MACHO_FAT_MAGIC)))
+        eq(formats.FORMAT_MACHO, formats.detectFormat(be(formats.MACHO_FAT_CIGAM)))
+        eq(formats.FORMAT_MACHO, formats.detectFormat(be(formats.MACHO_FAT_MAGIC_64)))
+        eq(formats.FORMAT_MACHO, formats.detectFormat(be(formats.MACHO_FAT_CIGAM_64)))
+        eq(formats.FORMAT_PE, formats.detectFormat(byteArrayOf(0x4D, 0x5A, 0x00, 0x00)))
+        eq(null, formats.detectFormat(byteArrayOf(0x00, 0x00, 0x00, 0x00)))
+        eq(formats.FORMAT_ELF, formats.expectedFormatForHost("Linux"))
+        eq(formats.FORMAT_MACHO, formats.expectedFormatForHost("Mac OS X"))
+        eq(formats.FORMAT_PE, formats.expectedFormatForHost("Windows 11"))
+
+        val profile = NativeImageReleaseProfile
+        isTrue(profile.isKnownProfile(profile.PROFILE_DEFAULT), "default profile")
+        isTrue(profile.isRelease(profile.PROFILE_RELEASE), "release profile")
+        isTrue(!profile.isKnownProfile("debug"), "unknown profile")
+        val flags = profile.sizeBuildArguments("/tmp/" + profile.BUILD_OUTPUT_JSON_FILE_NAME)
+        isTrue(flags.contains("-O" + profile.SIZE_OPTIMIZATION_LEVEL), "has -Os")
+        isTrue(flags.contains("--gc=" + profile.SERIAL_GC_NAME), "has serial gc")
+        isTrue(flags.any { it.startsWith("-H:BuildOutputJSONFile=") }, "has build-output JSON")
+        if (System.getProperty("os.name").lowercase(Locale.ROOT).contains("windows")) {
+            eq("app.exe", imageFileNameForHost("app"))
+        } else {
+            eq("app", imageFileNameForHost("app"))
+        }
+
+        val dir = Files.createTempDirectory("native-release-verify-")
+        try {
+            val missing = dir.resolve("missing-image")
+            fails("missing") { verify(missing, formats.FORMAT_ELF) }
+
+            val empty = dir.resolve("empty")
+            Files.createFile(empty)
+            fails("empty") { verify(empty, formats.FORMAT_ELF) }
+
+            val elfNoVersion = write(dir, "elf-no-version", be(formats.ELF_MAGIC), "no version here")
+            fails("does not embed") { verify(elfNoVersion, formats.FORMAT_ELF) }
+
+            val elfWrongFormat = write(dir, "elf-as-macho", be(formats.ELF_MAGIC), profile.PINNED_GRAALVM_CE_VERSION)
+            fails("expects " + formats.FORMAT_MACHO) { verify(elfWrongFormat, formats.FORMAT_MACHO) }
+
+            val versioned = write(
+                dir, "elf-versioned", be(formats.ELF_MAGIC),
+                "vendor GraalVM CE " + profile.PINNED_GRAALVM_CE_VERSION + " end",
+            )
+            isTrue(NativeImageReleaseVerifier.containsUtf8(versioned, profile.PINNED_GRAALVM_CE_VERSION), "embedded vendor version")
+
+            // Marker that straddles a 64KiB chunk boundary.
+            val overlap = dir.resolve("overlap")
+            val prefix = ByteArray(NativeImageReleaseVerifier.SCAN_CHUNK_BYTES - 3) { 'x'.code.toByte() }
+            val marker = profile.PINNED_GRAALVM_JDK_VERSION.toByteArray(StandardCharsets.UTF_8)
+            Files.write(overlap, prefix + marker)
+            isTrue(NativeImageReleaseVerifier.containsUtf8(overlap, profile.PINNED_GRAALVM_JDK_VERSION), "chunk-boundary marker")
+
+            // Smoke: reuse a real host executable that exits 0. Format/version are tested separately.
+            val echo = Path.of("/bin/echo")
+            if (Files.isRegularFile(echo)) {
+                NativeImageReleaseVerifier.runSmoke(echo, listOf("release-smoke"), Duration.ofSeconds(10))
+                checks++
+            }
+            val sleep = Path.of("/bin/sleep")
+            if (Files.isRegularFile(sleep)) {
+                fails("timed out") { NativeImageReleaseVerifier.runSmoke(sleep, listOf("30"), Duration.ofSeconds(1)) }
+            }
+        } finally {
+            Files.walk(dir).use { walk ->
+                walk.sorted(Comparator.reverseOrder()).forEach { path ->
+                    try {
+                        Files.deleteIfExists(path)
+                    } catch (_: Exception) {
+                    }
+                }
+            }
+        }
+        println("NativeImageReleaseVerifier: $checks checks passed")
+    }
+}

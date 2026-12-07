@@ -40,6 +40,8 @@ val verifierTestSources = sourceSets.create("verifierTest") {
 
 dependencies {
     add(verifierTestSources.implementationConfigurationName, gradleApi())
+    // compileOnly in main, so the test programs bring their own stdlib to run.
+    add(verifierTestSources.implementationConfigurationName, kotlin("stdlib"))
 }
 
 val verifierTest = tasks.register<JavaExec>("verifierTest") {
@@ -49,6 +51,24 @@ val verifierTest = tasks.register<JavaExec>("verifierTest") {
 }
 
 tasks.check { dependsOn(verifierTest) }
+
+// scripts/render-smoke.sh runs NativeImageReleaseVerifier with a plain `java -cp`, outside Gradle,
+// where no embedded Kotlin runtime exists: the stdlib has to be next to the plugin jar.
+val verifierRuntime = configurations.dependencyScope("verifierRuntime")
+val verifierRuntimeClasspath = configurations.resolvable("verifierRuntimeClasspath") {
+    extendsFrom(verifierRuntime.get())
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+    }
+}
+dependencies {
+    add(verifierRuntime.name, kotlin("stdlib"))
+}
+tasks.register<Sync>("verifierClasspath") {
+    from(verifierRuntimeClasspath)
+    from(tasks.jar)
+    into(layout.buildDirectory.dir("verifier-classpath"))
+}
 
 // Library coordinates used by the plugin are generated from the shared version catalog, so the
 // public constants FEATURE_LIBRARY / SDK stay compile-time constants without a hardcoded version.
@@ -102,7 +122,11 @@ gradlePlugin {
 }
 dependencies {
     add(pluginTestSources.implementationConfigurationName, gradleTestKit())
+    add(pluginTestSources.implementationConfigurationName, kotlin("stdlib"))
 }
+// The test programs read internal members of the plugin.
+kotlin.target.compilations.named("pluginTest") { associateWith(kotlin.target.compilations.getByName("main")) }
+kotlin.target.compilations.named("verifierTest") { associateWith(kotlin.target.compilations.getByName("main")) }
 val pluginTest = tasks.register<JavaExec>("pluginTest") {
     dependsOn(pluginTestSources.classesTaskName, tasks.pluginUnderTestMetadata)
     classpath = pluginTestSources.runtimeClasspath

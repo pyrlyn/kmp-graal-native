@@ -97,6 +97,8 @@ descriptor: ()Lorg/gradle/api/provider/Property;
 }
 
 public final class dev.pyrlyn.kmpgraal.gradle.KmpGraalNativePlugin implements org.gradle.api.Plugin<org.gradle.api.Project> {
+public static final dev.pyrlyn.kmpgraal.gradle.KmpGraalNativePlugin$Companion Companion;
+descriptor: Ldev/pyrlyn/kmpgraal/gradle/KmpGraalNativePlugin$Companion;
 public static final java.lang.String FEATURE_LIBRARY;
 descriptor: Ljava/lang/String;
 public static final java.lang.String SDK;
@@ -110,6 +112,8 @@ descriptor: (Ljava/lang/Object;)V
 }
 
 public abstract class dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityExtension {
+public static final dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityExtension$Companion Companion;
+descriptor: Ldev/pyrlyn/kmpgraal/gradle/reachability/ReachabilityExtension$Companion;
 public static final java.lang.String NAME;
 descriptor: Ljava/lang/String;
 public dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityExtension();
@@ -153,6 +157,8 @@ public abstract org.gradle.api.file.RegularFileProperty getJsonFile();
 descriptor: ()Lorg/gradle/api/file/RegularFileProperty;
 public abstract org.gradle.api.file.RegularFileProperty getMarkdownFile();
 descriptor: ()Lorg/gradle/api/file/RegularFileProperty;
+public final void write$io_github_pyrlyn_kmp_graal_native_gradle_plugin();
+descriptor: ()V
 }
 
 public abstract class dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityPlanTask extends org.gradle.api.DefaultTask {
@@ -184,9 +190,13 @@ public abstract org.gradle.api.file.RegularFileProperty getMarkdownFile();
 descriptor: ()Lorg/gradle/api/file/RegularFileProperty;
 public abstract org.gradle.api.file.DirectoryProperty getGeneratedDirectory();
 descriptor: ()Lorg/gradle/api/file/DirectoryProperty;
+public final void write$io_github_pyrlyn_kmp_graal_native_gradle_plugin();
+descriptor: ()V
 }
 
 public final class dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityTasks {
+public static final dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityTasks INSTANCE;
+descriptor: Ldev/pyrlyn/kmpgraal/gradle/reachability/ReachabilityTasks;
 public static final java.lang.String INVENTORY_TASK;
 descriptor: Ljava/lang/String;
 public static final java.lang.String FEATURE_REPORT_PROPERTY;
@@ -199,9 +209,9 @@ public static final java.lang.String INVENTORY_PROPERTY;
 descriptor: Ljava/lang/String;
 public static final java.lang.String MODE_PROPERTY;
 descriptor: Ljava/lang/String;
-public static org.gradle.api.tasks.TaskProvider<dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityInventoryTask> registerInventory(org.gradle.api.Project, java.lang.String, org.gradle.api.provider.Provider<java.lang.Boolean>);
+public static final org.gradle.api.tasks.TaskProvider<dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityInventoryTask> registerInventory(org.gradle.api.Project, java.lang.String, org.gradle.api.provider.Provider<java.lang.Boolean>);
 descriptor: (Lorg/gradle/api/Project;Ljava/lang/String;Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/tasks/TaskProvider;
-public static org.gradle.api.tasks.TaskProvider<dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityPlanTask> registerPlan(org.gradle.api.Project, java.lang.String, org.gradle.api.provider.Provider<java.lang.Boolean>, dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityExtension);
+public static final org.gradle.api.tasks.TaskProvider<dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityPlanTask> registerPlan(org.gradle.api.Project, java.lang.String, org.gradle.api.provider.Provider<java.lang.Boolean>, dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityExtension);
 descriptor: (Lorg/gradle/api/Project;Ljava/lang/String;Lorg/gradle/api/provider/Provider;Ldev/pyrlyn/kmpgraal/gradle/reachability/ReachabilityExtension;)Lorg/gradle/api/tasks/TaskProvider;
 }
 
