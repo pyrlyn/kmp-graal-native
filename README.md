@@ -77,7 +77,6 @@ GRAALVM_HOME=/path/to/pinned/graalvm ./gradlew :launcher:nativeCompile
 ./launcher/build/native/nativeCompile/my-native-app
 ```
 
-
 The plugin's default profile leaves Native Image flags unchanged. Set
 `kmpGraalNative.profile` to `release`, or pass `-PkmpGraalNativeProfile=release`,
 to apply the size-oriented flags (`-Os`, no debug info, default locales/charsets,

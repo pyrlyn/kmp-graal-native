@@ -122,7 +122,7 @@ public final class NativeImageReleaseVerifierTest {
 
             // Marker that straddles a 64KiB chunk boundary.
             var overlap = dir.resolve("overlap");
-            var prefix = new byte[64 * 1024 - 3];
+            var prefix = new byte[NativeImageReleaseVerifier.SCAN_CHUNK_BYTES - 3];
             java.util.Arrays.fill(prefix, (byte) 'x');
             var marker = NativeImageReleaseProfile.PINNED_GRAALVM_JDK_VERSION.getBytes(StandardCharsets.UTF_8);
             var overlapBytes = new byte[prefix.length + marker.length];

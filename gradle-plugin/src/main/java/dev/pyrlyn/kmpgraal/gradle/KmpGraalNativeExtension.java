@@ -31,4 +31,3 @@ public abstract class KmpGraalNativeExtension {
     /** GraalVM CE vendor version expected to be embedded in the release image. */
     public abstract Property<String> getExpectedGraalVmVersion();
 }
-

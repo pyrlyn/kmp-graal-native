@@ -30,6 +30,10 @@ import java.util.concurrent.TimeUnit;
  */
 public final class NativeImageReleaseVerifier {
     public static final int HEADER_BYTES_TO_READ = 16;
+    /** Chunk size when scanning the executable for the embedded GraalVM version. */
+    static final int SCAN_CHUNK_BYTES = 64 * 1024;
+    /** Upper bound for {@code native-image --version} when reading the toolchain pin. */
+    static final long TOOLCHAIN_VERSION_TIMEOUT_SECONDS = 30;
     /** CLI flag for {@link #main} to skip the smoke run after format and version checks. */
     public static final String SKIP_SMOKE_ARGUMENT = "--skip-smoke";
 
@@ -100,7 +104,7 @@ public final class NativeImageReleaseVerifier {
         int overlap = needle.length - 1;
         byte[] previousTail = new byte[0];
         try (var in = Files.newInputStream(file)) {
-            byte[] buffer = new byte[64 * 1024];
+            byte[] buffer = new byte[SCAN_CHUNK_BYTES];
             int read;
             while ((read = in.read(buffer)) != -1) {
                 byte[] window = new byte[previousTail.length + read];
@@ -136,7 +140,7 @@ public final class NativeImageReleaseVerifier {
             .redirectErrorStream(true)
             .start();
         String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-        if (!process.waitFor(30, TimeUnit.SECONDS)) {
+        if (!process.waitFor(TOOLCHAIN_VERSION_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
             process.destroyForcibly();
             throw new IllegalStateException("Timed out reading native-image --version from " + nativeImage);
         }

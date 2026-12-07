@@ -45,6 +45,7 @@ fi
 if [ "${1:-jvm}" = native ]; then
     LAUNCHER_BYTES="$(wc -c < "$CONSUMER/launcher/build/native/nativeCompile/kmp-example" | tr -d ' ')"
     PLAIN_BYTES="$(wc -c < "$CONSUMER/plain/build/native/nativeCompile/plain-example" | tr -d ' ')"
-    printf 'EXECUTABLE_BYTES_LAUNCHER=%s EXECUTABLE_BYTES_PLAIN=%s PROFILE=%s\n'         "$LAUNCHER_BYTES" "$PLAIN_BYTES" "${NI_PROFILE:-default}"
+    printf 'EXECUTABLE_BYTES_LAUNCHER=%s EXECUTABLE_BYTES_PLAIN=%s PROFILE=%s\n' \
+        "$LAUNCHER_BYTES" "$PLAIN_BYTES" "${NI_PROFILE:-default}"
 fi
 echo "PASS: independent KMP custom-JVM and plain JVM consumer, ${1:-jvm} mode"
