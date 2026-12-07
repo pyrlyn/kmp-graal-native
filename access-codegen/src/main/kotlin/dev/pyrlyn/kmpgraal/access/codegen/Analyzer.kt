@@ -212,6 +212,12 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
             refuse(Reason.COMPOSABLE, "the Compose compiler changes the signature of a @Composable function")
         }
         function.notCallableReason()?.let { refuse(Reason.NOT_CALLABLE, it) }
+        // The adapter would hand out the box where the JVM method returns the underlying value,
+        // and under the Kotlin name where the method of a class has a mangled one. Parameters
+        // and properties of such a type are refused for the same reason.
+        function.returnType?.resolve()?.takeUnless { function.isConstructor() }?.valueClass()?.let {
+            refuse(Reason.VALUE_CLASS, "it returns the value class ${it.qualifiedName?.asString()}, which the JVM method replaces by its underlying type")
+        }
 
         val descriptors = resolver.mapToJvmSignature(function)?.let(JvmDescriptors::parameters)
         // KSP builds the descriptor from the Kotlin parameter list alone, so the sizes agree today
@@ -593,13 +599,16 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
     private fun KSDeclaration.isEffectivelyPublic(): Boolean =
         generateSequence(this) { it.parentDeclaration }.all { it.getVisibility() == Visibility.PUBLIC }
 
-    private fun KSType.isValueClass(): Boolean {
+    private fun KSType.isValueClass(): Boolean = valueClass() != null
+
+    /** The value class this type is, through any type alias, or null. */
+    private fun KSType.valueClass(): KSDeclaration? {
         var current = this
         while (true) {
             val alias = current.declaration as? KSTypeAlias ?: break
             current = alias.type.resolve()
         }
-        return current.declaration.isValueClass()
+        return current.declaration.takeIf { it.isValueClass() }
     }
 
     private fun KSDeclaration.isValueClass(): Boolean = Modifier.VALUE in modifiers || Modifier.INLINE in modifiers

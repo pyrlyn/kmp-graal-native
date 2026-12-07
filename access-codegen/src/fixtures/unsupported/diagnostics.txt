@@ -92,17 +92,22 @@ error: Types.kt:11: access-codegen [jvm-signature] unsupported.TypeShapes.generi
 error: Types.kt:12: access-codegen [jvm-signature] unsupported.TypeShapes.contravariantArray parameter values: the JVM type '[Ljava/lang/Object;' of Kotlin type kotlin.Array<in kotlin.Int> cannot be named exactly
 error: Types.kt:13: access-codegen [default-package] unsupported.TypeShapes.rootType parameter value: RootPackageClass is in the root package, which generated code in a named package cannot reference
 error: Types.kt:17: access-codegen [expect-actual] unsupported.ActualClass: default values of an expect/actual declaration live on the expect side and are not visible exactly
-error: ValueClasses.kt:8: access-codegen [value-class] unsupported.Id: a value class is replaced by its underlying type in JVM signatures
-error: ValueClasses.kt:11: access-codegen [value-class] unsupported.UsesValueClasses constructor parameter id: unsupported.Id is a value class, which the JVM signature replaces by its underlying type
-error: ValueClasses.kt:11: access-codegen [value-class] unsupported.UsesValueClasses.id: unsupported.Id is a value class, which the JVM signature replaces by its underlying type
-error: ValueClasses.kt:12: access-codegen [value-class] unsupported.UsesValueClasses.find parameter id: unsupported.Id is a value class, which the JVM signature replaces by its underlying type
-error: ValueClasses.kt:13: access-codegen [value-class] unsupported.UsesValueClasses.unsigned parameter value: kotlin.UInt is a value class, which the JVM signature replaces by its underlying type
-error: ValueClasses.kt:14: access-codegen [value-class] unsupported.UsesValueClasses.result parameter value: kotlin.Result is a value class, which the JVM signature replaces by its underlying type
-error: ValueClasses.kt:15: access-codegen [value-class] unsupported.UsesValueClasses.duration parameter value: kotlin.time.Duration is a value class, which the JVM signature replaces by its underlying type
-error: ValueClasses.kt:16: access-codegen [jvm-signature] unsupported.UsesValueClasses.ids parameter values: the JVM type '[Lunsupported/Id;' of Kotlin type kotlin.Array<unsupported.Id> cannot be named exactly
+error: ValueClasses.kt:9: access-codegen [value-class] unsupported.Id: a value class is replaced by its underlying type in JVM signatures
+error: ValueClasses.kt:12: access-codegen [value-class] unsupported.UsesValueClasses constructor parameter id: unsupported.Id is a value class, which the JVM signature replaces by its underlying type
+error: ValueClasses.kt:12: access-codegen [value-class] unsupported.UsesValueClasses.id: unsupported.Id is a value class, which the JVM signature replaces by its underlying type
+error: ValueClasses.kt:13: access-codegen [value-class] unsupported.UsesValueClasses.find parameter id: unsupported.Id is a value class, which the JVM signature replaces by its underlying type
+error: ValueClasses.kt:14: access-codegen [value-class] unsupported.UsesValueClasses.unsigned parameter value: kotlin.UInt is a value class, which the JVM signature replaces by its underlying type
+error: ValueClasses.kt:15: access-codegen [value-class] unsupported.UsesValueClasses.result parameter value: kotlin.Result is a value class, which the JVM signature replaces by its underlying type
+error: ValueClasses.kt:16: access-codegen [value-class] unsupported.UsesValueClasses.duration parameter value: kotlin.time.Duration is a value class, which the JVM signature replaces by its underlying type
+error: ValueClasses.kt:17: access-codegen [jvm-signature] unsupported.UsesValueClasses.ids parameter values: the JVM type '[Lunsupported/Id;' of Kotlin type kotlin.Array<unsupported.Id> cannot be named exactly
+error: ValueClasses.kt:18: access-codegen [value-class] unsupported.UsesValueClasses.made: it returns the value class unsupported.Id, which the JVM method replaces by its underlying type
+error: ValueClasses.kt:19: access-codegen [value-class] unsupported.UsesValueClasses.maybe: it returns the value class unsupported.Id, which the JVM method replaces by its underlying type
+error: ValueClasses.kt:20: access-codegen [value-class] unsupported.UsesValueClasses.aliased: it returns the value class unsupported.Id, which the JVM method replaces by its underlying type
+error: ValueClasses.kt:21: access-codegen [value-class] unsupported.UsesValueClasses.outcome: it returns the value class kotlin.Result, which the JVM method replaces by its underlying type
+error: ValueClasses.kt:27: access-codegen [value-class] unsupported.newId: it returns the value class unsupported.Id, which the JVM method replaces by its underlying type
 error: Visibility.kt:7: access-codegen [not-public] unsupported.PrivateClass: the class or an enclosing class is not public; an adapter would widen its visibility
 error: Visibility.kt:10: access-codegen [not-public] unsupported.InternalClass: the class or an enclosing class is not public; an adapter would widen its visibility
 error: Visibility.kt:14: access-codegen [not-public] unsupported.PrivateOuter.NestedInPrivate: the class or an enclosing class is not public; an adapter would widen its visibility
 error: Visibility.kt:18: access-codegen [not-public] unsupported.privateFactory: the function or an enclosing declaration is not public; an adapter would widen its visibility
 error: Visibility.kt:21: access-codegen [not-public] unsupported.internalFactory: the function or an enclosing declaration is not public; an adapter would widen its visibility
-error: access-codegen: 107 problem(s), nothing was generated. Remove the annotation, or exclude the member with @AccessExclude, to leave it on its current path.
+error: access-codegen: 112 problem(s), nothing was generated. Remove the annotation, or exclude the member with @AccessExclude, to leave it on its current path.

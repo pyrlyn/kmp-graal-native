@@ -192,7 +192,7 @@ left exactly as it was. Resolve a refusal by removing the annotation, or by putt
 | `inner-class` | `inner class`: needs an instance of the outer class. |
 | `local-declaration` | Local classes and functions. The processor asks KSP for annotated symbols in depth, so an annotation inside a function body is reported, not skipped. |
 | `type-parameters` | Generic classes, generic functions (including `reified`), generic properties. Use a non-generic `@AccessFactory` for one instantiation. |
-| `value-class` | A value class as annotated type, or as a parameter or property type (also `UInt`, `Result`, `Duration`). |
+| `value-class` | A value class as annotated type, or as a parameter, property or return type (also `UInt`, `Result`, `Duration`). The JVM method takes and returns the underlying value, and the method of a class has a mangled name. |
 | `vararg` | `vararg` parameters: a call spreads a copy of the array, and KSP does not report the JVM array type. |
 | `suspend` | `suspend` functions. |
 | `extension-receiver` | Extension functions and extension properties, member or top-level. |
