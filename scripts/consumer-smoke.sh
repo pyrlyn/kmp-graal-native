@@ -44,17 +44,15 @@ for spec in 'missingTargetName:Set both kmpGraalNative.targetProject and jvmTarg
 done
 if [ "${1:-jvm}" = native ]; then
     : "${GRAALVM_HOME:?Supply the pinned GraalVM CE installation}"
-    # Strict images: exact reachability metadata at build, and a missing registration ends the
-    # run instead of being answered leniently. Each variant writes its own build report; the
-    # report path is not a task input, so --rerun keeps an up-to-date image from skipping it.
-    for variant in launcher launcher-static; do
-        NATIVE_IMAGE_OPTIONS="${NATIVE_IMAGE_OPTIONS:+$NATIVE_IMAGE_OPTIONS }-H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=$RUN_DIR/$variant.build.json" \
-            gradle -PstrictMetadata=true ":$variant:nativeCompile" --rerun
-    done
-    gradle :plain:nativeCompile
-    STRICT_RUN=-XX:MissingRegistrationReportingMode=Exit
-    "$CONSUMER/launcher/build/native/nativeCompile/kmp-example" "$STRICT_RUN" example.ReflectiveMessage > "$RUN_DIR/launcher.native"
-    "$CONSUMER/launcher-static/build/native/nativeCompile/kmp-example-static" "$STRICT_RUN" example.ReflectiveMessage > "$RUN_DIR/launcher-static.native"
+    PROFILE="${NI_PROFILE:-default}"
+    PROFILE_PROPS=()
+    if [ "$PROFILE" = release ]; then
+        PROFILE_PROPS=(-PkmpGraalNativeProfile=release)
+    fi
+    # The configuration consumers get by default (or the selected profile): no strict metadata flags.
+    gradle ${PROFILE_PROPS[@]+"${PROFILE_PROPS[@]}"} :launcher:nativeCompile :launcher-static:nativeCompile :plain:nativeCompile
+    "$CONSUMER/launcher/build/native/nativeCompile/kmp-example" example.ReflectiveMessage > "$RUN_DIR/launcher.native"
+    "$CONSUMER/launcher-static/build/native/nativeCompile/kmp-example-static" example.ReflectiveMessage > "$RUN_DIR/launcher-static.native"
     "$CONSUMER/plain/build/native/nativeCompile/plain-example" > "$RUN_DIR/plain.native"
     printf '%s\n' 'Hello, KMP! desktopEngine' 'RUNTIME=native-executable' 'RESOURCE_CLEANUP=ok' > "$RUN_DIR/launcher.expected"
     diff -u "$RUN_DIR/launcher.expected" "$RUN_DIR/launcher.native"
@@ -63,9 +61,28 @@ if [ "${1:-jvm}" = native ]; then
     grep -Fx 'RUNTIME=native-executable' "$RUN_DIR/launcher.native"
     grep -Fx 'RESOURCE_CLEANUP=ok' "$RUN_DIR/launcher.native"
     grep -Fx 'Hello, JVM!' "$RUN_DIR/plain.native"
-    # With/without adapter parity as native images, and JVM/native parity of the adapter variant.
+    # With/without adapter parity in that configuration.
     diff -u "$RUN_DIR/launcher.native" "$RUN_DIR/launcher-static.native"
-    sed 's/^RUNTIME=jvm$/RUNTIME=native-executable/' "$RUN_DIR/launcher-static.jvm" | diff -u - "$RUN_DIR/launcher-static.native"
+    # Sizes of the images built above, before the strict builds below replace them.
+    LAUNCHER_BYTES="$(wc -c < "$CONSUMER/launcher/build/native/nativeCompile/kmp-example" | tr -d ' ')"
+    PLAIN_BYTES="$(wc -c < "$CONSUMER/plain/build/native/nativeCompile/plain-example" | tr -d ' ')"
+    printf 'EXECUTABLE_BYTES_LAUNCHER=%s EXECUTABLE_BYTES_PLAIN=%s PROFILE=%s\n' \
+        "$LAUNCHER_BYTES" "$PLAIN_BYTES" "${NI_PROFILE:-default}"
+    # In addition, strict images: exact reachability metadata at build, and a missing registration
+    # ends the run instead of being answered leniently. Always the default profile: the release
+    # profile writes its own build report, and the comparison below needs one fixed configuration.
+    # The report path is not a task input, so --rerun keeps an up-to-date image from skipping it.
+    for variant in launcher launcher-static; do
+        NATIVE_IMAGE_OPTIONS="${NATIVE_IMAGE_OPTIONS:+$NATIVE_IMAGE_OPTIONS }-H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=$RUN_DIR/$variant.build.json" \
+            gradle -PstrictMetadata=true ":$variant:nativeCompile" --rerun
+    done
+    STRICT_RUN=-XX:MissingRegistrationReportingMode=Exit
+    "$CONSUMER/launcher/build/native/nativeCompile/kmp-example" "$STRICT_RUN" example.ReflectiveMessage > "$RUN_DIR/launcher.strict"
+    "$CONSUMER/launcher-static/build/native/nativeCompile/kmp-example-static" "$STRICT_RUN" example.ReflectiveMessage > "$RUN_DIR/launcher-static.strict"
+    diff -u "$RUN_DIR/launcher.expected" "$RUN_DIR/launcher.strict"
+    # With/without adapter parity as strict images, and JVM/native parity of the adapter variant.
+    diff -u "$RUN_DIR/launcher.strict" "$RUN_DIR/launcher-static.strict"
+    sed 's/^RUNTIME=jvm$/RUNTIME=native-executable/' "$RUN_DIR/launcher-static.jvm" | diff -u - "$RUN_DIR/launcher-static.strict"
     # Measured, not promised: print both build reports and require only what the migration is
     # for and what the report states reproducibly, fewer reflection-registered types. Its count
     # of reflection methods differed between identical builds of one variant, and the adapter adds

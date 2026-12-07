@@ -20,3 +20,29 @@ jobs:
         uses: ./.github/actions/setup-graalvm
       - name: Compile Gradle plugin, run JVM and strict Native Image consumers with and without access adapter
         run: scripts/consumer-smoke.sh native
+
+  # Additional profile/OS coverage. The existing consumer job (ubuntu, default profile) is unchanged.
+  consumer-native-profile:
+    name: consumer-native (${{ matrix.os }}, ${{ matrix.profile }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+        profile: [default, release]
+        exclude:
+          - os: ubuntu-latest
+            profile: default
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fetch exact GraalVM CE on ephemeral runner
+        uses: ./.github/actions/setup-graalvm
+      - name: Compile Native Image consumers for the selected profile
+        env:
+          NI_PROFILE: ${{ matrix.profile }}
+        run: scripts/consumer-smoke.sh native

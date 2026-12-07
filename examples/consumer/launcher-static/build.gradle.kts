@@ -10,6 +10,7 @@ kmpGraalNative {
     mainClass.set("example.launcher.StaticMain")
     imageName.set("kmp-example-static")
     optimization.set("1")
+    releaseSmokeArguments.add("example.ReflectiveMessage")
 }
 if (providers.gradleProperty("strictMetadata").orNull == "true") {
     graalvmNative { binaries.named("main") { buildArgs.add("--exact-reachability-metadata") } }
