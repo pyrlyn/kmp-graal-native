@@ -53,7 +53,9 @@ def require(condition, message):
 
 
 # What the fixture calls, and what only a blanket registration keeps alive.
-USED_METHODS = ("fixture.plugins.Greeter#run(java.lang.String)", "fixture.plugins.Greeter#<init>()")
+# ReverseCodec is a ServiceLoader provider in the replaced package that the contract does not list.
+USED_METHODS = ("fixture.plugins.Greeter#run(java.lang.String)", "fixture.plugins.Greeter#<init>()",
+                "fixture.plugins.ReverseCodec#encode(java.lang.String)")
 UNUSED_METHODS = ("fixture.plugins.Greeter#run(int)", "fixture.plugins.Greeter#run(java.lang.String,int)",
                   "fixture.plugins.Unused#repeat(java.lang.String,int)",
                   "fixture.plugins.Unused#format(java.lang.String,java.lang.Object)")

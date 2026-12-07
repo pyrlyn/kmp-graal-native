@@ -262,6 +262,7 @@ excluded. Evidence and what was not verified are in
 | optional feature enabled / disabled | `fixture.MainWithOptional` links `fixture.optional.Gate`, `fixture.Main` does not |
 | user metadata and duplicates | the application's own `reachability-metadata.json` (`fixture.user.UserConfigured`, and `Greeter.run` again) |
 | stale contract | `reachability/stale-contract.json` names a method that does not exist |
+| ServiceLoader provider | `fixture.plugins.ReverseCodec`, in the replaced package and not in the contract: Native Image's own service registration must survive |
 | used and unused resource | `:assets` has `used.txt`, read through a computed name, and `unused.txt` |
 | resources contract for another jar or platform | `-PassetsContract=stale` (wrong hash): every entry stays embedded; `-PassetsContract=foreign` (another OS): `not-applicable` in the plan, and the image is the same one |
 | wrong exclusion | `-PassetsContract=wrong` excludes the entry that is read: the strict run must end on it |

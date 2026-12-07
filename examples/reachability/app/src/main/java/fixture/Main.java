@@ -1,7 +1,9 @@
 package fixture;
 
+import fixture.spi.Codec;
 import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.ServiceLoader;
 
 /**
  * Every access below goes through a name computed at run time, so Native Image cannot fold it
@@ -30,6 +32,10 @@ public final class Main {
         // Metadata the application wrote itself, outside the contract's package.
         Object user = Class.forName(name("fixture.user", "userConfigured")).getDeclaredConstructor().newInstance();
         System.out.println("user: " + user.getClass().getMethod("value").invoke(user));
+        // A service provider inside the package the contract replaces, found the usual way.
+        for (Codec codec : ServiceLoader.load(Codec.class)) {
+            System.out.println("service: " + codec.encode("fixture"));
+        }
         // A jar entry requested by a computed name; the jar has a second entry nothing asks for.
         String asset = "/composeResources/fixture.assets/files/" + name("", "used").substring(1).toLowerCase(java.util.Locale.ROOT) + ".txt";
         try (var in = Main.class.getResourceAsStream(asset)) {
