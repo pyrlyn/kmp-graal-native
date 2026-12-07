@@ -1,0 +1,70 @@
+{
+ "analysis_results": {
+  "fields": {
+   "jni": 58,
+   "reachable": 4661,
+   "reflection": 35,
+   "total": 11467
+  },
+  "methods": {
+   "foreign_downcalls": 0,
+   "foreign_upcalls": 0,
+   "jni": 52,
+   "reachable": 18516,
+   "reflection": 493,
+   "total": 45619
+  },
+  "types": {
+   "jni": 58,
+   "reachable": 4074,
+   "reflection": 242,
+   "total": 6105
+  }
+ },
+ "general_info": {
+  "c_compiler": "cc (apple, arm64, 21.0.0)",
+  "garbage_collector": "Serial GC",
+  "graal_compiler": {
+   "march": "armv8.1-a",
+   "optimization_level": "1"
+  },
+  "graalvm_version": "GraalVM CE 25.4.4.1.1+1.1",
+  "java_version": "25.0.4.1.1+1",
+  "name": "kmp-example",
+  "vendor_version": "GraalVM CE 25.4.4.1.1+1.1"
+ },
+ "image_details": {
+  "code_area": {
+   "bytes": 5392736,
+   "compilation_units": 10935
+  },
+  "image_heap": {
+   "bytes": 7536640,
+   "objects": {
+    "count": 123619
+   },
+   "resources": {
+    "bytes": 175512,
+    "count": 5
+   }
+  },
+  "total_bytes": 13212664
+ },
+ "resource_usage": {
+  "cpu": {
+   "load": 6.976575095298602,
+   "parallelism": 16,
+   "total_cores": 16
+  },
+  "garbage_collection": {
+   "count": 141,
+   "max_heap": 28626124800,
+   "total_secs": 1.001
+  },
+  "memory": {
+   "peak_rss_bytes": 1577009152,
+   "system_total": 68719476736
+  },
+  "total_secs": 22.718667333000003
+ }
+}

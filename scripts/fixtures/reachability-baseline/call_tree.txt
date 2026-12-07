@@ -1,0 +1,33 @@
+VM Entry Points
+├── entry app:com.oracle.svm.configure.ConditionalElement.equals(java.lang.Object):boolean id=0, parsing reason:  root method
+│   ├── directly calls null:java.util.Objects.equals(java.lang.Object, java.lang.Object):boolean id=2266 @bci=2
+├── entry app->null:com.oracle.svm.core.InvalidMethodPointerHandler.invalidCodeAddressHandler():void id=21, parsing reason:  Registered in class com.oracle.svm.hosted.image.MethodPointerInvalidHandlerFeature
+│   └── directly calls app->null:com.oracle.svm.core.InvalidMethodPointerHandler.failFatally(org.graalvm.word.Pointer, org.graalvm.nativeimage.c.function.CodePointer, java.lang.String):void id=2281 @bci=12
+├── entry app->null:com.oracle.svm.core.classinitialization.ClassInitializationInfo.slowPath(java.lang.Class):void id=33, parsing reason:  AnalysisMethod<EnsureClassInitializedSnippets.ensureClassIsInitializedSnippet -> HotSpotMethod<EnsureClassInitializedSnippets.ensureClassIsInitializedSnippet(DynamicHub)>, invoked: false, implInvoked: false, intrinsic: false, inlined: false>
+│   ├── directly calls null:java.lang.Class.getClassInitializationInfo():com.oracle.svm.core.classinitialization.ClassInitializationInfo id=2307 @bci=6
+├── entry app->null:com.oracle.svm.core.code.FactoryMethodHolder.$Proxys11e6d682_BlnFkFLBsPGljSehMNsTMB(java.lang.reflect.InvocationHandler):jdk.proxy1.$Proxy/s11e6d682 id=34, parsing reason:  Manual rescan triggered from class com.oracle.svm.hosted.reflect.ReflectionDataBuilder
+│   └── directly calls null:java.util.Objects.requireNonNull(java.lang.Object):java.lang.Object id=2309 @bci=1
+├── entry app->null:com.oracle.svm.core.code.FactoryMethodHolder.Boolean_IUxAauPq9cHZR31NHsIyPC(boolean):java.lang.Boolean id=82, parsing reason:  JNI constructor, registered in class com.oracle.svm.hosted.jni.JNIAccessFeature
+├── entry app->null:com.oracle.svm.core.code.IsolateEnterStub.CEntryPointBuiltins_attachThread_1cjefE0u4bJT0ynfrtCl5C(org.graalvm.nativeimage.Isolate):org.graalvm.nativeimage.IsolateThread id=276, parsing reason:  Registered in class com.oracle.svm.hosted.code.CEntryPointCallStubSupport
+│   └── directly calls app->null:com.oracle.svm.guest.staging.c.function.CEntryPointBuiltins.attachThread(org.graalvm.nativeimage.Isolate):org.graalvm.nativeimage.IsolateThread id=2370 @bci=1
+├── entry app:com.oracle.svm.core.foreign.ForeignFunctionsRuntime.captureCallState(int, org.graalvm.nativeimage.c.type.CIntPointer):void id=443, parsing reason:  Runtime support, registered in class com.oracle.svm.hosted.foreign.ForeignFunctionsFeature
+│   └── directly calls app->null:com.oracle.svm.core.posix.darwin.DarwinLibCSupport.errno():int id=2563 @bci=128
+├── entry app->null:com.oracle.svm.core.graal.jdk.SubstrateArraycopySnippets.doArraycopy(java.lang.Object, int, java.lang.Object, int, int):void id=451, parsing reason:  system method included unconditionally
+│   ├── directly calls null:java.lang.Throwable.<init>():void id=2574 @bci=12
+├── entry app->null:com.oracle.svm.core.jni.JNIJavaCallTrampolineHolder.arrayJavaCallTrampoline():void id=488, parsing reason:  Registered in class com.oracle.svm.hosted.jni.JNIAccessFeature
+├── entry app->null:com.oracle.svm.core.jni.JNIJavaCallVariantWrapperHolder.invokeJJII_J_ARRAY(long, long, long, long):long id=494, parsing reason:  Registerd in class com.oracle.svm.hosted.jni.JNIAccessFeature
+│   ├── directly calls app->null:com.oracle.svm.core.jni.functions.JNIFunctions$Support$JNIEnvEnterFatalOnFailurePrologue.enter(com.oracle.svm.core.jni.headers.JNIEnvironment):void id-ref=2388 @bci=1
+├── entry app->null:com.oracle.svm.core.jni.JNIJavaCallWrapperHolder.invoke_AA_A(long, long, int, long, long):long id=518, parsing reason:  JNI call wrapper, registered in class com.oracle.svm.hosted.jni.JNIAccessFeature
+│   ├── directly calls app->null:com.oracle.svm.core.jni.JNIObjectHandles.getObject(com.oracle.svm.core.jni.headers.JNIObjectHandle):java.lang.Object id=2661 @bci=1
+├── entry app->null:com.oracle.svm.core.reflect.ReflectionAccessorHolder.invoke_8riSeVtamr0NsXVwcHm0T4(java.lang.Object, java.lang.Object[], org.graalvm.nativeimage.c.function.CFunctionPointer):java.lang.Object id=547, parsing reason:  java.lang.reflect.Method.methodAccessor
+│   ├── directly calls app->null:com.oracle.svm.core.reflect.ReflectionAccessorHolder.throwIllegalArgumentExceptionWithReceiver(java.lang.Object, java.lang.Object[]):void id-ref=2684 @bci=3
+├── entry app->null:com.oracle.svm.core.snippets.ImplicitExceptions.createArrayStoreException(java.lang.Object):java.lang.ArrayStoreException id=587, parsing reason:  Implicit exception foreign calls, registered in class com.oracle.svm.hosted.snippets.ImplicitExceptionsFeature
+│   ├── directly calls app->null:com.oracle.svm.core.snippets.ImplicitExceptions.vmErrorIfImplicitExceptionsAreFatal(boolean):void id=2688 @bci=21
+├── entry app->null:com.oracle.svm.core.thread.SafepointSlowpath.enterSlowPathSafepointCheckObject(java.lang.Object):java.lang.Object id=651, parsing reason:  Safepoint tail-call target, registered in class com.oracle.svm.hosted.thread.SafepointTailCallFeature
+│   └── directly calls app->null:com.oracle.svm.core.thread.SafepointSlowpath.slowPathSafepointCheck():void id-ref=2695 @bci=0
+├── entry app->null:com.oracle.svm.graal.stubs.SVMIntrinsicStubsGen.arrayCopyWithConversionsDynamicStrides(java.lang.Object, long, java.lang.Object, long, int, int):void id=662, parsing reason:  Foreign call stubs, registered in class com.oracle.svm.graal.stubs.StubForeignCallsFeatureBase
+├── entry app->null:com.oracle.svm.shared.option.CommandLineOptionOrigin.equals(java.lang.Object):boolean id=822, parsing reason:  at java.util.HashMap.putVal(HashMap.java:655) [bci: 203]
+├── entry null:com.sun.crypto.provider.SunJCE$SecureRandomHolder.<clinit>():void id=977, parsing reason:  Class initialization, registered in class com.oracle.svm.hosted.analysis.DynamicHubInitializer
+│   └── directly calls null:java.security.SecureRandom.<init>():void id=2753 @bci=4
+├── entry null:java.nio.charset.Charset.forName(java.lang.String):java.nio.charset.Charset id=1443, parsing reason:  JNI method, registered in class com.oracle.svm.hosted.jni.JNIAccessFeature
+│   ├── directly calls null:java.nio.charset.Charset.lookup(java.lang.String):java.nio.charset.Charset id=2899 @bci=1

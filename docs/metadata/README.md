@@ -82,3 +82,131 @@ for a real desktop session. Hosted strict evidence is pending in this draft.
 Official references: [reachability metadata](https://www.graalvm.org/jdk25/reference-manual/native-image/metadata/),
 [Tracing Agent](https://www.graalvm.org/jdk25/reference-manual/native-image/metadata/AutomaticMetadataCollection/),
 [missing registration diagnostics](https://www.graalvm.org/jdk25/reference-manual/native-image/guides/troubleshoot-run-time-errors/).
+
+## Baseline (GNI07)
+
+`scripts/reachability-baseline.py` measures what the current settings build and
+retain. It changes no build file, optimization level, debug or link flag; it only
+sets `NATIVE_IMAGE_OPTIONS` to ask Native Image for its own reports. The evidence
+for one host is committed under `baseline/<os>-<arch>/`:
+
+| File | Content |
+|---|---|
+| `samples/<workload>-<cold\|warm>-<n>.json` | One raw sample per build, as measured |
+| `reports/<workload>.json` | Compact summaries of the optional analysis reports |
+| `baseline.json` | Environment tuple, definitions, medians, min, max, UNKNOWN items and all raw samples |
+| `baseline.md` | The same as tables |
+
+The numbers are exactly what was measured on that host for that dependency tuple.
+They are not a prediction for another host, version or application, and no saving
+is promised from them.
+
+### Workloads
+
+| Name | Build | Run and check |
+|---|---|---|
+| `plain` | `examples/consumer` `:plain:nativeCompile` | no arguments; stdout is `Hello, JVM!` |
+| `consumer` | `examples/consumer` `:launcher:nativeCompile` (independent KMP consumer) | `example.ReflectiveMessage`; the three lines `scripts/consumer-smoke.sh` expects |
+| `compose-offscreen` | `sample` `:nativeImage:nativeCompile -PniOpt=default -PstrictMetadata=true` | `-XX:MissingRegistrationReportingMode=Exit render <dir>`; exactly the 16 expected PNG files |
+
+Gradle flags are those of `scripts/consumer-smoke.sh` and of
+`scripts/render-smoke.sh` with `NI_STRICT=1`.
+
+### Definitions
+
+- **Cold build**: the `build`, `.gradle` and `.kotlin` directories of every Gradle
+  build and project the workload uses are deleted first; Gradle runs with
+  `--no-daemon --no-build-cache`. The Gradle user home (wrapper distribution,
+  dependency and transform caches) and the operating system file cache are kept, so
+  no download time is included. Wall time covers configuration, compilation of all
+  included builds and the Native Image step.
+- **Warm build**: runs directly after its matched cold build with nothing deleted;
+  Gradle runs with `--no-daemon` and `--rerun` on the `nativeCompile` task, so only
+  the Native Image step is re-executed. Gradle start-up and configuration are still
+  included.
+- **Matched**: every build of a series uses the same GraalVM, Gradle flags,
+  optimization level, strictness and class path. `report` refuses samples that
+  disagree on the environment tuple, the workload definition, the builder
+  configuration, the user-origin `-H:` options or the image class path.
+- **Builder time and peak RSS** come from the Native Image build output JSON
+  (`-H:BuildOutputJSONFile`). The builder is not a child of the Gradle client, so
+  its memory cannot be measured from outside.
+- **Sizes**: executable bytes; distribution bytes (every file in the
+  `nativeCompile` output directory, listed per file); code area, image heap and
+  embedded resources from the build output JSON (embedded resources are part of
+  the image heap); `other` is the image total minus code area minus image heap.
+  Sections and segments are read from the executable's own Mach-O, ELF or PE
+  headers by a small parser in the script, so no binutils are needed.
+- **Runs**: after every build the executable runs its workload several times
+  (default 5). Wall time and peak RSS (`ru_maxrss` from `wait4`) are recorded per
+  run. Where the platform has no `wait4` (Windows) peak RSS is `UNKNOWN`. The
+  first run is also reported on its own: it is the first start of a freshly
+  linked executable and includes whatever the operating system does once per new
+  binary.
+- **Aggregation**: median, min and max over the builds of one workload and mode.
+  Run metrics are first reduced to the median of the runs of each build.
+- **UNKNOWN** means the evidence does not say. Optional Native Image options are
+  detected with `native-image --expert-options-all`; a field whose option is
+  missing is `UNKNOWN`, never estimated. `baseline.md` ends with the full list.
+
+### Optional analysis reports
+
+`measure --reports` adds two untimed builds per workload, because the CSV call
+tree is tabular but only the TXT call tree states a parsing reason per root:
+
+1. `-H:+PrintAnalysisCallTree -H:PrintAnalysisCallTreeType=CSV -H:TrackDynamicAccess=all -H:+BuildOutputCodeBreakdownFile -H:+PrintHeapHistogram`
+2. `-H:+PrintAnalysisCallTree -H:PrintAnalysisCallTreeType=TXT`
+
+Only compact summaries are committed; the raw reports are copied to the ignored `out/`
+directory. They give code-area bytes per origin (module or class-path entry) and
+package, call-tree methods per origin and top-level package, image-heap bytes per
+class, analysis roots per kind and dynamic-access call sites per class-path entry.
+A root is called JNI, reflection or entry point only when its stated reason names
+`JNIAccessFeature`, `ReflectionDataBuilder` or `CEntryPointCallStubSupport`. A bare
+`root method` proves no cause and is counted as `UNKNOWN`; every other reason is
+grouped by its form and listed as the report words it. The call tree is a
+breadth-first reduction of the call graph, so its method count is not the
+reachable-method count of the build output.
+
+### Reproduce
+
+```bash
+export GRAALVM_HOME=/path/to/exact/graalvm
+python3 scripts/reachability-baseline.py measure --workload all --reports \
+    --out docs/metadata/baseline/macos-arm64
+python3 scripts/reachability-baseline.py report docs/metadata/baseline/macos-arm64
+python3 -B scripts/test-reachability-baseline.py
+```
+
+`measure` needs Python 3.11 or newer, takes `--builds N` (matched cold and warm
+pairs, default 3) and `--runs K` (default 5), and replaces the samples of the
+workloads it measures. Run it on an otherwise idle machine. `report` is a pure
+function of the committed samples: the test suite regenerates `baseline.json` and
+`baseline.md` from them and requires byte-identical files. `report --inventory
+FILE` copies the top-level `summary` object of a class-path inventory JSON
+verbatim under `inventory`; without it the field is `UNKNOWN`.
+
+Before and after a change, on the same host and toolchain:
+
+```bash
+python3 scripts/reachability-baseline.py compare before/baseline.json after/baseline.json
+```
+
+`compare` prints absolute and relative deltas of the medians per metric. It refuses
+to compare when host, toolchain, definitions, workload definitions or build
+configuration differ; `--allow-mismatch` compares anyway and prints every
+difference. The source commit is expected to differ and is printed, not checked.
+
+### Limitations
+
+- `compose-offscreen` renders offscreen. It is not a GUI check: no window, input,
+  focus or accessibility path runs. macOS GUI behaviour is not covered here; see
+  issue #6.
+- One host and one dependency tuple. Evidence for Linux and Windows does not exist
+  until `measure` is run there.
+- Committed files hold no absolute paths, user names, host names or environment
+  variable values: paths are repository-relative, file names, or start with a
+  `<gradle-user-home>` or `<sample-dir>` placeholder. `report` refuses to write a
+  file that would break this.
+- Timings depend on machine load and on what is already in the Gradle user home
+  and the file cache. Compare medians of matched series, not single builds.
