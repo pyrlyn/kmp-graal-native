@@ -53,7 +53,7 @@ tasks.check { dependsOn(verifierTest) }
 // Library coordinates used by the plugin are generated from the shared version catalog, so the
 // public constants FEATURE_LIBRARY / SDK stay compile-time constants without a hardcoded version.
 val sharedVersionCatalog = rootDir.resolve("../gradle/libs.versions.toml")
-val generatedCoordinatesDir = layout.buildDirectory.dir("generated/sources/libraryCoordinates/java")
+val generatedCoordinatesDir = layout.buildDirectory.dir("generated/sources/libraryCoordinates/kotlin")
 
 fun catalogVersion(catalog: String, name: String): String {
     val pattern = Regex("""(?m)^\s*""" + Regex.escape(name) + """\s*=\s*"([^"]+)"""")
@@ -71,19 +71,17 @@ val generateLibraryCoordinates = tasks.register("generateLibraryCoordinates") {
         val catalog = catalogFile.readText()
         val libraryVersion = catalogVersion(catalog, "kmpGraalNative")
         val graalSdkVersion = catalogVersion(catalog, "graalSdk")
-        val target = outputDir.get().file("dev/pyrlyn/kmpgraal/gradle/LibraryCoordinates.java").asFile
+        val target = outputDir.get().file("dev/pyrlyn/kmpgraal/gradle/LibraryCoordinates.kt").asFile
         target.parentFile.mkdirs()
         target.writeText(
             """
-            |package dev.pyrlyn.kmpgraal.gradle;
+            |package dev.pyrlyn.kmpgraal.gradle
             |
             |/** Generated from gradle/libs.versions.toml by generateLibraryCoordinates. Do not edit. */
-            |final class LibraryCoordinates {
-            |    private LibraryCoordinates() {}
-            |
-            |    static final String LIBRARY_VERSION = "$libraryVersion";
-            |    static final String FEATURE_LIBRARY = "io.github.pyrlyn:compose-feature:" + LIBRARY_VERSION;
-            |    static final String SDK = "org.graalvm.sdk:nativeimage:$graalSdkVersion";
+            |internal object LibraryCoordinates {
+            |    const val LIBRARY_VERSION: String = "$libraryVersion"
+            |    const val FEATURE_LIBRARY: String = "io.github.pyrlyn:compose-feature:$libraryVersion"
+            |    const val SDK: String = "org.graalvm.sdk:nativeimage:$graalSdkVersion"
             |}
             |
             """.trimMargin(),
@@ -91,8 +89,8 @@ val generateLibraryCoordinates = tasks.register("generateLibraryCoordinates") {
     }
 }
 
-sourceSets.main {
-    java.srcDir(generateLibraryCoordinates)
+kotlin.sourceSets.main {
+    kotlin.srcDir(generateLibraryCoordinates)
 }
 
 // main()-style functional tests using Gradle TestKit (part of the Gradle distribution, no new dependency).
