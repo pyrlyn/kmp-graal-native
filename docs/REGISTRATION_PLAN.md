@@ -215,7 +215,7 @@ excluded. Evidence and what was not verified are in
 
 ## Fixture
 
-`examples/reachability` is one application built three ways by `scripts/reachability-smoke.sh`:
+`examples/reachability` is one application built several ways by `scripts/reachability-smoke.sh`:
 
 | Case | In the fixture |
 |---|---|
@@ -226,6 +226,9 @@ excluded. Evidence and what was not verified are in
 | optional feature enabled / disabled | `fixture.MainWithOptional` links `fixture.optional.Gate`, `fixture.Main` does not |
 | user metadata and duplicates | the application's own `reachability-metadata.json` (`fixture.user.UserConfigured`, and `Greeter.run` again) |
 | stale contract | `reachability/stale-contract.json` names a method that does not exist |
+| used and unused resource | `:assets` has `used.txt`, read through a computed name, and `unused.txt` |
+| resources contract for another jar or platform | `-PassetsContract=stale` (wrong hash): every entry stays embedded; `-PassetsContract=foreign` (another OS): `not-applicable` in the plan, and the image is the same one |
+| wrong exclusion | `-PassetsContract=wrong` excludes the entry that is read: the strict run must end on it |
 
 ```bash
 scripts/reachability-smoke.sh            # JVM output and the three plans, no GraalVM needed
