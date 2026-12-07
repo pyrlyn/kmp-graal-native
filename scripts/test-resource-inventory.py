@@ -248,7 +248,7 @@ class ProfileTest(unittest.TestCase):
     def test_shape(self):
         self.assertEqual(["access", "artifacts", "profile", "resources", "schema", "skiko", "source", "unresolved"],
                          sorted(self.profile))
-        self.assertEqual((1, "skiko-resources-0.150.2", "resources", "0.150.2"),
+        self.assertEqual((1, "skiko-resources", "resources", "0.150.2"),
                          tuple(self.profile[key] for key in ("schema", "profile", "access", "skiko")))
         self.assertEqual({"repository": "https://github.com/JetBrains/skiko", "ref": "v0.150.2",
                           "commit": "caed3841b8725429bb9b9805ff162a40eb7bce47"}, self.profile["source"])

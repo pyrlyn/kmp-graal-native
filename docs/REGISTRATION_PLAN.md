@@ -32,9 +32,10 @@ individual rules a contract replaces, pass an inventory of the same classpath:
 
 ## What the plan may change
 
-Exactly one thing: a blanket registration **made by the hosted Feature** for a class inside a
-package that an applicable contract replaces. Everything else is retained, with the reason in the
-report:
+Only registrations **made by the hosted Feature**: a blanket registration for a class inside a
+package that an applicable contract replaces, and a jar entry the Feature would embed although a
+resources contract shows that the image never requests it. Everything else is retained, with the
+reason in the report:
 
 - metadata of the application, of libraries, of the GraalVM metadata repository and of traces is
   never edited, removed or merged; duplicates are counted, not deleted;
@@ -91,7 +92,7 @@ A contract is applied only if all of this holds; otherwise the blanket registrat
 
 | Key | Meaning |
 |---|---|
-| `access` | `jni` (default) or `reflection`; one contract covers one access kind, the other stays blanket |
+| `access` | `jni` (default), `reflection` or `resources`; one contract covers one access kind, the others stay blanket |
 | `replaces` | packages (with subpackages) whose blanket Feature registration the contract takes over; a class of such a package that is not listed gets no registration of that kind |
 | `artifacts` | jars the contract was derived from; `os`/`arch` restrict the pin to one platform |
 | `types[].type` | binary class name; arrays as `java.lang.String[]`, nested classes with `$` |
@@ -101,6 +102,8 @@ A contract is applied only if all of this holds; otherwise the blanket registrat
 | `methods[].access` | `invoke` (default) or `query` (looked up, never invoked) |
 | `fields[]` | `name`; JNI contracts also need the `descriptor` |
 | `unresolved` | lookups the author could not resolve; any entry makes the contract inapplicable |
+
+| `resources` | resources contracts only, see [Resources](#resources) |
 
 Other string-valued keys (`description`, a version) and `source` are informational.
 
@@ -121,6 +124,10 @@ with `… is declared by <class>; list it on that class`.
   is listed in `methods`; a queried member needs only its type entry, which already allows
   lookups in the schema of GraalVM for JDK 25.
 
+- **Resources contracts** become `platform`, `resource-keep` and `resource-exclude` directives.
+  The Feature does not embed the excluded entries of the pinned jar. Nothing else changes:
+  resources named by metadata of the application, of a library or of a trace stay embedded.
+
 ### Conditions
 
 When a type lists `callers`, each generated entry is conditional on one caller:
@@ -133,6 +140,42 @@ A type without `callers` is registered unconditionally.
 `typeReached` is understood by Native Image since GraalVM for JDK 23. For an older or unknown
 target JDK the same rules are generated without conditions, and the plan says so under `unknown`.
 
+## Resources
+
+The Feature embeds every jar entry that matches its resource patterns, because it cannot know
+which of them a library requests at run time. A resources contract states that for one jar on one
+platform:
+
+```json
+{
+  "schema": 1,
+  "profile": "native-resources",
+  "access": "resources",
+  "artifacts": [{"name": "native-runtime-macos-arm64-1.0.jar", "sha256": "…", "os": "macos", "arch": "arm64"}],
+  "resources": [
+    {
+      "artifact": "native-runtime-macos-arm64-1.0.jar", "os": "macos", "arch": "arm64",
+      "keep": ["libnative-arm64.dylib"],
+      "exclude": [{"name": "libnative-x64.dylib", "reason": "…", "evidence": ["Loader.kt:6 name is built from os.arch"]}]
+    }
+  ],
+  "unresolved": []
+}
+```
+
+`keep` and `exclude` together are every entry of that jar the Feature selects. An entry is left
+out of the image only if all of this holds, otherwise everything is embedded as before:
+
+1. the contract pins the jar by SHA-256 for exactly that `os` and `arch`, and the jar on the
+   classpath has that hash; two different jars of the same file name match no pin;
+2. the image is built for that `os` and `arch`, as seen by both the builder JVM and the Native
+   Image target platform;
+3. every `keep` and `exclude` entry exists in the jar, and every excluded entry has `evidence`;
+4. the Feature selects no entry of that jar that the contract does not list. A new file in the jar
+   means the contract no longer describes it.
+
+The build log states the outcome: `contract <id> applied: … excluded resources=<n>`.
+
 ## Bundled profiles
 
 A profile is a contract shipped with the plugin for one exact version of a library. The plan
@@ -141,6 +184,7 @@ considers the profiles listed in `profiles/index.txt` unless `bundledProfiles` i
 | Profile | Replaces | Applies to |
 |---|---|---|
 | `skiko-jni` | blanket JNI registration of `org.jetbrains.skiko` and `org.jetbrains.skia` | Skiko 0.150.2: `skiko-awt-0.150.2.jar` and the runtime jar of the target platform, by SHA-256 |
+| `skiko-resources` | embedding of the native library of the other architecture | Skiko 0.150.2 on macOS: the runtime jar of the target platform, by SHA-256 |
 
 With any other Skiko version the hashes differ, the profile is `not-applicable`, and the Feature
 registers every declared member of both packages for JNI as before. There is no heuristic
@@ -161,6 +205,13 @@ published native library. Evidence, method and limits are in
   only a window uses (`MetalRedrawer.onOcclusionStateChanged`, `CAccessible`), and the Linux and
   Windows entries, are source-derived and have not been executed in a native image on this
   project's hosts. That is why the profile is applied only in `optimized` mode.
+
+Each macOS runtime jar of Skiko 0.150.2 contains the native library of both architectures. The
+loader builds the one library name it requests from `os.arch`, so an arm64 image never asks for
+the x64 library and cannot load it. The `skiko-resources` profile excludes that library and its
+`.sha256` file; on Linux and Windows the runtime jars contain one library and nothing is
+excluded. Evidence and what was not verified are in
+[resources/README.md](metadata/resources/README.md).
 
 ## Fixture
 

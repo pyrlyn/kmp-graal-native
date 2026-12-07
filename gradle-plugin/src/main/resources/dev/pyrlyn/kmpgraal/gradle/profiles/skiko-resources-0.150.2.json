@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "profile": "skiko-resources-0.150.2",
+  "profile": "skiko-resources",
   "access": "resources",
   "skiko": "0.150.2",
   "source": {

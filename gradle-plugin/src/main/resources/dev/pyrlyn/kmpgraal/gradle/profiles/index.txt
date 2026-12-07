@@ -1,3 +1,4 @@
 # Profiles the plan task considers when kmpGraalNative.reachability.bundledProfiles is true.
 # A profile applies only to the exact jars it pins; any other version keeps the blanket registration.
 skiko-jni-0.150.2.json
+skiko-resources-0.150.2.json
