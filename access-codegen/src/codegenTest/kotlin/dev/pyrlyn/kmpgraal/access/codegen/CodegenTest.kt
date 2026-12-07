@@ -67,6 +67,7 @@ private class FixedSources(private val directory: File) : SymbolProcessorProvide
 /**
  * @param sources source root; passing a copy at another path proves outputs carry no path
  * @param modified null for a full run, else the files changed since the previous incremental run
+ * @param removed for an incremental run, the files deleted since the previous one
  * @param generates sources a second processor emits in the first round, if the directory exists
  */
 private fun ksp(
@@ -74,11 +75,14 @@ private fun ksp(
     options: Map<String, String>,
     directory: File,
     modified: List<File>? = null,
+    removed: List<File> = emptyList(),
     generates: File? = null,
 ): Run {
     val out = directory.resolve("out")
-    // An incremental run keeps its previous outputs and caches; a full run starts clean.
-    if (modified == null) directory.deleteRecursively()
+    // A full run starts clean. An incremental run keeps the caches only: as KSP's Gradle plugin
+    // does, the outputs are emptied first, and KSP restores those of unchanged sources from the
+    // backups in its caches. Without that, the output of a removed declaration would stay.
+    (if (modified == null) directory else out).deleteRecursively()
     val config = KSPJvmConfig.Builder().apply {
         moduleName = "fixture"
         sourceRoots = listOf(sources)
@@ -96,7 +100,10 @@ private fun ksp(
         javaOutputDir = out.resolve("java")
         resourceOutputDir = out.resolve("resources")
         incremental = true
-        if (modified != null) modifiedSources = modified
+        if (modified != null) {
+            modifiedSources = modified
+            removedSources = removed
+        }
     }.build()
     val diagnostics = ArrayList<String>()
     val logger = object : KSPLogger {
@@ -182,7 +189,7 @@ private fun refused(fixture: File) {
 }
 
 /**
- * Incremental inputs: after an edit, a KSP incremental run told only about the changed file must
+ * Incremental inputs: after each edit, a KSP incremental run told only which files changed must
  * leave exactly the outputs a clean run over the edited sources produces.
  */
 private fun incremental(fixture: File) {
@@ -190,24 +197,50 @@ private fun incremental(fixture: File) {
     sources.deleteRecursively()
     fixture.resolve("input").copyRecursively(sources)
     val directory = work.resolve("incremental")
-    val before = ksp(sources, options(fixture), directory)
-    sameOutputs(fixture.resolve("expected").tree(), before.outputs, "incremental baseline")
+    val baseline = ksp(sources, options(fixture), directory).outputs
+    sameOutputs(fixture.resolve("expected").tree(), baseline, "incremental baseline")
 
-    val edited = sources.walkTopDown().first { it.name == "Defaults.kt" }
-    edited.appendText(
-        "\n@dev.pyrlyn.kmpgraal.access.StaticAccess\nclass AddedLater(val value: Int = 1)\n",
-    )
-    val after = ksp(sources, options(fixture), directory, modified = listOf(edited))
-    check(after.exit == KotlinSymbolProcessing.ExitCode.OK && after.diagnostics.isEmpty()) { "incremental run failed: ${after.diagnostics}" }
-    val clean = ksp(sources, options(fixture), work.resolve("incremental-clean"))
-    sameOutputs(clean.outputs, after.outputs, "incremental run against clean run")
-    check(after.outputs.keys.any { it.endsWith("_fixture_AddedLater.kt") }) { "incremental run did not pick up the new class" }
-    check(!before.outputs.getValue(registryPath(after)).contentEquals(after.outputs.getValue(registryPath(after)))) {
-        "aggregating registry was not regenerated"
+    fun edit(what: String, modified: List<File> = emptyList(), removed: List<File> = emptyList()): Map<String, ByteArray> {
+        val after = ksp(sources, options(fixture), directory, modified, removed)
+        check(after.exit == KotlinSymbolProcessing.ExitCode.OK && after.diagnostics.isEmpty()) { "incremental run after $what failed: ${after.diagnostics}" }
+        val clean = ksp(sources, options(fixture), work.resolve("incremental-clean"))
+        sameOutputs(clean.outputs, after.outputs, "incremental run after $what against a clean run")
+        return after.outputs
+    }
+    fun source(name: String): File = sources.walkTopDown().first { it.name == name }
+    fun Map<String, ByteArray>.adapter(type: String): String? =
+        entries.singleOrNull { it.key.endsWith("_fixture_$type.kt") }?.value?.decodeToString()
+    fun Map<String, ByteArray>.registry(): String = entries.single { it.key.endsWith("/FixtureAccess.kt") }.value.decodeToString()
+
+    val defaults = source("Defaults.kt")
+    val original = defaults.readText()
+    defaults.appendText("\n@dev.pyrlyn.kmpgraal.access.StaticAccess\nclass AddedLater(val value: Int = 1)\n")
+    val withClass = edit("adding a class to a file", modified = listOf(defaults))
+    check(withClass.adapter("AddedLater") != null) { "the new class has no adapter" }
+    check(withClass.registry() != baseline.registry()) { "aggregating registry was not regenerated" }
+
+    val added = defaults.resolveSibling("AddedFile.kt")
+    added.writeText("package fixture\n\n@dev.pyrlyn.kmpgraal.access.StaticAccess\nclass AddedFile(val id: Int)\n")
+    val withFile = edit("adding a file", modified = listOf(added))
+    check(withFile.adapter("AddedFile") != null && withFile.adapter("AddedLater") != null) { "the new file has no adapter" }
+
+    defaults.writeText(original)
+    val withoutClass = edit("removing a class from a file", modified = listOf(defaults))
+    check(withoutClass.adapter("AddedLater") == null && withoutClass.adapter("Defaults") != null) { "the adapter of a removed class stayed" }
+    check("AddedLater" !in withoutClass.registry() && "AddedFile" in withoutClass.registry()) { "the registry still lists a removed class" }
+
+    check(added.delete()) { "could not delete $added" }
+    val withoutFile = edit("removing a file", removed = listOf(added))
+    sameOutputs(baseline, withoutFile, "after undoing every edit")
+
+    // No annotated file changes here: only what the adapter of Dial was derived from.
+    val shared = source("Shared.kt")
+    shared.writeText(shared.readText().replace("typealias Label = String", "typealias Label = CharSequence").replace("val level: Int", "val level: Number"))
+    val dial = edit("editing an unannotated supertype and type alias", modified = listOf(shared)).adapter("Dial")
+    check(dial != null && dial != baseline.adapter("Dial") && "kotlin.CharSequence::class.java" in dial && "kotlin.Int::class.javaObjectType" in dial) {
+        "the adapter did not follow its unannotated dependencies:\n$dial"
     }
 }
-
-private fun registryPath(run: Run): String = run.outputs.keys.single { it.endsWith("/FixtureAccess.kt") }
 
 /** A refusal reason without a refused fixture would be a diagnostic nobody has ever seen fire. */
 private fun everyReasonIsExercised() {

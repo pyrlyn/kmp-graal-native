@@ -295,7 +295,11 @@ a path. Entries are unconditional: no `typeReached` condition is generated.
   twice on the same sources at two different paths and compare bytes.
 - **Incremental**: each adapter is an isolating KSP output of the file declaring its type. The
   registry and the two metadata files are aggregating outputs of every file with an annotated
-  declaration. A test edits one file, runs KSP incrementally and compares with a clean run.
+  declaration. A test makes five edits in a row (a class added to a file, a file added, the class
+  removed, the file removed, and an edit to an unannotated file holding a supertype and a type
+  alias an adapter was derived from), runs KSP incrementally after each and compares with a clean
+  run. Like KSP's Gradle plugin, the test empties the output directory before an incremental run;
+  KSP itself restores the outputs of unchanged sources and never deletes a stale one.
 
 ## Migration, as done in `examples/consumer`
 

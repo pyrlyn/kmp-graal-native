@@ -10,6 +10,7 @@ public object FixtureAccess : dev.pyrlyn.kmpgraal.access.AccessRegistry {
         FixtureAccess_fixture_Crate,
         FixtureAccess_fixture_Defaults,
         FixtureAccess_fixture_Depot_Pallet,
+        FixtureAccess_fixture_Dial,
         FixtureAccess_fixture_Excluding,
         FixtureAccess_fixture_Generics,
         FixtureAccess_fixture_Headers,
@@ -122,6 +123,7 @@ public object FixtureAccess : dev.pyrlyn.kmpgraal.access.AccessRegistry {
         "fixture.Crate" -> FixtureAccess_fixture_Crate
         "fixture.Defaults" -> FixtureAccess_fixture_Defaults
         "fixture.Depot\$Pallet" -> FixtureAccess_fixture_Depot_Pallet
+        "fixture.Dial" -> FixtureAccess_fixture_Dial
         "fixture.Excluding" -> FixtureAccess_fixture_Excluding
         "fixture.Generics" -> FixtureAccess_fixture_Generics
         "fixture.Headers" -> FixtureAccess_fixture_Headers
