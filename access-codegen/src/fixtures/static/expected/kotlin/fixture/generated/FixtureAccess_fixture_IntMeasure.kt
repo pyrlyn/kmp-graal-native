@@ -21,8 +21,8 @@ internal object FixtureAccess_fixture_IntMeasure : dev.pyrlyn.kmpgraal.access.Ty
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "latest"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.javaObjectType
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = true
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = true
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.IntMeasure).latest
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 (accessReceiver as fixture.IntMeasure).latest = accessValue as kotlin.Int
@@ -31,8 +31,8 @@ internal object FixtureAccess_fixture_IntMeasure : dev.pyrlyn.kmpgraal.access.Ty
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "plain"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.IntMeasure).plain
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.IntMeasure.plain is not writable")
@@ -41,8 +41,8 @@ internal object FixtureAccess_fixture_IntMeasure : dev.pyrlyn.kmpgraal.access.Ty
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "value"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.javaObjectType
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.IntMeasure).value
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.IntMeasure.value is not writable")

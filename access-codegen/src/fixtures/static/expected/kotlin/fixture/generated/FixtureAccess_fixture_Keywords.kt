@@ -20,8 +20,8 @@ internal object FixtureAccess_fixture_Keywords : dev.pyrlyn.kmpgraal.access.Type
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "in"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Keywords).`in`
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Keywords.in is not writable")
@@ -30,8 +30,8 @@ internal object FixtureAccess_fixture_Keywords : dev.pyrlyn.kmpgraal.access.Type
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "object"
             override fun type(): java.lang.Class<*> = kotlin.String::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = true
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = true
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Keywords).`object`
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 (accessReceiver as fixture.Keywords).`object` = accessValue as kotlin.String

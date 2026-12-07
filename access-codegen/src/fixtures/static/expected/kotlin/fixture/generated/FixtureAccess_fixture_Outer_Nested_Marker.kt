@@ -9,8 +9,8 @@ internal object FixtureAccess_fixture_Outer_Nested_Marker : dev.pyrlyn.kmpgraal.
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "hits"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = true
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = true
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Outer.Nested.Marker).hits
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 (accessReceiver as fixture.Outer.Nested.Marker).hits = accessValue as kotlin.Int
@@ -19,8 +19,8 @@ internal object FixtureAccess_fixture_Outer_Nested_Marker : dev.pyrlyn.kmpgraal.
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "name"
             override fun type(): java.lang.Class<*> = kotlin.String::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Outer.Nested.Marker).name
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("marker.name is not writable")

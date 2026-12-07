@@ -21,8 +21,8 @@ internal object FixtureAccess_fixture_Dial : dev.pyrlyn.kmpgraal.access.TypeAcce
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "label"
             override fun type(): java.lang.Class<*> = kotlin.String::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Dial).label
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Dial.label is not writable")
@@ -31,8 +31,8 @@ internal object FixtureAccess_fixture_Dial : dev.pyrlyn.kmpgraal.access.TypeAcce
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "level"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Dial).level
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Dial.level is not writable")

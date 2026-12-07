@@ -9,8 +9,8 @@ internal object FixtureAccess_fixture_Shape : dev.pyrlyn.kmpgraal.access.TypeAcc
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "sides"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Shape).sides
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Shape.sides is not writable")

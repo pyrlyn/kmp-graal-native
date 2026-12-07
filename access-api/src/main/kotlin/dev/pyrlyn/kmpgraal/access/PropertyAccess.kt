@@ -18,19 +18,11 @@ interface PropertyAccess {
      */
     fun type(): Class<*>
 
-    /**
-     * Whether the declared Kotlin type accepts `null`.
-     *
-     * @return true for a nullable property
-     */
-    fun isNullable(): Boolean
+    /** Whether the declared Kotlin type accepts `null`; true for a nullable property. */
+    val isNullable: Boolean
 
-    /**
-     * Whether the property is a `var` with a public setter.
-     *
-     * @return true when [set] is supported
-     */
-    fun isWritable(): Boolean
+    /** Whether the property is a `var` with a public setter; true when [set] is supported. */
+    val isWritable: Boolean
 
     /**
      * Reads the property through its getter.

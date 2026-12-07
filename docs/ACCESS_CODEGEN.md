@@ -64,9 +64,12 @@ a Kotlin property; the processor reports every misplaced use instead.
 | `TypeAccess<T>` | `key()`, `type()`, `objectInstance()`, `constructor(parameterTypes...)`, `property(name)`, `function(name, parameterTypes...)` and the corresponding lists |
 | `ConstructorAccess<T>` | `parameters()`, `newInstance(arguments...)` |
 | `FunctionAccess` | `name()`, `parameters()`, `invoke(receiver, arguments...)` |
-| `PropertyAccess` | `name()`, `type()`, `isNullable()`, `isWritable()`, `get(receiver)`, `set(receiver, value)` |
+| `PropertyAccess` | `name()`, `type()`, `isNullable`, `isWritable`, `get(receiver)`, `set(receiver, value)` |
 | `FactoryAccess` | `key()`, `parameters()`, `create(arguments...)` |
-| `ParameterAccess` | `name()`, `type()`, `isNullable()`, `isOptional()`, the `DEFAULT` placeholder |
+| `ParameterAccess` | `name()`, `type()`, `isNullable`, `isOptional`, the `DEFAULT` placeholder |
+
+`isNullable`, `isWritable` and `isOptional` are Kotlin properties; Java code calls them as
+`isNullable()`, `isWritable()` and `isOptional()`.
 
 Lookups mirror `java.lang.Class`: a name plus the **exact erased parameter classes**, with no
 widening, boxing or subtype matching. `int` and `Integer`, `String` and `CharSequence` are

@@ -134,8 +134,8 @@ object AccessApiTest {
     private val AGE_PROPERTY = object : PropertyAccess {
         override fun name(): String = "age"
         override fun type(): Class<*> = Int::class.java
-        override fun isNullable(): Boolean = false
-        override fun isWritable(): Boolean = true
+        override val isNullable: Boolean get() = false
+        override val isWritable: Boolean get() = true
         override fun get(receiver: Any?): Any? = (receiver as Sample).age
         override fun set(receiver: Any?, value: Any?) {
             (receiver as Sample).age = value as Int

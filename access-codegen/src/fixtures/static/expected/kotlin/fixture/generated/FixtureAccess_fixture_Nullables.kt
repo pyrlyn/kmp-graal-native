@@ -23,8 +23,8 @@ internal object FixtureAccess_fixture_Nullables : dev.pyrlyn.kmpgraal.access.Typ
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "boxed"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.javaObjectType
-            override fun isNullable(): kotlin.Boolean = true
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = true
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).boxed
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Nullables.boxed is not writable")
@@ -33,8 +33,8 @@ internal object FixtureAccess_fixture_Nullables : dev.pyrlyn.kmpgraal.access.Typ
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "locked"
             override fun type(): java.lang.Class<*> = kotlin.String::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).locked
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Nullables.locked is not writable")
@@ -43,8 +43,8 @@ internal object FixtureAccess_fixture_Nullables : dev.pyrlyn.kmpgraal.access.Typ
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "number"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = true
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = true
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).number
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 (accessReceiver as fixture.Nullables).number = accessValue as kotlin.Int
@@ -53,8 +53,8 @@ internal object FixtureAccess_fixture_Nullables : dev.pyrlyn.kmpgraal.access.Typ
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "optional"
             override fun type(): java.lang.Class<*> = kotlin.String::class.java
-            override fun isNullable(): kotlin.Boolean = true
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = true
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).optional
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Nullables.optional is not writable")
@@ -63,8 +63,8 @@ internal object FixtureAccess_fixture_Nullables : dev.pyrlyn.kmpgraal.access.Typ
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "primitive"
             override fun type(): java.lang.Class<*> = kotlin.Long::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).primitive
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Nullables.primitive is not writable")
@@ -73,8 +73,8 @@ internal object FixtureAccess_fixture_Nullables : dev.pyrlyn.kmpgraal.access.Typ
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "required"
             override fun type(): java.lang.Class<*> = kotlin.String::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).required
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Nullables.required is not writable")
@@ -83,8 +83,8 @@ internal object FixtureAccess_fixture_Nullables : dev.pyrlyn.kmpgraal.access.Typ
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "size"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).size
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Nullables.size is not writable")
@@ -93,8 +93,8 @@ internal object FixtureAccess_fixture_Nullables : dev.pyrlyn.kmpgraal.access.Typ
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "text"
             override fun type(): java.lang.Class<*> = kotlin.String::class.java
-            override fun isNullable(): kotlin.Boolean = true
-            override fun isWritable(): kotlin.Boolean = true
+            override val isNullable: kotlin.Boolean get() = true
+            override val isWritable: kotlin.Boolean get() = true
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).text
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 (accessReceiver as fixture.Nullables).text = accessValue as kotlin.String?

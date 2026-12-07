@@ -21,8 +21,8 @@ internal object object_arguments_model_Scoped : dev.pyrlyn.kmpgraal.access.TypeA
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "constructor"
             override fun type(): java.lang.Class<*> = constructors.Part::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as arguments.model.Scoped).constructor
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("arguments.model.Scoped.constructor is not writable")
@@ -31,8 +31,8 @@ internal object object_arguments_model_Scoped : dev.pyrlyn.kmpgraal.access.TypeA
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "parameter"
             override fun type(): java.lang.Class<*> = parameters.Part::class.java
-            override fun isNullable(): kotlin.Boolean = true
-            override fun isWritable(): kotlin.Boolean = true
+            override val isNullable: kotlin.Boolean get() = true
+            override val isWritable: kotlin.Boolean get() = true
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as arguments.model.Scoped).parameter
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 (accessReceiver as arguments.model.Scoped).parameter = accessValue as parameters.Part?
@@ -41,8 +41,8 @@ internal object object_arguments_model_Scoped : dev.pyrlyn.kmpgraal.access.TypeA
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "property"
             override fun type(): java.lang.Class<*> = properties.Part::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as arguments.model.Scoped).property
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("arguments.model.Scoped.property is not writable")

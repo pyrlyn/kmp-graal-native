@@ -44,8 +44,8 @@ internal class Renderer(private val registryPackage: String, private val registr
             block("object : $API.PropertyAccess {") {
                 line("override fun name(): kotlin.String = ${kotlinString(property.name)}")
                 line("override fun type(): java.lang.Class<*> = ${property.type.classLiteral}")
-                line("override fun isNullable(): kotlin.Boolean = ${property.type.nullable}")
-                line("override fun isWritable(): kotlin.Boolean = ${property.writable}")
+                line("override val isNullable: kotlin.Boolean get() = ${property.type.nullable}")
+                line("override val isWritable: kotlin.Boolean get() = ${property.writable}")
                 line("override fun get($RECEIVER: kotlin.Any?): kotlin.Any? = $receiver")
                 line("override fun set($RECEIVER: kotlin.Any?, $VALUE: kotlin.Any?) {")
                 if (property.writable) {

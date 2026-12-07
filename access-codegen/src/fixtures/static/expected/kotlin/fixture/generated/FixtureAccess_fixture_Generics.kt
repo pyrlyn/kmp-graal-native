@@ -22,8 +22,8 @@ internal object FixtureAccess_fixture_Generics : dev.pyrlyn.kmpgraal.access.Type
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "matrix"
             override fun type(): java.lang.Class<*> = kotlin.Array<kotlin.IntArray>::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = true
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = true
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Generics).matrix
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 (accessReceiver as fixture.Generics).matrix = accessValue as kotlin.Array<kotlin.IntArray>
@@ -32,8 +32,8 @@ internal object FixtureAccess_fixture_Generics : dev.pyrlyn.kmpgraal.access.Type
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "scores"
             override fun type(): java.lang.Class<*> = kotlin.collections.Map::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Generics).scores
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Generics.scores is not writable")
@@ -42,8 +42,8 @@ internal object FixtureAccess_fixture_Generics : dev.pyrlyn.kmpgraal.access.Type
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "tags"
             override fun type(): java.lang.Class<*> = kotlin.collections.List::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Generics).tags
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Generics.tags is not writable")
@@ -52,8 +52,8 @@ internal object FixtureAccess_fixture_Generics : dev.pyrlyn.kmpgraal.access.Type
         object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "transform"
             override fun type(): java.lang.Class<*> = kotlin.Function1::class.java
-            override fun isNullable(): kotlin.Boolean = false
-            override fun isWritable(): kotlin.Boolean = false
+            override val isNullable: kotlin.Boolean get() = false
+            override val isWritable: kotlin.Boolean get() = false
             override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Generics).transform
             override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Generics.transform is not writable")
