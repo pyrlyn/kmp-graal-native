@@ -1,0 +1,44 @@
+Compiled from "Shape.kt"
+public final class org.jetbrains.skia.Shape {
+  private final int left;
+    descriptor: I
+  private static long count;
+    descriptor: J
+  public org.jetbrains.skia.Shape(int);
+    descriptor: (I)V
+  public final float area();
+    descriptor: ()F
+  public static final org.jetbrains.skia.Shape make(int, int);
+    descriptor: (II)Lorg/jetbrains/skia/Shape;
+  public static final org.jetbrains.skia.Shape make(float, float);
+    descriptor: (FF)Lorg/jetbrains/skia/Shape;
+  static {};
+    descriptor: ()V
+}
+Compiled from "Label.kt"
+public class org.jetbrains.skia.Label {
+  public final java.lang.String getText();
+    descriptor: ()Ljava/lang/String;
+}
+Compiled from "Window.kt"
+public final class org.jetbrains.skiko.WindowErrors {
+  public static final void report(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
+}
+Compiled from "Layer.kt"
+public final class org.jetbrains.skiko.Layer {
+  private final native void attach();
+    descriptor: ()V
+  public final void onAttached(boolean);
+    descriptor: (Z)V
+}
+Compiled from "RuntimeException.java"
+public class java.lang.RuntimeException extends java.lang.Exception {
+  public java.lang.RuntimeException(java.lang.String);
+    descriptor: (Ljava/lang/String;)V
+}
+Compiled from "Runnable.java"
+public interface java.lang.Runnable {
+  public abstract void run();
+    descriptor: ()V
+}

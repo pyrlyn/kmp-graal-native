@@ -1,0 +1,205 @@
+{
+  "schema": 1,
+  "profile": "skiko-jni",
+  "skiko": "0.0.1",
+  "source": {
+    "repository": "https://github.com/JetBrains/skiko",
+    "ref": "v0.0.1",
+    "commit": "0000000000000000000000000000000000000000"
+  },
+  "artifacts": [],
+  "replaces": [
+    "org.jetbrains.skiko",
+    "org.jetbrains.skia"
+  ],
+  "types": [
+    {
+      "type": "java.lang.Runnable",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:60",
+        "skiko/src/jvmMain/cpp/common/interop.cc:65"
+      ],
+      "methods": [
+        {
+          "name": "run",
+          "descriptor": "()V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:61",
+            "skiko/src/jvmMain/cpp/common/interop.cc:65"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "java.lang.RuntimeException",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:13"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(Ljava/lang/String;)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:71"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.Label",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:47"
+      ],
+      "methods": [
+        {
+          "name": "getText",
+          "descriptor": "()Ljava/lang/String;",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:49"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.Shape",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:31"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(I)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:36"
+          ]
+        },
+        {
+          "name": "area",
+          "descriptor": "()F",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:35"
+          ]
+        },
+        {
+          "name": "make",
+          "descriptor": "(FF)Lorg/jetbrains/skia/Shape;",
+          "static": true,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:34"
+          ]
+        },
+        {
+          "name": "make",
+          "descriptor": "(II)Lorg/jetbrains/skia/Shape;",
+          "static": true,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:33"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "count",
+          "descriptor": "J",
+          "static": true,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:38"
+          ]
+        },
+        {
+          "name": "left",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:37"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.Shape[]",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:74"
+      ],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skiko.Layer",
+      "platforms": [
+        "macos"
+      ],
+      "evidence": [
+        "skiko/src/awtMain/objectiveC/macos/Layer.mm:4",
+        "skiko/src/awtMain/objectiveC/macos/Layer.mm:5"
+      ],
+      "methods": [
+        {
+          "name": "onAttached",
+          "descriptor": "(Z)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/awtMain/objectiveC/macos/Layer.mm:4",
+            "skiko/src/awtMain/objectiveC/macos/Layer.mm:6"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skiko.WindowErrors",
+      "platforms": [
+        "windows"
+      ],
+      "evidence": [
+        "skiko/src/awtMain/cpp/windows/window.cc:5"
+      ],
+      "methods": [
+        {
+          "name": "report",
+          "descriptor": "(Ljava/lang/String;)V",
+          "static": true,
+          "evidence": [
+            "skiko/src/awtMain/cpp/windows/window.cc:6"
+          ]
+        }
+      ],
+      "fields": []
+    }
+  ],
+  "unresolved": [
+    {
+      "site": "skiko/src/jvmMain/cpp/common/interop.cc:79",
+      "reason": "class lookup: the class is not statically known (class name: result of GetStringUTFChars())",
+      "conservative": "keep all declared members of org.jetbrains.skia"
+    },
+    {
+      "site": "skiko/src/jvmMain/cpp/common/interop.cc:79",
+      "reason": "class lookup: the class is not statically known (class name: result of GetStringUTFChars())",
+      "conservative": "keep all declared members of org.jetbrains.skiko"
+    }
+  ]
+}
