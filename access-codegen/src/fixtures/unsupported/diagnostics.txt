@@ -16,10 +16,10 @@ error: Compose.kt:9: access-codegen [composable] unsupported.ComposeShapes.Conte
 error: Compose.kt:11: access-codegen [unsupported-type] unsupported.ComposeShapes.slot parameter content: annotated type @Composable [@Composable] Function0<Unit> may be rewritten by a compiler plugin
 error: Compose.kt:13: access-codegen [composable] unsupported.ComposeShapes.title: the Compose compiler changes the signature of a @Composable accessor
 error: Defaults.kt:7: access-codegen [too-many-defaults] unsupported.TooManyDefaults constructor: more than 6 parameters have default values; every subset of defaults needs its own typed call
-error: Defaults.kt:12: access-codegen [ambiguous-default] unsupported.HijackedDefaults constructor: a call that omits default arguments could resolve to the overload <init>() instead; no source form pins this overload
-error: Defaults.kt:16: access-codegen [ambiguous-default] unsupported.HijackedDefaults.pick: a call that omits default arguments could resolve to the overload pick(value: String) instead; no source form pins this overload
-error: Defaults.kt:25: access-codegen [ambiguous-default] unsupported.HijackedByInherited.load: a call that omits default arguments could resolve to the overload load(key: String) instead; no source form pins this overload
-error: Defaults.kt:32: access-codegen [ambiguous-default] unsupported.build: a call that omits default arguments could resolve to the overload build(name: String) instead; no source form pins this overload
+error: Defaults.kt:12: access-codegen [ambiguous-default] unsupported.HijackedDefaults constructor: a call that omits default arguments could resolve to the constructor HijackedDefaults() instead; no source form pins this overload
+error: Defaults.kt:16: access-codegen [ambiguous-default] unsupported.HijackedDefaults.pick: a call that omits default arguments could resolve to the function pick(value: String) instead; no source form pins this overload
+error: Defaults.kt:25: access-codegen [ambiguous-default] unsupported.HijackedByInherited.load: a call that omits default arguments could resolve to the function load(key: String) instead; no source form pins this overload
+error: Defaults.kt:32: access-codegen [ambiguous-default] unsupported.build: a call that omits default arguments could resolve to the function build(name: String) instead; no source form pins this overload
 error: Generic.kt:7: access-codegen [type-parameters] unsupported.Box: a generic class has no single exact typed call; expose a non-generic @AccessFactory function instead
 error: Generic.kt:11: access-codegen [type-parameters] unsupported.GenericMembers.identity: a generic function has no single exact typed call
 error: Generic.kt:11: access-codegen [unsupported-type] unsupported.GenericMembers.identity parameter value: type T is a type parameter and has no single class
@@ -80,6 +80,11 @@ error: Placement.kt:30: access-codegen [misplaced-exclude] unsupported.NotOptedI
 error: Placement.kt:34: access-codegen [misplaced-exclude] unsupported.misplacedTopLevel: @AccessExclude only applies to a public constructor, property or function declared directly in a @StaticAccess class
 error: Placement.kt:39: access-codegen [misplaced-exclude] unsupported.ExcludeOnAccessor.value getter: @AccessExclude only applies to a public constructor, property or function declared directly in a @StaticAccess class
 error: Placement.kt:42: access-codegen [misplaced-exclude] unsupported.ExcludeOnAccessor.alreadyUnselected: @AccessExclude only applies to a public constructor, property or function declared directly in a @StaticAccess class
+error: Rivals.kt:8: access-codegen [ambiguous-default] unsupported.RivalBox constructor: a call that omits default arguments could resolve to the function RivalBox(a: Int) instead; no source form pins this overload
+error: Rivals.kt:15: access-codegen [ambiguous-default] unsupported.RivalMade: a call that omits default arguments could resolve to the constructor RivalMade(a: Int) instead; no source form pins this overload
+error: Rivals.kt:20: access-codegen [shadowed-call] unsupported.RivalRegistry.make: Kotlin resolves the generated call to the constructor make(a: Int, b: CharSequence) instead, which it looks up before this function; rename one of them
+error: Rivals.kt:28: access-codegen [shadowed-call] unsupported.RivalHost.Companion.make: Kotlin resolves the generated call to the constructor make(a: Int) instead, which it looks up before this function; rename one of them
+error: Rivals.kt:36: access-codegen [shadowed-call] unsupported.RivalMembers.row: Kotlin resolves the generated call to the constructor row(a: Int) instead, which it looks up before this function; rename one of them
 error: Types.kt:8: access-codegen [unsupported-type] unsupported.TypeShapes.platform: platform type (String..String?) has no exact nullability; declare the type explicitly
 error: Types.kt:9: access-codegen [jvm-signature] unsupported.TypeShapes.never parameter value: the JVM type 'Ljava/lang/Void;' of Kotlin type kotlin.Nothing cannot be named exactly
 error: Types.kt:10: access-codegen [unsupported-type] unsupported.TypeShapes.unresolved parameter value: unresolved type <ERROR TYPE: MissingType>; types generated by other processors are not supported
@@ -100,4 +105,4 @@ error: Visibility.kt:10: access-codegen [not-public] unsupported.InternalClass: 
 error: Visibility.kt:14: access-codegen [not-public] unsupported.PrivateOuter.NestedInPrivate: the class or an enclosing class is not public; an adapter would widen its visibility
 error: Visibility.kt:18: access-codegen [not-public] unsupported.privateFactory: the function or an enclosing declaration is not public; an adapter would widen its visibility
 error: Visibility.kt:21: access-codegen [not-public] unsupported.internalFactory: the function or an enclosing declaration is not public; an adapter would widen its visibility
-error: access-codegen: 102 problem(s), nothing was generated. Remove the annotation, or exclude the member with @AccessExclude, to leave it on its current path.
+error: access-codegen: 107 problem(s), nothing was generated. Remove the annotation, or exclude the member with @AccessExclude, to leave it on its current path.

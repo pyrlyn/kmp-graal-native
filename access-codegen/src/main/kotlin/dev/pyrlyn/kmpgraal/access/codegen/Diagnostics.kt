@@ -26,6 +26,7 @@ internal object Reason {
     const val TOO_MANY_DEFAULTS = "too-many-defaults"
     const val AMBIGUOUS_OVERLOAD = "ambiguous-overload"
     const val AMBIGUOUS_DEFAULT = "ambiguous-default"
+    const val SHADOWED_CALL = "shadowed-call"
     const val DUPLICATE_KEY = "duplicate-key"
     const val FACTORY_OWNER = "factory-owner"
     const val MISPLACED_EXCLUDE = "misplaced-exclude"

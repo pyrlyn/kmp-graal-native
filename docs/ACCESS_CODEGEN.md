@@ -192,7 +192,8 @@ left exactly as it was. Resolve a refusal by removing the annotation, or by putt
 | `unsupported-type` | Unresolved types, platform types (`String!`), suspend function types, types carrying an annotation (`@Composable () -> Unit`), generic type aliases. |
 | `jvm-signature` | A type whose JVM class cannot be written as a class constant: `Nothing`, arrays of a parameterized type (`Array<List<String>>`), `Array<in T>`. For `@KeepReflection` also an enum constructor (the JVM one takes the entry name and ordinal) and a parameter KSP reports no JVM class for, such as `Unit`. |
 | `too-many-defaults` | More than 6 parameters with default values. |
-| `ambiguous-default` | Leaving out defaults could resolve to another overload, e.g. `f(a: String)` next to `f(a: String, b: Int = 0)`. No source call pins the second one. Checked by parameter names, so it errs towards refusing. |
+| `ambiguous-default` | Leaving out defaults could resolve to another callable of that name, e.g. `f(a: String)` next to `f(a: String, b: Int = 0)`: Kotlin prefers the candidate that needs no default, and no source call pins the other one. A class and a top-level function of one name compete the same way, in both directions: `class Box(a: Int, b: String = "")` next to `fun Box(a: Int)`. Checked by parameter names, so it errs towards refusing. |
+| `shadowed-call` | The generated call finds a constructor before the annotated function, whatever the defaults: an `@AccessFactory` function of an object or companion next to a class of the same name nested in it, or a member function next to an inner class of the same name. |
 | `ambiguous-overload` | Two functions with one Kotlin name and one erasure, told apart only by `@JvmName`. |
 | `duplicate-key` | Two types with one key, two factories with one key and erasure, or two types needing one adapter class name. |
 | `expect-actual` | `expect`/`actual` declarations: default values live on the `expect` side. |

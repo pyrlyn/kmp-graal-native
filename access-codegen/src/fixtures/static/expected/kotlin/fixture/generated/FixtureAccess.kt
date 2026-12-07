@@ -12,7 +12,9 @@ public object FixtureAccess : AccessRegistry {
     private val types: kotlin.collections.List<TypeAccess<*>> = java.util.List.of(
         FixtureAccess_fixture_Base,
         FixtureAccess_fixture_Color,
+        FixtureAccess_fixture_Crate,
         FixtureAccess_fixture_Defaults,
+        FixtureAccess_fixture_Depot_Pallet,
         FixtureAccess_fixture_Excluding,
         FixtureAccess_fixture_Generics,
         FixtureAccess_fixture_Keywords,
@@ -34,6 +36,18 @@ public object FixtureAccess : AccessRegistry {
             override fun create(vararg arguments: kotlin.Any?): kotlin.Any? {
                 ParameterAccess.defaultMask(parameters, arguments)
                 return fixture.Catalog.named(name = arguments[0] as kotlin.String?)
+            }
+        },
+        object : FactoryAccess {
+            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
+                ParameterAccess("label", kotlin.String::class.java, false, false),
+                ParameterAccess("sealed", kotlin.Boolean::class.java, false, true),
+            )
+            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
+            override fun key(): kotlin.String = "fixture.Crate"
+            override fun create(vararg arguments: kotlin.Any?): kotlin.Any? = when (ParameterAccess.defaultMask(parameters, arguments)) {
+                0 -> fixture.Crate(label = arguments[0] as kotlin.String, sealed = arguments[1] as kotlin.Boolean)
+                else -> fixture.Crate(label = arguments[0] as kotlin.String)
             }
         },
         object : FactoryAccess {
@@ -108,7 +122,9 @@ public object FixtureAccess : AccessRegistry {
     override fun find(key: kotlin.String): TypeAccess<*>? = when (key) {
         "fixture.Base" -> FixtureAccess_fixture_Base
         "fixture.Color" -> FixtureAccess_fixture_Color
+        "fixture.Crate" -> FixtureAccess_fixture_Crate
         "fixture.Defaults" -> FixtureAccess_fixture_Defaults
+        "fixture.Depot\$Pallet" -> FixtureAccess_fixture_Depot_Pallet
         "fixture.Excluding" -> FixtureAccess_fixture_Excluding
         "fixture.Generics" -> FixtureAccess_fixture_Generics
         "fixture.Keywords" -> FixtureAccess_fixture_Keywords

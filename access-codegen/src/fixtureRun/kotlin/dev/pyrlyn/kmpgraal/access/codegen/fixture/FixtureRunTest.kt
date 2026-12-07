@@ -4,7 +4,9 @@ import dev.pyrlyn.kmpgraal.access.ParameterAccess
 import dev.pyrlyn.kmpgraal.access.TypeAccess
 import fixture.Catalog
 import fixture.Color
+import fixture.Crate
 import fixture.Defaults
+import fixture.Depot
 import fixture.Derived
 import fixture.Excluding
 import fixture.Generics
@@ -56,8 +58,8 @@ private fun registry() {
     eq(keys.sorted(), keys)
     eq(
         setOf(
-            "fixture.Base", "fixture.Color", "fixture.Defaults", "fixture.Excluding", "fixture.Generics",
-            "fixture.Keywords", "fixture.Nullables", "fixture.Outer\$Companion", "fixture.Outer\$Nested",
+            "fixture.Base", "fixture.Color", "fixture.Crate", "fixture.Defaults", "fixture.Depot\$Pallet", "fixture.Excluding",
+            "fixture.Generics", "fixture.Keywords", "fixture.Nullables", "fixture.Outer\$Companion", "fixture.Outer\$Nested",
             "fixture.Outer\$Nested\$Deep", "fixture.Overloads", "fixture.Shape", "marker",
         ),
         keys.toSet(),
@@ -268,6 +270,7 @@ private fun factories() {
     eq(
         listOf(
             "fixture.Catalog.named(java.lang.String)",
+            "fixture.Crate(java.lang.String,boolean)",
             "fixture.Product.Companion.free(java.lang.String)",
             "fixture.Product.Companion.of(java.lang.String,int)",
             "fixture.defaultProduct()",
@@ -335,6 +338,22 @@ private fun kinds() {
     eq("1:2:k", keywords.function("fun", INT, STRING).invoke(keyword, 2, "k"))
 }
 
+/** A callable of the other kind with the same name must never be the one a generated call reaches. */
+private fun rivals() {
+    val crate = type("fixture.Crate").constructor(INT, STRING)
+    eq("constructor", (crate.newInstance(3, DEFAULT) as Crate).origin)
+    eq("given", (crate.newInstance(3, "given") as Crate).origin)
+    val function = FixtureAccess.factory("fixture.Crate", STRING, Boolean::class.java)
+    eq("function, sealed=false", (function.create("ab", DEFAULT) as Crate).origin)
+    eq("function, sealed=true", (function.create("ab", true) as Crate).origin)
+    eq(2, (function.create("ab", DEFAULT) as Crate).size)
+    // The direct calls the adapters stand for, to show the fixture really has the rivals.
+    eq("companion invoke", Crate.invoke(3).origin)
+    eq("object function", Depot.run { Pallet(3) }.origin)
+    val pallet = type("fixture.Depot\$Pallet").constructor(INT, STRING)
+    eq("constructor", (pallet.newInstance(3, DEFAULT) as Depot.Pallet).origin)
+}
+
 /** Lookup classes are exact when `java.lang.reflect` finds a public member under the same ones. */
 private fun reflectionParity() {
     for (access in FixtureAccess.types()) {
@@ -361,6 +380,7 @@ private fun reflectionParity() {
     }
     val factoryOwners = mapOf(
         "fixture.Catalog.named" to (Catalog::class.java to "named"),
+        "fixture.Crate" to (Class.forName("fixture.RivalsKt") to "Crate"),
         "fixture.Product.Companion.free" to (Product.Companion::class.java to "free"),
         "fixture.Product.Companion.of" to (Product.Companion::class.java to "of"),
         "fixture.defaultProduct" to (Class.forName("fixture.FactoriesKt") to "defaultProduct"),
@@ -552,6 +572,7 @@ fun main(arguments: Array<String>) {
     generics()
     factories()
     kinds()
+    rivals()
     reflectionParity()
     javaCaller()
     metadata()

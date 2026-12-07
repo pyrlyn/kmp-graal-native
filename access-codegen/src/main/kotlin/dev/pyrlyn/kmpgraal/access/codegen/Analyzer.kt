@@ -2,6 +2,7 @@ package dev.pyrlyn.kmpgraal.access.codegen
 
 import com.google.devtools.ksp.KspExperimental
 import com.google.devtools.ksp.containingFile
+import com.google.devtools.ksp.getAllSuperTypes
 import com.google.devtools.ksp.getConstructors
 import com.google.devtools.ksp.getDeclaredFunctions
 import com.google.devtools.ksp.getDeclaredProperties
@@ -112,15 +113,30 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
         val source = kotlinQualifiedName(symbol.qualifiedName!!.asString())
         val instantiable = symbol.classKind == ClassKind.CLASS &&
             Modifier.ABSTRACT !in symbol.modifiers && Modifier.SEALED !in symbol.modifiers
+        // A top-level function may carry the class name; nothing else is found by a qualified
+        // constructor call before the class itself (functions of an enclosing object or companion,
+        // and a companion `invoke`, lose to the nested class whatever their parameters).
+        val constructorRivals = Rivals(
+            symbol.getConstructors() +
+                if (symbol.parentDeclaration == null) resolver.getFunctionDeclarationsByName(symbol.qualifiedName!!, includeTopLevel = true) else emptySequence(),
+        )
         val constructors = if (!instantiable) emptyList() else symbol.getConstructors()
             .filter { selected(it) }
-            .map { callable(it, "<init>", "$subject constructor", symbol.getConstructors()) }.toList()
+            .map { callable(it, "<init>", "$subject constructor", constructorRivals) }.toList()
         val properties = symbol.getDeclaredProperties()
             .filter { it.origin == Origin.KOTLIN && selected(it) }
             .map { property(it, "$subject.${it.simpleName.asString()}") }.toList()
         val functions = symbol.getDeclaredFunctions()
             .filter { it.origin == Origin.KOTLIN && !it.isConstructor() && selected(it) }
-            .map { callable(it, it.simpleName.asString(), "$subject.${it.simpleName.asString()}", symbol.getAllFunctions()) }.toList()
+            .map { function ->
+                val name = function.simpleName.asString()
+                // `receiver.name(...)` also finds the constructors of an inner class of that name.
+                val inner = (sequenceOf(symbol) + symbol.getAllSuperTypes().map { it.declaration }.filterIsInstance<KSClassDeclaration>())
+                    .flatMap { it.declarations }.filterIsInstance<KSClassDeclaration>()
+                    .filter { Modifier.INNER in it.modifiers && it.simpleName.asString() == name }
+                    .flatMap { it.getConstructors() }
+                callable(function, name, "$subject.$name", Rivals(symbol.getAllFunctions().filter { it.simpleName.asString() == name }, inner))
+            }.toList()
         if (constructors.any { it == null } || properties.any { it == null } || functions.any { it == null }) return null
 
         val functionModels = functions.filterNotNull().sortedWith(compareBy({ it.name }, { it.signature }))
@@ -153,13 +169,20 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
         return symbol.getVisibility() == Visibility.PUBLIC && owner.annotations.any { it.isNamed(STATIC_ACCESS) }
     }
 
-    /** @param scope every function Kotlin could resolve a call of this name to, the function itself included */
-    private fun callable(
-        function: KSFunctionDeclaration,
-        name: String,
-        subject: String,
-        scope: Sequence<KSFunctionDeclaration>,
-    ): CallableModel? {
+    /**
+     * What else Kotlin could resolve the generated call to; the callable itself may be included.
+     *
+     * @property overloads same-named callables of either kind that compete on equal terms: one wins
+     *     only where it fits the arguments with fewer defaults
+     * @property shadowing constructors Kotlin looks up before the function, so that they win
+     *     wherever they accept the arguments at all
+     */
+    private class Rivals(
+        val overloads: Sequence<KSFunctionDeclaration>,
+        val shadowing: Sequence<KSFunctionDeclaration> = emptySequence(),
+    )
+
+    private fun callable(function: KSFunctionDeclaration, name: String, subject: String, rivals: Rivals): CallableModel? {
         var supported = true
         fun refuse(reason: String, problem: String) {
             diagnostics.error(reason, function, subject, problem)
@@ -213,10 +236,19 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
         }
         if (!supported) return null
         val model = CallableModel(name, parameters.filterNotNull())
-        defaultHijacker(function, model, scope)?.let {
+        hijacker(model, rivals.shadowing, firstMask = 0)?.let {
+            diagnostics.error(
+                Reason.SHADOWED_CALL, function, subject,
+                "Kotlin resolves the generated call to the $it instead, which it looks up before this function; rename one of them",
+            )
+            return null
+        }
+        val own = resolver.mapToJvmSignature(function)
+        val overloads = rivals.overloads.filter { it.isConstructor() != function.isConstructor() || resolver.mapToJvmSignature(it) != own }
+        hijacker(model, overloads, firstMask = 1)?.let {
             diagnostics.error(
                 Reason.AMBIGUOUS_DEFAULT, function, subject,
-                "a call that omits default arguments could resolve to the overload $it instead; no source form pins this overload",
+                "a call that omits default arguments could resolve to the $it instead; no source form pins this overload",
             )
             return null
         }
@@ -224,25 +256,27 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
     }
 
     /**
-     * A call that leaves out defaulted arguments is resolved by Kotlin again, and an overload that
-     * needs no defaults wins. Compared by parameter names only, so it errs towards refusing.
+     * The generated calls pass a subset of the arguments by name and leave the rest to Kotlin's
+     * overload resolution. Candidates are compared by parameter names only, so this errs towards
+     * refusing.
      *
-     * @return a rendering of the first overload such a call could select instead, if any
+     * @param firstMask 1 for candidates that win only where the call omits a default (Kotlin
+     *     prefers the one that needs fewer), 0 for candidates that win whenever they fit
+     * @return a rendering of the first candidate that fits one of the generated calls, if any
      */
-    private fun defaultHijacker(function: KSFunctionDeclaration, model: CallableModel, scope: Sequence<KSFunctionDeclaration>): String? {
+    private fun hijacker(model: CallableModel, candidates: Sequence<KSFunctionDeclaration>, firstMask: Int): String? {
         val optional = model.parameters.filter { it.optional }.map { it.name }
-        if (optional.isEmpty()) return null
-        val own = resolver.mapToJvmSignature(function)
-        val name = function.simpleName.asString()
-        val rivals = scope.filter { it.simpleName.asString() == name && resolver.mapToJvmSignature(it) != own }.toList()
-        for (mask in 1 until (1 shl optional.size)) {
+        val rivals = candidates.toList()
+        for (mask in firstMask until (1 shl optional.size)) {
             val omitted = optional.filterIndexed { bit, _ -> mask and (1 shl bit) != 0 }.toSet()
             val passed = model.parameters.map { it.name }.filter { it !in omitted }.toSet()
             for (rival in rivals) {
                 val names = rival.parameters.map { it.name?.asString() }
                 val required = rival.parameters.filter { !it.hasDefault && !it.isVararg }.map { it.name?.asString() }
                 if (names.containsAll(passed) && passed.containsAll(required)) {
-                    return name + rival.parameters.joinToString(", ", "(", ")") { "${it.name?.asString()}: ${it.type}" }
+                    val parameters = rival.parameters.joinToString(", ", "(", ")") { "${it.name?.asString()}: ${it.type}" }
+                    return if (rival.isConstructor()) "constructor ${rival.parentDeclaration?.simpleName?.asString()}$parameters"
+                    else "function ${rival.simpleName.asString()}$parameters"
                 }
             }
         }
@@ -310,12 +344,21 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
         if (qualified == null && supported) refuse(Reason.LOCAL_DECLARATION, "the function has no qualified name")
         if (!symbol.isEffectivelyPublic()) refuse(Reason.NOT_PUBLIC, "the function or an enclosing declaration is not public; an adapter would widen its visibility")
         val owner = symbol.parentDeclaration as? KSClassDeclaration
-        val scope = when {
-            owner != null -> owner.getAllFunctions()
-            qualified != null -> resolver.getFunctionDeclarationsByName(qualified, includeTopLevel = true)
-            else -> emptySequence()
+        val name = symbol.simpleName.asString()
+        val rivals = when {
+            // Qualified by an object, a class nested in it is found before the object's functions.
+            owner != null -> Rivals(
+                owner.getAllFunctions().filter { it.simpleName.asString() == name },
+                owner.declarations.filterIsInstance<KSClassDeclaration>().filter { it.simpleName.asString() == name }.flatMap { it.getConstructors() },
+            )
+            // In a package, a class and a function of one name compete on equal terms.
+            qualified != null -> Rivals(
+                resolver.getFunctionDeclarationsByName(qualified, includeTopLevel = true) +
+                    resolver.getClassDeclarationByName(resolver.getKSNameFromString(qualified))?.getConstructors().orEmpty(),
+            )
+            else -> Rivals(emptySequence())
         }
-        val callable = callable(symbol, symbol.simpleName.asString(), subject, scope)
+        val callable = callable(symbol, name, subject, rivals)
         if (!supported || callable == null) return null
         val key = (annotation.argument("key") as? String).orEmpty().ifEmpty { qualified!! }
         return FactoryModel(key, kotlinQualifiedName(qualified!!), callable, file)
