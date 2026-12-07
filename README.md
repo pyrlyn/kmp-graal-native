@@ -171,9 +171,11 @@ All tests are plain `main()`-style Java checks (no test framework dependency) an
 ./sample/gradlew -p access-codegen check    # codegenTest (generator golden files, diagnostics) + fixtureRun (compiled golden output)
 ```
 
-`scripts/access-native-smoke.sh` (needs `GRAALVM_HOME`) goes beyond `check`: it builds the
-generator's runtime fixture as a strict Native Image and requires the output of the JVM run, plus
-exit status 172 for a member without a metadata entry.
+Two scripts go beyond `check` for the access modules. `scripts/access-native-smoke.sh` (needs
+`GRAALVM_HOME`) builds the generator's runtime fixture as a strict Native Image and requires the
+output of the JVM run, plus exit status 172 for a member without a metadata entry.
+`scripts/access-compose-smoke.sh` builds `examples/access-compose`, a JVM module that applies the
+Compose compiler plugin together with the processor.
 
 `access-codegen` is the one module with a test-only dependency: `symbol-processing-aa-embeddable`,
 KSP's own programmatic entry point, so the processor runs in-process instead of in a nested Gradle
@@ -194,6 +196,7 @@ plugin's dependencies, tasks, Native Image build arguments, KMP target wiring an
 - `runtime/` – optional dependency-free runtime context and resource lifecycle.
 - `access-api/` – dependency-free annotations and registry contracts for generated access adapters.
 - `access-codegen/` – optional KSP processor generating those adapters and exact kept-reflection metadata.
+- `examples/access-compose/` – JVM module checking the processor next to the Compose compiler plugin.
 - `examples/interop/` – external C host and independent JDK 25 FFM examples.
 - `gradle-plugin/` – JVM launcher integration plugin; `examples/consumer/` tests its independent use.
 - `native-image/` – sample integration module:

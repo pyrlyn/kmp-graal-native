@@ -396,8 +396,9 @@ What the numbers say:
 - Context parameters are detected from source text because KSP does not report them. If a
   `context(...)` modifier is written in a form the header scan does not recognize, no diagnostic
   is raised and the generated call fails to compile instead; it never becomes a different call.
-- `@Composable` shapes are refused by name. The processor was not run in a module that applies the
-  Compose compiler plugin.
+- `@Composable` shapes are refused by the qualified name of the annotation. Next to the Compose
+  compiler plugin this is checked for a JVM module only (`scripts/access-compose-smoke.sh`), not
+  for a Kotlin Multiplatform one and not in a Native Image.
 - The strict Native Image of the fixture (`scripts/access-native-smoke.sh`) is built on the host
   that runs the script: macOS arm64 locally, Linux x64 in the `Consumer` workflow. `Tag.label()`,
   a kept method of an annotation class, is called on an instance made in code, not on one read
@@ -426,6 +427,7 @@ What the numbers say:
 
 ```bash
 scripts/access-native-smoke.sh     # needs GRAALVM_HOME; step "Run the access fixture as a strict Native Image ..." of the Consumer workflow
+scripts/access-compose-smoke.sh    # JVM only; step "Check the access generator next to the Compose compiler plugin" of the Library workflow
 ```
 
 - `access-native-smoke.sh` builds the `fixtureRun` program as a Native Image with
@@ -435,3 +437,9 @@ scripts/access-native-smoke.sh     # needs GRAALVM_HOME; step "Run the access fi
   methods and fields) through `Class.forName` with names from the command line; its output must
   equal the JVM run line for line. A second run calls a method of a kept type that has no entry
   of its own and must exit with status 172.
+- `access-compose-smoke.sh` builds `examples/access-compose`, a JVM module with the Compose
+  compiler plugin of the catalog and the processor. An ordinary `@StaticAccess` class with an
+  excluded `@Composable` member is generated, compiled and called, and `javap` shows that the
+  Compose compiler rewrote the composables of the same compilation. With `-PrefusedComposable`
+  the build has to fail with one `composable` diagnostic per annotated composable function,
+  accessor and kept function, and with `unsupported-type` for a composable function type.
