@@ -1,0 +1,55 @@
+plugins { `java-library`; `maven-publish` }
+group = "io.github.pyrlyn"
+version = libs.versions.kmpGraalNative.get()
+java {
+    toolchain { languageVersion.set(JavaLanguageVersion.of(21)) }
+    withSourcesJar()
+    withJavadocJar()
+}
+val apiTestSources = sourceSets.create("apiTest") {
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
+}
+val apiTest = tasks.register<JavaExec>("apiTest") {
+    dependsOn(apiTestSources.classesTaskName)
+    classpath = apiTestSources.runtimeClasspath
+    mainClass.set("dev.pyrlyn.kmpgraal.access.AccessApiTest")
+    // The test also proves the artifact itself links no reflection API.
+    args(sourceSets.main.get().java.classesDirectory.get().asFile.absolutePath)
+}
+tasks.check { dependsOn(apiTest) }
+apply(from = rootDir.resolve("../gradle/pom-license.gradle.kts"))
+
+publishing {
+    publications {
+        create<MavenPublication>("accessApi") { from(components["java"]) }
+    }
+}
+
+// Release audit writes only to an explicitly supplied local file repository.
+// No remote publication destination or credentials are configured.
+tasks.withType<AbstractArchiveTask>().configureEach {
+    isPreserveFileTimestamps = false
+    isReproducibleFileOrder = true
+}
+publishing {
+    providers.gradleProperty("stagingRepositoryDir").orNull?.let { directory ->
+        repositories {
+            maven {
+                name = "staging"
+                url = uri(file(directory))
+            }
+        }
+    }
+    publications.withType<MavenPublication>().configureEach {
+        pom {
+            name.convention(project.name)
+            description.set("Annotations and registry contracts for generated reflection-free access adapters")
+            url.set("https://github.com/pyrlyn/kmp-graal-native")
+            scm {
+                url.set("https://github.com/pyrlyn/kmp-graal-native")
+                connection.set("scm:git:https://github.com/pyrlyn/kmp-graal-native.git")
+            }
+        }
+    }
+}

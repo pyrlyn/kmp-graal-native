@@ -34,6 +34,7 @@ components-resources = { module = "org.jetbrains.compose.components:components-r
 # substitute them with the local projects of the same group and name.
 kmp-graal-native-feature = { module = "io.github.pyrlyn:compose-feature", version.ref = "kmpGraalNative" }
 kmp-graal-native-runtime = { module = "io.github.pyrlyn:runtime", version.ref = "kmpGraalNative" }
+kmp-graal-native-access-api = { module = "io.github.pyrlyn:access-api", version.ref = "kmpGraalNative" }
 compose-macos-arm64-metadata = { module = "io.github.pyrlyn:compose-macos-arm64-metadata", version.ref = "composeMacosArm64Metadata" }
 graal-sdk-nativeimage = { module = "org.graalvm.sdk:nativeimage", version.ref = "graalSdk" }
 graal-native-gradle-plugin = { module = "org.graalvm.buildtools:native-gradle-plugin", version.ref = "nativeBuildTools" }
