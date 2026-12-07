@@ -57,7 +57,9 @@ def main():
         require(optimized[metric] < compatibility[metric], f"{metric} did not decrease with an exact contract")
     # The only field of the package is accessed, so the exact list keeps it: no fewer, but never more.
     require(optimized["reflection fields"] <= compatibility["reflection fields"], "reflection fields increased")
-    require(optional["reflection methods"] > optimized["reflection methods"],
+    # Types, not methods: the number of reflection methods of the JDK itself varies by a few
+    # between two builds of the same image, the number of types does not.
+    require(optional["reflection types"] > optimized["reflection types"],
             "the conditional rules must appear only when the optional feature is reachable")
     require(stale["contracts applied"] == 0 and stale["feature invoke classes"] == compatibility["feature invoke classes"],
             "a stale contract must fall back to the blanket registration")
