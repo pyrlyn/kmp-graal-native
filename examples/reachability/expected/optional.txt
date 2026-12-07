@@ -4,4 +4,5 @@ field: Hello
 query: alpha,beta
 inherited: from Child via Parent
 user: application metadata kept
+asset: in use
 optional: optional feature present

@@ -62,5 +62,32 @@ if gradle :app:nativeCompile -PreachabilityMode=optimized -PfixtureContract=reac
 fi
 grep -F 'contract fixture-stale does not match this image' "$RUN_DIR/stale-fail.build.log"
 
+# Resources: the jar entry nothing reads is left out only by a contract for exactly this jar and platform.
+grep -E 'contract fixture-assets applied: .* excluded resources=1$' "$RUN_DIR/optimized.build.log"
+build assets-stale base -PreachabilityMode=optimized -PassetsContract=stale
+# A contract for another platform is dropped by the plan like the stale one, so the image it would
+# give is the one just built: nativeCompile has nothing to do, which is the check.
+gradle :app:nativeCompile -PreachabilityMode=optimized -PassetsContract=foreign > "$RUN_DIR/assets-foreign.build.log" 2>&1 \
+    || { cat "$RUN_DIR/assets-foreign.build.log" >&2; exit 1; }
+grep -F '> Task :app:nativeCompile UP-TO-DATE' "$RUN_DIR/assets-foreign.build.log"
+python3 -B - "$FIXTURE/app/build/kmpGraalNative/plan/plan.json" <<'PY'
+import json, sys
+contract = next(entry for entry in json.load(open(sys.argv[1], encoding="utf-8"))["contracts"] if entry["id"] == "fixture-assets")
+if contract["status"] != "not-applicable":
+    raise SystemExit(f"FAIL: a contract for another platform must not apply: {contract}")
+print("fixture-assets for another platform:", "; ".join(contract["problems"]))
+PY
+# A contract that excludes the entry the application reads is a lie no check can see at build time;
+# the strict run has to end on it rather than continue with a missing resource.
+NATIVE_IMAGE_OPTIONS="-Ddev.pyrlyn.kmpgraal.report=$RUN_DIR/assets-wrong.feature.json" \
+    gradle :app:nativeCompile -PreachabilityMode=optimized -PassetsContract=wrong > "$RUN_DIR/assets-wrong.build.log" 2>&1 \
+    || { cat "$RUN_DIR/assets-wrong.build.log" >&2; exit 1; }
+if "$FIXTURE/app/build/native/nativeCompile/reachability-fixture" -XX:MissingRegistrationReportingMode=Exit \
+    > "$RUN_DIR/assets-wrong.native" 2>&1; then
+    echo "Expected the strict run to fail when the contract excludes a resource that is read" >&2
+    exit 1
+fi
+grep -F 'composeResources/fixture.assets/files/used.txt' "$RUN_DIR/assets-wrong.native"
+
 python3 -B "$ROOT/scripts/reachability-compare.py" "$RUN_DIR" | tee "$RUN_DIR/compare.txt"
 echo "PASS: registration plan fixture, native mode (strict metadata, MissingRegistrationReportingMode=Exit)"

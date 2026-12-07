@@ -32,10 +32,12 @@ final class RegistrationReport {
 
     /**
      * Outcome of one exact contract. {@code replaced*} count the classes whose blanket registration
-     * the contract took over; {@code exact} lists what the Feature registered for it instead.
+     * the contract took over; {@code exact} lists what the Feature registered for it instead;
+     * {@code excludedResources} are the selected jar entries it did not embed.
      */
     record ContractEntry(String id, boolean applied, List<String> jniScopes, List<String> reflectionScopes,
-                         int replacedJniClasses, int replacedReflectionClasses, List<ExactEntry> exact, List<String> problems) {}
+                         int replacedJniClasses, int replacedReflectionClasses, List<ExactEntry> exact,
+                         List<ResourceEntry> excludedResources, List<String> problems) {}
 
     /** {@code kind} is jni.type, jni.invoke or jni.field; {@code member} is null for a type. */
     record ExactEntry(String kind, String type, String member) {}
@@ -125,8 +127,18 @@ final class RegistrationReport {
                     .append(", \"reflectionScopes\": ").append(strings(entry.reflectionScopes()))
                     .append(", \"replacedJniClasses\": ").append(entry.replacedJniClasses())
                     .append(", \"replacedReflectionClasses\": ").append(entry.replacedReflectionClasses())
-                    .append(", \"problems\": ").append(strings(entry.problems()))
-                    .append(", \"exact\": [");
+                    .append(", \"problems\": ").append(strings(entry.problems()));
+                // Absent unless a contract excluded something, like the contracts section itself.
+                if (!entry.excludedResources().isEmpty()) {
+                    out.append(", \"excludedResources\": [");
+                    for (int j = 0; j < entry.excludedResources().size(); j++) {
+                        var excluded = entry.excludedResources().get(j);
+                        out.append(j == 0 ? "" : ", ").append("{\"jar\": ").append(quote(excluded.jar()))
+                            .append(", \"name\": ").append(quote(excluded.name())).append('}');
+                    }
+                    out.append(']');
+                }
+                out.append(", \"exact\": [");
                 for (int j = 0; j < entry.exact().size(); j++) {
                     var exact = entry.exact().get(j);
                     out.append(j == 0 ? "\n      " : ",\n      ")

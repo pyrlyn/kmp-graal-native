@@ -55,6 +55,7 @@ public final class RegistrationPlanTest {
         planModes();
         mismatchFallsBack();
         decisions();
+        resources();
         bundledProfiles();
         System.out.println("RegistrationPlan: " + checks + " checks passed");
     }
@@ -84,7 +85,7 @@ public final class RegistrationPlanTest {
         eq(List.of("unsupported schema 2, expected 1"), problems("{\"schema\": 2, \"profile\": \"p\"}"));
         eq(List.of("unknown key 'futureRules'"), problems("{\"schema\": 1, \"profile\": \"p\", \"futureRules\": []}"));
         eq(List.of("'profile' must be an identifier without whitespace"), problems("{\"schema\": 1, \"profile\": \"a b\"}"));
-        eq(List.of("'access' must be jni or reflection"), problems("{\"schema\": 1, \"profile\": \"p\", \"access\": \"all\"}"));
+        eq(List.of("'access' must be jni, reflection or resources"), problems("{\"schema\": 1, \"profile\": \"p\", \"access\": \"all\"}"));
         eq(List.of("'replaces' entry is not a package: org.example.*"), problems("{\"schema\": 1, \"profile\": \"p\", \"replaces\": [\"org.example.*\"]}"));
         eq(List.of("a.B: method run has no valid JVM descriptor: (int)void"),
             problems("{\"schema\": 1, \"profile\": \"p\", \"types\": [{\"type\": \"a.B\", \"methods\": [{\"name\": \"run\", \"descriptor\": \"(int)void\"}]}]}"));
@@ -253,11 +254,88 @@ public final class RegistrationPlanTest {
             .anyMatch(item -> item.toString().startsWith("rules of the hosted Feature")));
     }
 
+    private static final String RESOURCES_CONTRACT = """
+        {"schema": 1, "profile": "native-resources", "access": "resources",
+         "artifacts": [{"name": "native-runtime-macos-arm64-1.0.jar", "sha256": "%s", "os": "macos", "arch": "arm64"},
+                       {"name": "native-runtime-linux-x64-1.0.jar", "sha256": "%s", "os": "linux", "arch": "x64"}],
+         "resources": [
+           {"artifact": "native-runtime-macos-arm64-1.0.jar", "os": "macos", "arch": "arm64",
+            "keep": ["libnative-arm64.dylib"],
+            "exclude": [{"name": "libnative-x64.dylib", "bytes": 10, "reason": "never requested on arm64", "evidence": ["Loader.kt:6"]}]},
+           {"artifact": "native-runtime-linux-x64-1.0.jar", "os": "linux", "arch": "x64", "keep": ["libnative-x64.so"], "exclude": []}],
+         "unresolved": []}
+        """.formatted(HASH, HASH);
+
+    private static void resources() {
+        var contract = Contract.parse("resources.json", RESOURCES_CONTRACT);
+        eq(List.of(), contract.problems());
+        eq(Contract.Access.RESOURCES, contract.access());
+        var hashes = Map.of("native-runtime-macos-arm64-1.0.jar", HASH);
+        var rules = List.of(
+            resourceRule("libnative-arm64.dylib", "native-runtime-macos-arm64-1.0.jar", "feature"),
+            resourceRule("libnative-x64.dylib", "native-runtime-macos-arm64-1.0.jar", "feature"),
+            // The same entry name from another jar, or registered by someone else, is not the contract's.
+            resourceRule("libnative-x64.dylib", "other.jar", "feature"),
+            resourceRule("libnative-x64.dylib", "app-metadata", "application"));
+        var inventory = new LinkedHashMap<String, Object>();
+        inventory.put("feature", Map.of("class", "example.Feature"));
+        inventory.put("rules", rules);
+        var plan = RegistrationPlan.build(new Inputs(Mode.OPTIMIZED, "macos", "arm64", 25, true, false, hashes, List.of(contract), inventory));
+        eq("applied", status(plan, 0));
+        eq("[{artifact=native-runtime-macos-arm64-1.0.jar, keep=[libnative-arm64.dylib], exclude=[libnative-x64.dylib]}]",
+            contract(plan, 0).get("resources").toString());
+        eq("""
+            kmp-graal-native-directives 1
+            contract native-resources fallback
+            artifact native-runtime-macos-arm64-1.0.jar %s
+            platform macos arm64
+            resource-keep native-runtime-macos-arm64-1.0.jar libnative-arm64.dylib
+            resource-exclude native-runtime-macos-arm64-1.0.jar libnative-x64.dylib
+            """.formatted(HASH), plan.generated().get(RegistrationPlan.DIRECTIVES_PATH));
+        var decisions = Json.object(plan.document().get("decisions"));
+        eq(List.of("replaced feature resource.glob 1", "retained application resource.glob 1", "retained feature resource.glob 2"),
+            Json.array(decisions.get("summary")).stream().map(Json::object)
+                .map(row -> row.get("status") + " " + row.get("owner") + " " + row.get("kind") + " " + row.get("rules")).toList());
+        eq("a contract shows that this image never requests the entry", Json.object(Json.array(decisions.get("summary")).get(0)).get("reason"));
+        eq(true, RegistrationPlan.markdown(plan.document()).contains(
+            "`native-resources`, `native-runtime-macos-arm64-1.0.jar`: keeps `libnative-arm64.dylib`; does not embed `libnative-x64.dylib`."));
+
+        // A platform the contract says nothing about, or one whose jar is different, keeps every resource.
+        var windows = RegistrationPlan.build(new Inputs(Mode.OPTIMIZED, "windows", "x64", 25, true, false, hashes, List.of(contract), null));
+        eq("not-applicable", status(windows, 0));
+        eq(List.of("no resources entry for windows x64"), contract(windows, 0).get("problems"));
+        eq("not-applicable", status(RegistrationPlan.build(new Inputs(Mode.OPTIMIZED, "macos", "arm64", 25, true, false,
+            Map.of("native-runtime-macos-arm64-1.0.jar", "b".repeat(64)), List.of(contract), null)), 0));
+        eq(Map.of(), RegistrationPlan.build(new Inputs(Mode.AUDIT, "macos", "arm64", 25, true, false, hashes, List.of(contract), null)).generated());
+
+        String head = "{\"schema\": 1, \"profile\": \"r\", \"access\": \"resources\", \"artifacts\": "
+            + "[{\"name\": \"n.jar\", \"sha256\": \"" + HASH + "\", \"os\": \"macos\", \"arch\": \"arm64\"}], ";
+        eq(List.of("resources of n.jar: the contract does not pin that artifact for macos x64"),
+            problems(head + "\"resources\": [{\"artifact\": \"n.jar\", \"os\": \"macos\", \"arch\": \"x64\"}]}"));
+        eq(List.of("n.jar: a.so is excluded without 'evidence'"), problems(head
+            + "\"resources\": [{\"artifact\": \"n.jar\", \"os\": \"macos\", \"arch\": \"arm64\", \"exclude\": [{\"name\": \"a.so\"}]}]}"));
+        eq(List.of("n.jar: a.so is both kept and excluded"), problems(head + "\"resources\": [{\"artifact\": \"n.jar\", \"os\": \"macos\", "
+            + "\"arch\": \"arm64\", \"keep\": [\"a.so\"], \"exclude\": [{\"name\": \"a.so\", \"evidence\": [\"x\"]}]}]}"));
+        eq(List.of("resources entry needs 'artifact', 'os' and 'arch': {\"artifact\": \"n.jar\"}"),
+            problems(head + "\"resources\": [{\"artifact\": \"n.jar\"}]}"));
+        eq(List.of("a resources contract lists 'resources' only, and no other contract lists them"),
+            problems(head + "\"replaces\": [\"a.b\"], \"resources\": []}"));
+        eq(List.of("a resources contract lists 'resources' only, and no other contract lists them"), problems(
+            "{\"schema\": 1, \"profile\": \"j\", \"artifacts\": [{\"name\": \"n.jar\", \"sha256\": \"" + HASH + "\", \"os\": \"macos\", "
+            + "\"arch\": \"arm64\"}], \"resources\": [{\"artifact\": \"n.jar\", \"os\": \"macos\", \"arch\": \"arm64\"}]}"));
+    }
+
+    private static Map<String, Object> resourceRule(String name, String jar, String owner) {
+        var json = rule("resource.glob", name, null, owner, null);
+        json.put("entry", jar);
+        return json;
+    }
+
     /** Every profile the index ships must be acceptable as it is; a rejected one would silently do nothing. */
     private static void bundledProfiles() throws java.io.IOException {
         String base = "/dev/pyrlyn/kmpgraal/gradle/profiles/";
         var names = resource(base + "index.txt").lines().map(String::strip).filter(line -> !line.isEmpty() && !line.startsWith("#")).toList();
-        eq(List.of("skiko-jni-0.150.2.json"), names);
+        eq(List.of("skiko-jni-0.150.2.json", "skiko-resources-0.150.2.json"), names);
         var skiko = Contract.parse("bundled:skiko-jni-0.150.2.json", resource(base + names.get(0)));
         eq(List.of(), skiko.problems());
         eq(Contract.Access.JNI, skiko.access());
@@ -277,6 +355,21 @@ public final class RegistrationPlanTest {
         eq(true, directives.contains("scope jni org.jetbrains.skia\n"));
         eq(false, directives.contains("JumpList"));
         eq(false, plan.generated().containsKey(RegistrationPlan.METADATA_PATH));
+
+        var resources = Contract.parse("bundled:skiko-resources-0.150.2.json", resource(base + names.get(1)));
+        eq(List.of(), resources.problems());
+        eq("skiko-resources", resources.id());
+        // Only the macOS runtime jars carry the library of the other architecture.
+        eq("{macos arm64=[libskiko-macos-x64.dylib, libskiko-macos-x64.dylib.sha256], macos x64=[libskiko-macos-arm64.dylib, "
+            + "libskiko-macos-arm64.dylib.sha256], linux x64=[], linux arm64=[], windows x64=[], windows arm64=[]}",
+            resources.resources().stream().collect(java.util.stream.Collectors.toMap(rule -> rule.os() + " " + rule.arch(),
+                Contract.Resources::exclude, (first, second) -> first, LinkedHashMap::new)).toString());
+        var both = RegistrationPlan.build(new Inputs(Mode.OPTIMIZED, "macos", "arm64", 25, true, false, hashes, List.of(skiko, resources), null));
+        eq(List.of("applied", "applied"), List.of(status(both, 0), status(both, 1)));
+        eq(true, both.generated().get(RegistrationPlan.DIRECTIVES_PATH).contains(
+            "platform macos arm64\nresource-keep skiko-awt-runtime-macos-arm64-0.150.2.jar libskiko-macos-arm64.dylib\n"));
+        eq(true, both.generated().get(RegistrationPlan.DIRECTIVES_PATH).contains(
+            "resource-exclude skiko-awt-runtime-macos-arm64-0.150.2.jar libskiko-macos-x64.dylib\n"));
     }
 
     private static String resource(String path) throws java.io.IOException {

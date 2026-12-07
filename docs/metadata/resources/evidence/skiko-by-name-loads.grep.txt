@@ -1,0 +1,23 @@
+# https://github.com/JetBrains/skiko at v0.150.2 (caed3841b8725429bb9b9805ff162a40eb7bce47), directory skiko/
+# grep -rn -E 'getResource|LibraryLoader\(|ServiceLoader|ResourceBundle|icudtl|\.sha256|mapLibraryName|System\.load|loadLibrary' src/jvmMain src/awtMain src/commonMain
+# The last line is a Skia C++ accessor whose name contains getResource; it loads nothing.
+src/jvmMain/kotlin/org/jetbrains/skiko/AngleSupport.jvm.kt:9:private var loader = LibraryLoader(
+src/jvmMain/kotlin/org/jetbrains/skiko/AngleSupport.jvm.kt:12:    additionalFile = System.mapLibraryName("libGLESv2"),
+src/jvmMain/kotlin/org/jetbrains/skiko/Library.kt:8:    private var loader = LibraryLoader(
+src/jvmMain/kotlin/org/jetbrains/skiko/Library.kt:10:        additionalFile = if (hostOs.isWindows) "icudtl.dat" else null,
+src/jvmMain/kotlin/org/jetbrains/skiko/SkikoProperties.kt:130:            SkikoProperties::class.java.classLoader.getResourceAsStream("skiko.properties")
+src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:10:internal class LibraryLoader(
+src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:17:     * Additional file to check or unpack after loading the library. For example, "icudtl.dat".
+src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:36:    private fun loadLibraryOrCopy(library: File): File? {
+src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:38:            System.load(library.absolutePath)
+src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:46:                System.load(tempFile.absolutePath)
+src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:62:                Library::class.java.getResourceAsStream("/$resourceName").use { input ->
+src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:118:        val platformName = System.mapLibraryName(name)
+src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:121:            System.loadLibrary(name)
+src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:129:            val copyDir = loadLibraryOrCopy(library)
+src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:141:            loadLibraryOrCopy(pathInJvm)
+src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:147:        val hashResourceStream = Library::class.java.getResourceAsStream(
+src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:148:            "/$platformName.sha256"
+src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:150:            "Cannot find $platformName.sha256, proper native dependency missing."
+src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:160:            val copyDir = loadLibraryOrCopy(library)
+src/jvmMain/cpp/common/DirectContext.cc:69:     return (jlong) context->getResourceCacheLimit();

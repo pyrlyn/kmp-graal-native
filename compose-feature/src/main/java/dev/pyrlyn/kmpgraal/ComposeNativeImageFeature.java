@@ -1,5 +1,7 @@
 package dev.pyrlyn.kmpgraal;
 
+import org.graalvm.nativeimage.ImageSingletons;
+import org.graalvm.nativeimage.Platform;
 import org.graalvm.nativeimage.hosted.Feature;
 import org.graalvm.nativeimage.hosted.RuntimeJNIAccess;
 import org.graalvm.nativeimage.hosted.RuntimeReflection;
@@ -12,6 +14,7 @@ import java.lang.reflect.Executable;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Objects;
 import java.util.function.Supplier;
 
@@ -39,15 +42,26 @@ public class ComposeNativeImageFeature implements Feature {
         var report = new RegistrationReport(getClass().getName(), compose, policy);
         var directiveProblems = new ArrayList<String>();
         var directives = FeatureDirectives.load(access.getApplicationClassLoader(), access.getApplicationClassPath(),
-            access::findClassByName, directiveProblems);
+            access::findClassByName, imagePlatform(), directiveProblems);
         for (String problem : directiveProblems) System.err.println("[ComposeNativeImageFeature] directives ignored: " + problem);
         report.addDirectiveProblems(directiveProblems);
+        var selection = ClasspathJarScanner.scan(access.getApplicationClassPath(), policy, compose);
+        for (var selected : selection) {
+            if (selected.kind() == ClasspathJarScanner.Kind.RESOURCE) directives.requireListed(selected.jarName(), selected.name());
+        }
         requireUsableContracts(directives);
         var replacedJni = new HashMap<FeatureDirectives.Contract, Integer>();
         var replacedReflection = new HashMap<FeatureDirectives.Contract, Integer>();
-        for (var selected : ClasspathJarScanner.scan(access.getApplicationClassPath(), policy, compose)) {
+        var excludedResources = new HashMap<FeatureDirectives.Contract, List<RegistrationReport.ResourceEntry>>();
+        for (var selected : selection) {
             String jarName = selected.jarName();
             if (selected.kind() == ClasspathJarScanner.Kind.RESOURCE) {
+                var excluding = directives.excluding(jarName, selected.name());
+                if (excluding != null) {
+                    excludedResources.computeIfAbsent(excluding, ignored -> new ArrayList<>())
+                        .add(new RegistrationReport.ResourceEntry(jarName, selected.name()));
+                    continue;
+                }
                 // Classpath-only scope: named module-path resources need module-qualified metadata.
                 RuntimeResourceAccess.addResource(ComposeNativeImageFeature.class.getModule(), selected.name());
                 report.add(new RegistrationReport.ResourceEntry(jarName, selected.name()));
@@ -122,11 +136,14 @@ public class ComposeNativeImageFeature implements Feature {
             }
             report.add(new RegistrationReport.ContractEntry(contract.id, contract.applies(),
                 contract.scopes.get(FeatureDirectives.Access.JNI), contract.scopes.get(FeatureDirectives.Access.REFLECTION),
-                replacedJni.getOrDefault(contract, 0), replacedReflection.getOrDefault(contract, 0), exact, contract.problems));
+                replacedJni.getOrDefault(contract, 0), replacedReflection.getOrDefault(contract, 0), exact,
+                excludedResources.getOrDefault(contract, List.of()), contract.problems));
             // Replacing an opted-in blanket registration is never silent: say what took its place.
-            System.out.printf("[ComposeNativeImageFeature] contract %s %s: replaced jni=%d reflection=%d classes, exact jni members=%d%n",
+            System.out.printf("[ComposeNativeImageFeature] contract %s %s: replaced jni=%d reflection=%d classes, "
+                    + "exact jni members=%d, excluded resources=%d%n",
                 contract.id, contract.applies() ? "applied" : "NOT applied, blanket registration kept",
-                replacedJni.getOrDefault(contract, 0), replacedReflection.getOrDefault(contract, 0), exact.size());
+                replacedJni.getOrDefault(contract, 0), replacedReflection.getOrDefault(contract, 0), exact.size(),
+                excludedResources.getOrDefault(contract, List.of()).size());
         }
         System.out.printf("[ComposeNativeImageFeature] compose=%s jni=%d reflection=%d resources=%d unresolved=%d%n",
             compose, report.jniClasses(), report.reflectionClasses(), report.resourceCount(), report.unresolvedCount());
@@ -139,6 +156,17 @@ public class ComposeNativeImageFeature implements Feature {
                 throw new UncheckedIOException("Cannot write registration report: " + reportFile, ex);
             }
         }
+    }
+
+    /**
+     * The platform the image runs on, as a loader inside it will see it. The builder JVM and the
+     * target normally agree; when they do not, the answer is spelled so that no contract matches.
+     */
+    private static String imagePlatform() {
+        String builder = FeatureDirectives.platform(System.getProperty("os.name"), System.getProperty("os.arch"));
+        Platform target = ImageSingletons.lookup(Platform.class);
+        String image = FeatureDirectives.platform(target.getOS(), target.getArchitecture());
+        return builder.equals(image) ? image : image + " (builder: " + builder + ")";
     }
 
     private static void registerJni(Class<?> type) {

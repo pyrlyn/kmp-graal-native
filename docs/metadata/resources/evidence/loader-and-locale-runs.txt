@@ -1,0 +1,103 @@
+# Run-time checks of the chat sample images built on 2026-12-07 (macOS arm64, GraalVM CE 25.4.4.1.1+1.1)
+#
+# <exe>  = chat-native-Odefault from `NI_STRICT=1 scripts/render-smoke.sh`, 102650584 bytes,
+#          SHA-256 ad0ae306e8cceef6cc3b2eb3a202a6d97baa07d163884667b9f41ab31e804a0b,
+#          run from the relocated nativeCompile directory (the JDK sidecar libraries next to it);
+#          its first eight bytes are cf fa ed fe 0c 00 00 01: a thin 64-bit Mach-O file, cputype arm64
+# <exe2> = chat-native-Odefault from `scripts/render-smoke.sh` (no --exact-reachability-metadata), 102799368 bytes,
+#          SHA-256 615c4eae0986f1ab37db5a3f406ed945131948333f58e9df6280007e411ff325
+# <tmp>  = an empty scratch directory; every run uses its own skiko.data.path so no earlier cache is reused
+# <hash> = 680e40272519123174e97630c92549e2672a3f4deca1744f30f4a472af64b744 (libskiko-macos-arm64.dylib)
+# "pngs" is the number of files `render` wrote; a complete run writes 16.
+# These are observations of one host. They confirm what the cited sources say; they prove nothing about other hosts.
+
+## B. Default path: no skiko.library.path, no lib/ in the working directory
+$ cd <tmp> && <exe> -XX:MissingRegistrationReportingMode=Exit -Dskiko.data.path=<tmp>/dataB render <tmp>/outB
+rc=0 pngs=16
+files created under <tmp>/dataB:
+  .skiko.lock
+  skiko-macos-arm64-<hash>/libskiko-macos-arm64.dylib   (SHA-256 = <hash>)
+nothing named *x64* was created
+
+## C. skiko.library.path points at the directory unpacked in B
+$ cd <tmp> && <exe> -XX:MissingRegistrationReportingMode=Exit -Dskiko.library.path=<tmp>/dataB/skiko-macos-arm64-<hash> -Dskiko.data.path=<tmp>/dataC render <tmp>/outC
+rc=0 pngs=16
+files created under <tmp>/dataC: none
+
+## C2. skiko.library.path points at an empty directory
+$ cd <tmp> && <exe> -XX:MissingRegistrationReportingMode=Exit -Dskiko.library.path=<tmp>/emptylib -Dskiko.data.path=<tmp>/dataC2 render <tmp>/outC2
+rc=1 pngs=0
+Caused by: org.jetbrains.skiko.LibraryLoadException: Failed to loade library <tmp>/emptylib/libskiko-macos-arm64.dylib
+Caused by: java.lang.UnsatisfiedLinkError: Can't load library: <tmp>/emptylib/libskiko-macos-arm64.dylib
+(the embedded resource is not used as a fallback once the property is set)
+
+## D. Working directory holds lib/libskiko-macos-arm64.dylib (a copy of the file unpacked in B)
+$ cd <tmp>/cwdD && <exe> -XX:MissingRegistrationReportingMode=Exit -Dskiko.data.path=<tmp>/dataD render <tmp>/outD
+rc=0 pngs=16
+files created under <tmp>/dataD: none
+
+## D2. Working directory holds an empty file named lib/libskiko-macos-arm64.dylib
+$ cd <tmp>/cwdD2 && <exe> -XX:MissingRegistrationReportingMode=Exit -Dskiko.data.path=<tmp>/dataD2 render <tmp>/outD2
+rc=1 pngs=0
+Caused by: org.jetbrains.skiko.LibraryLoadException: Failed to loade library lib/libskiko-macos-arm64.dylib
+Caused by: java.lang.UnsatisfiedLinkError: Can't load library: <tmp>/cwdD2/lib/libskiko-macos-arm64.dylib
+files created under <tmp>/dataD2: none
+(a file in ./lib of the working directory is preferred to the embedded library)
+
+## F. Cache directory already holds an empty file under the right hash
+$ mkdir -p <tmp>/dataF/skiko-macos-arm64-<hash> && : > <tmp>/dataF/skiko-macos-arm64-<hash>/libskiko-macos-arm64.dylib
+$ cd <tmp> && <exe> -XX:MissingRegistrationReportingMode=Exit -Dskiko.data.path=<tmp>/dataF render <tmp>/outF
+rc=1 pngs=0
+Caused by: org.jetbrains.skiko.LibraryLoadException: Failed to loade library <tmp>/dataF/skiko-macos-arm64-<hash>/libskiko-macos-arm64.dylib
+Caused by: java.lang.UnsatisfiedLinkError: Can't load library: <tmp>/dataF/skiko-macos-arm64-<hash>/libskiko-macos-arm64.dylib
+size of the cached file afterwards: 0
+(an existing cache file is loaded as it is: not compared with the checksum, not unpacked again)
+
+## X. os.arch forced to x86_64 on the arm64 executable, x64 library still embedded
+$ cd <tmp> && <exe> -XX:MissingRegistrationReportingMode=Exit -Dos.arch=x86_64 -Dskiko.data.path=<tmp>/dataX render <tmp>/outX
+rc=1 pngs=0
+files created under <tmp>/dataX:
+  .skiko.lock
+  skiko-macos-x64-c4392e16dddd1181e46ecf58cc55ec0564fe9deaeb03efa58ae778712a28d962/libskiko-macos-x64.dylib
+Caused by: org.jetbrains.skiko.LibraryLoadException: Failed to loade library <tmp>/dataX/skiko-macos-x64-c4392e16dddd1181e46ecf58cc55ec0564fe9deaeb03efa58ae778712a28d962/libskiko-macos-x64.dylib
+Caused by: java.lang.UnsatisfiedLinkError: Can't load library: <tmp>/dataX/skiko-macos-x64-c4392e16dddd1181e46ecf58cc55ec0564fe9deaeb03efa58ae778712a28d962/libskiko-macos-x64.dylib
+(the only way to make this executable ask for the x64 library ends in a load failure)
+
+## L. Default locale of the process, strict image (<exe>, built with --exact-reachability-metadata)
+$ cd <tmp> && <exe> -XX:MissingRegistrationReportingMode=Exit -Duser.language=<l> -Duser.country=<C> -Dskiko.data.path=<tmp>/dataB render <tmp>/outL
+en_US  rc=0   pngs=16
+en_UA  rc=0   pngs=16
+de_DE  rc=172 pngs=10
+ja_JP  rc=172 pngs=10
+de_DE without -XX:MissingRegistrationReportingMode=Exit: rc=1 pngs=10
+first lines of the de_DE failure:
+org.graalvm.nativeimage.MissingReflectionRegistrationError: Cannot reflectively access the class 'sun.text.resources.cldr.ext.FormatData_de'. [...]
+	at java.base@25.0.4.1.1/sun.util.locale.provider.LocaleResources.getDecimalFormatSymbolsData(LocaleResources.java:223)
+	at java.base@25.0.4.1.1/java.text.DecimalFormatSymbols.initialize(DecimalFormatSymbols.java:829)
+	[...]
+	at java.base@25.0.4.1.1/java.util.Formatter.format(Formatter.java:2698)
+	at java.base@25.0.4.1.1/java.lang.String.format(String.java:4455)
+	at kmpgraal.TetrisKt.renderTetris(Tetris.kt:72)
+(ja_JP fails the same way on 'sun.text.resources.cldr.ext.FormatData_ja')
+
+## N. Default locale of the process, non-strict image (<exe2>)
+$ cd <tmp> && <exe2> -Duser.language=<l> -Duser.country=<C> -Dskiko.data.path=<tmp>/dataB render <tmp>/outN
+en_US  rc=0 pngs=16
+de_DE  rc=0 pngs=16
+ja_JP  rc=0 pngs=16
+
+## E. Strict build with a command-line resource exclusion (a third build, same sources)
+$ NATIVE_IMAGE_OPTIONS="-H:+UnlockExperimentalVMOptions -H:+GenerateEmbeddedResourcesFile -H:BuildOutputJSONFile=<file> -H:ExcludeResources=libskiko-macos-x64[.]dylib.*" NI_STRICT=1 scripts/render-smoke.sh
+the builder accepted the option:
+ 3 experimental option(s) unlocked:
+ - '-H:BuildOutputJSONFile' (origin(s): command line)
+ - '-H:ExcludeResources' (origin(s): command line)
+ - '-H:+GenerateEmbeddedResourcesFile' (origin(s): command line)
+[ComposeNativeImageFeature] compose=true jni=705 reflection=1549 resources=9 unresolved=0
+       83 resource accesses registered with 42.53MiB total size
+PASS: 15 deterministic screenshots (offscreen only)
+image: 102650584 bytes, image heap 76021760 bytes, 17 resources of 44593464 bytes (chat-sample-excluderesources.build-output.json)
+embedded-resources.json of this build still lists
+  libskiko-macos-x64.dylib         22205600 bytes
+  libskiko-macos-x64.dylib.sha256        64 bytes
+(the option does not reach resources registered through RuntimeResourceAccess; the image has the same size)

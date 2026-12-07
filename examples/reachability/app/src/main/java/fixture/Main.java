@@ -30,6 +30,12 @@ public final class Main {
         // Metadata the application wrote itself, outside the contract's package.
         Object user = Class.forName(name("fixture.user", "userConfigured")).getDeclaredConstructor().newInstance();
         System.out.println("user: " + user.getClass().getMethod("value").invoke(user));
+        // A jar entry requested by a computed name; the jar has a second entry nothing asks for.
+        String asset = "/composeResources/fixture.assets/files/" + name("", "used").substring(1).toLowerCase(java.util.Locale.ROOT) + ".txt";
+        try (var in = Main.class.getResourceAsStream(asset)) {
+            if (in == null) throw new IllegalStateException("resource " + asset + " is not in the image");
+            System.out.println("asset: " + new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).strip());
+        }
     }
 
     static Class<?> load(String option) throws ClassNotFoundException {

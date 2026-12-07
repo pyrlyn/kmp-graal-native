@@ -18,8 +18,11 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Locale;
 import java.util.Set;
+import java.util.function.BiPredicate;
 import java.util.function.Function;
+import java.util.zip.ZipFile;
 
 /**
  * Exact registration contracts that replace the Feature's blanket registration for a package.
@@ -32,6 +35,7 @@ final class FeatureDirectives {
     /** Classpath resource, one or more per image; written by the Gradle plugin or by hand. */
     static final String RESOURCE = "META-INF/kmp-graal-native/feature-directives.txt";
     static final String HEADER = "kmp-graal-native-directives 1";
+    private static final String AMBIGUOUS = "<several different jars of this name>";
 
     enum Access { JNI, REFLECTION }
 
@@ -55,6 +59,11 @@ final class FeatureDirectives {
         final Set<String> expectedClasses = new LinkedHashSet<>();
         final List<Member> expectedMethods = new ArrayList<>();
         final List<Member> expectedFields = new ArrayList<>();
+        /** {@code <os> <arch>} the contract was written for; null when it holds on every platform. */
+        String platform;
+        /** Entry names by pinned jar: together they are every entry the Feature may select there. */
+        final Map<String, Set<String>> keptResources = new LinkedHashMap<>();
+        final Map<String, Set<String>> excludedResources = new LinkedHashMap<>();
         final List<String> problems = new ArrayList<>();
         final List<Class<?>> resolvedJniClasses = new ArrayList<>();
         final List<Executable> resolvedJniExecutables = new ArrayList<>();
@@ -83,10 +92,13 @@ final class FeatureDirectives {
         }
 
         /**
-         * @param jarHashes SHA-256 by jar file name for the image classpath, null when it cannot be read
-         * @param finder    the image class loader lookup; null for an absent class
+         * @param jarHashes     SHA-256 by jar file name for the image classpath, null when it cannot be read
+         * @param finder        the image class loader lookup; null for an absent class
+         * @param imagePlatform {@code <os> <arch>} this image is built for
+         * @param jarEntry      whether the classpath jar of that file name has that entry
          */
-        void verify(Map<String, String> jarHashes, Function<String, Class<?>> finder) {
+        void verify(Map<String, String> jarHashes, Function<String, Class<?>> finder, String imagePlatform,
+                    BiPredicate<String, String> jarEntry) {
             for (var artifact : artifacts.entrySet()) {
                 String actual = jarHashes == null ? null : jarHashes.get(artifact.getKey());
                 if (actual == null) problem("artifact " + artifact.getKey() + " is not on the image classpath");
@@ -96,6 +108,29 @@ final class FeatureDirectives {
             }
             // A changed jar already invalidates the contract; resolving members would only add noise.
             if (!problems.isEmpty()) return;
+            if (platform != null && !platform.equals(imagePlatform)) {
+                problem("contract is for " + platform + ", this image is built for " + imagePlatform);
+            }
+            // Which library a loader requests depends on the platform, so an exclusion without one proves nothing.
+            if (platform == null && !excludedResources.isEmpty()) problem("resource exclusions need a 'platform' statement");
+            for (var listed : List.of(keptResources, excludedResources)) {
+                for (var jar : listed.entrySet()) {
+                    if (!artifacts.containsKey(jar.getKey())) {
+                        problem("resources of " + jar.getKey() + " are listed, but the contract does not pin that jar");
+                        continue;
+                    }
+                    for (String entry : jar.getValue()) {
+                        if (!jarEntry.test(jar.getKey(), entry)) problem("resource " + entry + " not found in " + jar.getKey());
+                    }
+                }
+            }
+            for (var jar : excludedResources.entrySet()) {
+                for (String entry : jar.getValue()) {
+                    if (keptResources.getOrDefault(jar.getKey(), Set.of()).contains(entry)) {
+                        problem("resource " + entry + " of " + jar.getKey() + " is both kept and excluded");
+                    }
+                }
+            }
             var jniTypes = new LinkedHashSet<Class<?>>();
             for (String name : jniClasses) {
                 Class<?> type = find(finder, name);
@@ -216,6 +251,46 @@ final class FeatureDirectives {
         return null;
     }
 
+    /** The applied contract that proves this jar entry is never requested in this image, or null. */
+    Contract excluding(String jarName, String entryName) {
+        for (Contract contract : contracts) {
+            if (contract.applies() && contract.excludedResources.getOrDefault(jarName, Set.of()).contains(entryName)) return contract;
+        }
+        return null;
+    }
+
+    /**
+     * Call for every resource the Feature selects, before the first {@link #excluding}. A selected
+     * entry that a contract for the same jar does not mention means its list is not the whole jar,
+     * so that contract excludes nothing.
+     */
+    void requireListed(String jarName, String entryName) {
+        for (Contract contract : contracts) {
+            if (!contract.applies() || !contract.excludedResources.containsKey(jarName)) continue;
+            if (!contract.excludedResources.get(jarName).contains(entryName)
+                && !contract.keptResources.getOrDefault(jarName, Set.of()).contains(entryName)) {
+                contract.problem("resource " + entryName + " of " + jarName + " is selected by the Feature but not listed");
+            }
+        }
+    }
+
+    /**
+     * {@code <os> <arch>} in the spelling contracts use; keep in sync with ReachabilityTasks in the
+     * Gradle plugin. Unknown names pass through, so they match no contract.
+     */
+    static String platform(String osName, String archName) {
+        String os = osName.toLowerCase(Locale.ROOT);
+        if (os.contains("mac") || os.contains("darwin")) os = "macos";
+        else if (os.contains("win")) os = "windows";
+        else if (os.contains("linux")) os = "linux";
+        String arch = switch (archName.toLowerCase(Locale.ROOT)) {
+            case "aarch64", "arm64" -> "arm64";
+            case "x86_64", "amd64" -> "x64";
+            default -> archName.toLowerCase(Locale.ROOT);
+        };
+        return os + " " + arch;
+    }
+
     /**
      * Line format, one statement per line, {@code #} comments:
      * <pre>
@@ -229,10 +304,15 @@ final class FeatureDirectives {
      * expect-class &lt;class&gt;
      * expect-method &lt;class&gt; &lt;name&gt; &lt;descriptor&gt;
      * expect-field &lt;class&gt; &lt;name&gt;
+     * platform &lt;os&gt; &lt;arch&gt;
+     * resource-keep &lt;jar file name&gt; &lt;entry&gt;
+     * resource-exclude &lt;jar file name&gt; &lt;entry&gt;
      * </pre>
      * {@code jni-*} members are registered by the Feature. {@code expect-*} members are registered
      * by metadata elsewhere and only verified here, since Native Image silently skips metadata
-     * for a member that does not exist. An unreadable file yields no contract at all.
+     * for a member that does not exist. {@code resource-exclude} entries of a pinned jar are not
+     * embedded by the Feature; {@code resource-keep} names the entries of that jar it still embeds.
+     * An unreadable file yields no contract at all.
      */
     static Parsed parse(String source, String text) {
         var contracts = new ArrayList<Contract>();
@@ -300,6 +380,15 @@ final class FeatureDirectives {
                 if (words.length != 3) return "expected 'expect-field <class> <name>'";
                 contract.expectedFields.add(new Member(words[1], words[2], null));
             }
+            case "platform" -> {
+                if (words.length != 3 || contract.platform != null) return "expected one 'platform <os> <arch>'";
+                contract.platform = words[1] + " " + words[2];
+            }
+            case "resource-keep", "resource-exclude" -> {
+                if (words.length != 3) return "expected '" + words[0] + " <jar> <entry>'";
+                (words[0].equals("resource-keep") ? contract.keptResources : contract.excludedResources)
+                    .computeIfAbsent(words[1], ignored -> new LinkedHashSet<>()).add(words[2]);
+            }
             default -> {
                 return "unknown statement";
             }
@@ -308,7 +397,8 @@ final class FeatureDirectives {
     }
 
     /** Reads and verifies every directives resource of the image. Problems are returned, not thrown. */
-    static FeatureDirectives load(ClassLoader loader, List<Path> classPath, Function<String, Class<?>> finder, List<String> problems) {
+    static FeatureDirectives load(ClassLoader loader, List<Path> classPath, Function<String, Class<?>> finder,
+                                  String imagePlatform, List<String> problems) {
         var contracts = new ArrayList<Contract>();
         try {
             var resources = loader.getResources(RESOURCE);
@@ -336,16 +426,29 @@ final class FeatureDirectives {
                 problems.add("cannot hash the image classpath: " + unreadable);
             }
         }
-        for (Contract contract : contracts) contract.verify(hashes, finder);
+        for (Contract contract : contracts) contract.verify(hashes, finder, imagePlatform, (jar, entry) -> jarEntry(classPath, jar, entry));
         return new FeatureDirectives(contracts);
+    }
+
+    private static boolean jarEntry(List<Path> classPath, String jarName, String entryName) {
+        for (Path path : classPath) {
+            if (!Files.isRegularFile(path) || !path.getFileName().toString().equals(jarName)) continue;
+            try (var zip = new ZipFile(path.toFile())) {
+                return zip.getEntry(entryName) != null;
+            } catch (IOException unreadable) {
+                return false;
+            }
+        }
+        return false;
     }
 
     static Map<String, String> jarHashes(List<Path> classPath) throws IOException {
         var hashes = new LinkedHashMap<String, String>();
         for (Path path : classPath) {
             if (!Files.isRegularFile(path) || !path.getFileName().toString().endsWith(".jar")) continue;
-            // The first jar of a name wins, as on the classpath itself.
-            hashes.putIfAbsent(path.getFileName().toString(), sha256(Files.readAllBytes(path)));
+            // Two different jars of one name cannot be told apart by a contract, so neither matches a pin.
+            hashes.merge(path.getFileName().toString(), sha256(Files.readAllBytes(path)),
+                (first, second) -> first.equals(second) ? first : AMBIGUOUS);
         }
         return hashes;
     }

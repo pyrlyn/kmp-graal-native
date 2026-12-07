@@ -1,0 +1,478 @@
+{
+  "feature_pattern": {
+    "exact": [
+      "icudtl.dat"
+    ],
+    "prefix": [
+      "composeResources/"
+    ],
+    "regex": "(.*/)?(?:lib)?skiko-[^/]+\\.(dylib|so|dll)(\\.sha256)?"
+  },
+  "jars": [
+    {
+      "bytes": 1261677,
+      "compose_resource_groups": [],
+      "entries": 707,
+      "feature_selected": [],
+      "feature_selected_bytes": 0,
+      "lookup_api_mentions": {
+        "bundle": [],
+        "resource": [
+          "org.jetbrains.skiko.LibraryLoader",
+          "org.jetbrains.skiko.SkikoProperties"
+        ],
+        "service": []
+      },
+      "name": "skiko-awt-0.150.2.jar",
+      "native_image_metadata": [],
+      "other_native": [],
+      "properties_families": [],
+      "services": [],
+      "sha256": "6b36a9d9a931f5b4aedc3722ae9e769d13e945a8f18bd480340e625ea10e0171"
+    },
+    {
+      "bytes": 2149907,
+      "compose_resource_groups": [],
+      "entries": 5,
+      "feature_selected": [],
+      "feature_selected_bytes": 0,
+      "lookup_api_mentions": {
+        "bundle": [],
+        "resource": [],
+        "service": []
+      },
+      "name": "skiko-awt-runtime-angle-windows-arm64-0.150.2.jar",
+      "native_image_metadata": [],
+      "other_native": [
+        {
+          "binary": {
+            "archs": [
+              "arm64"
+            ],
+            "format": "pe"
+          },
+          "bytes": 502784,
+          "kind": "native-library",
+          "name": "libEGL.dll",
+          "sha256": "f6edc091925aa4ae4948642e6bb82da9375aec0f849d9813a217f40a082182f7"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "f6edc091925aa4ae4948642e6bb82da9375aec0f849d9813a217f40a082182f7",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "libEGL.dll.sha256",
+          "sha256": "ebae98721ad5c322e12d620a7fe720691ae67b36e0df2fa4e8a341e8ea20abf8"
+        },
+        {
+          "binary": {
+            "archs": [
+              "arm64"
+            ],
+            "format": "pe"
+          },
+          "bytes": 5232640,
+          "kind": "native-library",
+          "name": "libGLESv2.dll",
+          "sha256": "c3a46339f83af01334c3b61736b224065511e3de445d9c3b1c7aa747ca122b39"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "c3a46339f83af01334c3b61736b224065511e3de445d9c3b1c7aa747ca122b39",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "libGLESv2.dll.sha256",
+          "sha256": "be0fa515971181bf6e5fd1d04252cbd10b40ed3d9fc385fab3bd4c20c8640c00"
+        }
+      ],
+      "properties_families": [],
+      "services": [],
+      "sha256": "b4a4c23d77ed523e30207d4c7f2fd2a89ea73e209c23fb672630e4b81e24c87f"
+    },
+    {
+      "bytes": 2352739,
+      "compose_resource_groups": [],
+      "entries": 5,
+      "feature_selected": [],
+      "feature_selected_bytes": 0,
+      "lookup_api_mentions": {
+        "bundle": [],
+        "resource": [],
+        "service": []
+      },
+      "name": "skiko-awt-runtime-angle-windows-x64-0.150.2.jar",
+      "native_image_metadata": [],
+      "other_native": [
+        {
+          "binary": {
+            "archs": [
+              "x64"
+            ],
+            "format": "pe"
+          },
+          "bytes": 519168,
+          "kind": "native-library",
+          "name": "libEGL.dll",
+          "sha256": "65f3caf38112894db3938f6bec4bf0c536be938dcc26a25d420a8ebe6a4f4fea"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "65f3caf38112894db3938f6bec4bf0c536be938dcc26a25d420a8ebe6a4f4fea",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "libEGL.dll.sha256",
+          "sha256": "352a97a552b6ef23a086db56c885490c9f99c14d5526911033e0e10599c872e1"
+        },
+        {
+          "binary": {
+            "archs": [
+              "x64"
+            ],
+            "format": "pe"
+          },
+          "bytes": 5620736,
+          "kind": "native-library",
+          "name": "libGLESv2.dll",
+          "sha256": "af324951ac3d387253874bef144cf8d135eeb17525b085cf9bc0dbf68a1441bb"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "af324951ac3d387253874bef144cf8d135eeb17525b085cf9bc0dbf68a1441bb",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "libGLESv2.dll.sha256",
+          "sha256": "9ff1224f803987da14e3d88ce50ca15753bfb2be2793c8ff4d8f4adb18d7bea3"
+        }
+      ],
+      "properties_families": [],
+      "services": [],
+      "sha256": "8b09a0b92fabcbbb7cf9f61a66f684a5a4aaffc4d037e73454c35e7c5bddebbf"
+    },
+    {
+      "bytes": 12016273,
+      "compose_resource_groups": [],
+      "entries": 3,
+      "feature_selected": [
+        {
+          "binary": {
+            "archs": [
+              "arm64"
+            ],
+            "format": "elf"
+          },
+          "bytes": 28650808,
+          "kind": "native-library",
+          "name": "libskiko-linux-arm64.so",
+          "name_arch": "arm64",
+          "name_os": "linux",
+          "sha256": "c7e4d2bbd25e1f0425927d86fd32b9105ccba1aab2bf8bebbea1edd47c97cb8b"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "c7e4d2bbd25e1f0425927d86fd32b9105ccba1aab2bf8bebbea1edd47c97cb8b",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "libskiko-linux-arm64.so.sha256",
+          "name_arch": "arm64",
+          "name_os": "linux",
+          "sha256": "933c59fe42267a3059c071693967d2d2b94795d019c5628c0282fa62b5e232d9"
+        }
+      ],
+      "feature_selected_bytes": 28650872,
+      "lookup_api_mentions": {
+        "bundle": [],
+        "resource": [],
+        "service": []
+      },
+      "name": "skiko-awt-runtime-linux-arm64-0.150.2.jar",
+      "native_image_metadata": [],
+      "other_native": [],
+      "properties_families": [],
+      "services": [],
+      "sha256": "aa124057c6e50bdea9e0deb4e85649f0c3d78ecd66e3b1b5751bcbe251dfba59"
+    },
+    {
+      "bytes": 12352403,
+      "compose_resource_groups": [],
+      "entries": 3,
+      "feature_selected": [
+        {
+          "binary": {
+            "archs": [
+              "x64"
+            ],
+            "format": "elf"
+          },
+          "bytes": 29640320,
+          "kind": "native-library",
+          "name": "libskiko-linux-x64.so",
+          "name_arch": "x64",
+          "name_os": "linux",
+          "sha256": "c733456df0b83210d9e79b90a581c4e005c28d2ef2c4cd17d146d74f7a60f378"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "c733456df0b83210d9e79b90a581c4e005c28d2ef2c4cd17d146d74f7a60f378",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "libskiko-linux-x64.so.sha256",
+          "name_arch": "x64",
+          "name_os": "linux",
+          "sha256": "c725466621f266c661c59e3d57660b8eb10538f7b11f67c4d172b11cc39398d3"
+        }
+      ],
+      "feature_selected_bytes": 29640384,
+      "lookup_api_mentions": {
+        "bundle": [],
+        "resource": [],
+        "service": []
+      },
+      "name": "skiko-awt-runtime-linux-x64-0.150.2.jar",
+      "native_image_metadata": [],
+      "other_native": [],
+      "properties_families": [],
+      "services": [],
+      "sha256": "c6c1f9fa37464fd0bcca6e486a6b35307b6e2436199de9d009f877121de1c5c2"
+    },
+    {
+      "bytes": 18326608,
+      "compose_resource_groups": [],
+      "entries": 5,
+      "feature_selected": [
+        {
+          "binary": {
+            "archs": [
+              "arm64"
+            ],
+            "format": "mach-o"
+          },
+          "bytes": 21463520,
+          "kind": "native-library",
+          "name": "libskiko-macos-arm64.dylib",
+          "name_arch": "arm64",
+          "name_os": "macos",
+          "sha256": "680e40272519123174e97630c92549e2672a3f4deca1744f30f4a472af64b744"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "680e40272519123174e97630c92549e2672a3f4deca1744f30f4a472af64b744",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "libskiko-macos-arm64.dylib.sha256",
+          "name_arch": "arm64",
+          "name_os": "macos",
+          "sha256": "908c112e9ca1b79525a99e717a573a1396b0818a0b8e163b3845b3d674601c12"
+        },
+        {
+          "binary": {
+            "archs": [
+              "x64"
+            ],
+            "format": "mach-o"
+          },
+          "bytes": 22205600,
+          "kind": "native-library",
+          "name": "libskiko-macos-x64.dylib",
+          "name_arch": "x64",
+          "name_os": "macos",
+          "sha256": "c4392e16dddd1181e46ecf58cc55ec0564fe9deaeb03efa58ae778712a28d962"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "c4392e16dddd1181e46ecf58cc55ec0564fe9deaeb03efa58ae778712a28d962",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "libskiko-macos-x64.dylib.sha256",
+          "name_arch": "x64",
+          "name_os": "macos",
+          "sha256": "029edfca73db1fcf01bdae06d917facf7c729f5cd9bf734160c1f7fde6c48689"
+        }
+      ],
+      "feature_selected_bytes": 43669248,
+      "lookup_api_mentions": {
+        "bundle": [],
+        "resource": [],
+        "service": []
+      },
+      "name": "skiko-awt-runtime-macos-arm64-0.150.2.jar",
+      "native_image_metadata": [],
+      "other_native": [],
+      "properties_families": [],
+      "services": [],
+      "sha256": "abea519fa519f7245412011cc3ab7a5852cb333b3dc3cac08a83f5bd806c7bec"
+    },
+    {
+      "bytes": 18326614,
+      "compose_resource_groups": [],
+      "entries": 5,
+      "feature_selected": [
+        {
+          "binary": {
+            "archs": [
+              "arm64"
+            ],
+            "format": "mach-o"
+          },
+          "bytes": 21463520,
+          "kind": "native-library",
+          "name": "libskiko-macos-arm64.dylib",
+          "name_arch": "arm64",
+          "name_os": "macos",
+          "sha256": "508239119575a5a0f8abe219468141e20bce8ed3475539c4eaed401df07feaa4"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "508239119575a5a0f8abe219468141e20bce8ed3475539c4eaed401df07feaa4",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "libskiko-macos-arm64.dylib.sha256",
+          "name_arch": "arm64",
+          "name_os": "macos",
+          "sha256": "0e737fff30f4ba1ce5029919da8b0ce9a181b983b4c19f8bceedc7dfb5d949ac"
+        },
+        {
+          "binary": {
+            "archs": [
+              "x64"
+            ],
+            "format": "mach-o"
+          },
+          "bytes": 22205600,
+          "kind": "native-library",
+          "name": "libskiko-macos-x64.dylib",
+          "name_arch": "x64",
+          "name_os": "macos",
+          "sha256": "f370f97c28e265dc4c2f5fa911b6373bb80f3ac5e2dfa20c92546c95a9692556"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "f370f97c28e265dc4c2f5fa911b6373bb80f3ac5e2dfa20c92546c95a9692556",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "libskiko-macos-x64.dylib.sha256",
+          "name_arch": "x64",
+          "name_os": "macos",
+          "sha256": "c3ef1067ac7ced16e6efe4bf65e8232cb046d9bbee1d7d5deda00a83c89f38f9"
+        }
+      ],
+      "feature_selected_bytes": 43669248,
+      "lookup_api_mentions": {
+        "bundle": [],
+        "resource": [],
+        "service": []
+      },
+      "name": "skiko-awt-runtime-macos-x64-0.150.2.jar",
+      "native_image_metadata": [],
+      "other_native": [],
+      "properties_families": [],
+      "services": [],
+      "sha256": "f77b1f3a76e94daba2676780e37807697d51d300e31cacc43699709f3ccdff96"
+    },
+    {
+      "bytes": 9792267,
+      "compose_resource_groups": [],
+      "entries": 4,
+      "feature_selected": [
+        {
+          "bytes": 10468208,
+          "kind": "icu-data",
+          "name": "icudtl.dat",
+          "sha256": "9ae98c06cbb0ea43c5cd6b5725310c008c65e46072421a1118cb88e1de9a8b92"
+        },
+        {
+          "binary": {
+            "archs": [
+              "arm64"
+            ],
+            "format": "pe"
+          },
+          "bytes": 11747840,
+          "kind": "native-library",
+          "name": "skiko-windows-arm64.dll",
+          "name_arch": "arm64",
+          "name_os": "windows",
+          "sha256": "68f26d57dd8332eec8d74ecbd7b59b56d504bc99daec799d99e696919bde42f8"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "68f26d57dd8332eec8d74ecbd7b59b56d504bc99daec799d99e696919bde42f8",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "skiko-windows-arm64.dll.sha256",
+          "name_arch": "arm64",
+          "name_os": "windows",
+          "sha256": "d7a681f3d3251291d1241f4ea34581b251d2ffcfd297e2a2146cbf0e2b5ec5d8"
+        }
+      ],
+      "feature_selected_bytes": 22216112,
+      "lookup_api_mentions": {
+        "bundle": [],
+        "resource": [],
+        "service": []
+      },
+      "name": "skiko-awt-runtime-windows-arm64-0.150.2.jar",
+      "native_image_metadata": [],
+      "other_native": [],
+      "properties_families": [],
+      "services": [],
+      "sha256": "17109a3d107b0877afc387050c7bca438b517c9dac746724b366dce616fad78d"
+    },
+    {
+      "bytes": 10630483,
+      "compose_resource_groups": [],
+      "entries": 4,
+      "feature_selected": [
+        {
+          "bytes": 10468208,
+          "kind": "icu-data",
+          "name": "icudtl.dat",
+          "sha256": "9ae98c06cbb0ea43c5cd6b5725310c008c65e46072421a1118cb88e1de9a8b92"
+        },
+        {
+          "binary": {
+            "archs": [
+              "x64"
+            ],
+            "format": "pe"
+          },
+          "bytes": 14119424,
+          "kind": "native-library",
+          "name": "skiko-windows-x64.dll",
+          "name_arch": "x64",
+          "name_os": "windows",
+          "sha256": "e90e2e5ae3d48c7694b6cf5948953f6d007fe40478b1040353040acef118dd41"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "e90e2e5ae3d48c7694b6cf5948953f6d007fe40478b1040353040acef118dd41",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "skiko-windows-x64.dll.sha256",
+          "name_arch": "x64",
+          "name_os": "windows",
+          "sha256": "b7d8879a014a7d0fceb8c6a880e2af57a4d2e6ea4a70ecc1abd898521617d00c"
+        }
+      ],
+      "feature_selected_bytes": 24587696,
+      "lookup_api_mentions": {
+        "bundle": [],
+        "resource": [],
+        "service": []
+      },
+      "name": "skiko-awt-runtime-windows-x64-0.150.2.jar",
+      "native_image_metadata": [],
+      "other_native": [],
+      "properties_families": [],
+      "services": [],
+      "sha256": "eebad490c2828198e86e641cbd44958617867ce70f893b21852f07d0be099c0a"
+    }
+  ],
+  "schema": 1,
+  "totals": {
+    "feature_selected_bytes": 192433560,
+    "feature_selected_entries": 18,
+    "jars": 9,
+    "properties_families": 0,
+    "service_files": 0
+  }
+}

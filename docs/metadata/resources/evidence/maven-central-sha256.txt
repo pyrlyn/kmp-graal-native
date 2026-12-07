@@ -1,0 +1,13 @@
+# Published checksums fetched from https://repo1.maven.org/maven2/org/jetbrains/skiko/<artifact>/0.150.2/<file>.sha256
+# and the SHA-256 computed over the downloaded jar. Checked 2026-12-07.
+# file  published  computed-equal
+skiko-awt-runtime-angle-windows-arm64-0.150.2.jar  b4a4c23d77ed523e30207d4c7f2fd2a89ea73e209c23fb672630e4b81e24c87f  yes
+skiko-awt-runtime-angle-windows-x64-0.150.2.jar  8b09a0b92fabcbbb7cf9f61a66f684a5a4aaffc4d037e73454c35e7c5bddebbf  yes
+skiko-awt-runtime-linux-arm64-0.150.2.jar  aa124057c6e50bdea9e0deb4e85649f0c3d78ecd66e3b1b5751bcbe251dfba59  yes
+skiko-awt-runtime-linux-x64-0.150.2.jar  c6c1f9fa37464fd0bcca6e486a6b35307b6e2436199de9d009f877121de1c5c2  yes
+skiko-awt-runtime-macos-arm64-0.150.2.jar  abea519fa519f7245412011cc3ab7a5852cb333b3dc3cac08a83f5bd806c7bec  yes
+skiko-awt-runtime-macos-x64-0.150.2.jar  f77b1f3a76e94daba2676780e37807697d51d300e31cacc43699709f3ccdff96  yes
+skiko-awt-runtime-windows-arm64-0.150.2.jar  17109a3d107b0877afc387050c7bca438b517c9dac746724b366dce616fad78d  yes
+skiko-awt-runtime-windows-x64-0.150.2.jar  eebad490c2828198e86e641cbd44958617867ce70f893b21852f07d0be099c0a  yes
+skiko-awt-0.150.2.jar  6b36a9d9a931f5b4aedc3722ae9e769d13e945a8f18bd480340e625ea10e0171  yes
+# skiko-awt-runtime-all-0.150.2.jar: HTTP 404, not published for this version
