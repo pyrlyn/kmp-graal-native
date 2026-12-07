@@ -1125,7 +1125,14 @@ def differences(before, after, path=""):
     if isinstance(before, dict) and isinstance(after, dict):
         return [item for key in sorted(set(before) | set(after))
                 for item in differences(before.get(key, "<absent>"), after.get(key, "<absent>"), f"{path}.{key}")]
-    return [] if before == after else [f"{path.lstrip('.')}: {json.dumps(before)} -> {json.dumps(after)}"]
+    if before == after:
+        return []
+    if isinstance(before, list) and isinstance(after, list):
+        removed, added = ([item for item in one if item not in other] for one, other in ((before, after), (after, before)))
+        # A class path of fifty entries that gained one is unreadable when printed twice in full.
+        if removed or added:
+            return [f"{path.lstrip('.')}: removed {json.dumps(removed)}, added {json.dumps(added)}"]
+    return [f"{path.lstrip('.')}: {json.dumps(before)} -> {json.dumps(after)}"]
 
 
 def comparable(baseline):
