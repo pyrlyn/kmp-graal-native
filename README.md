@@ -92,7 +92,8 @@ and of every Native Image registration with its origin; see
 
 `kmpGraalNative { reachability { mode.set("audit") } }` reports which blanket registrations an
 exact contract could replace, and `optimized` applies them; the default `compatibility` changes
-nothing. See [registration plan and exact contracts](docs/REGISTRATION_PLAN.md).
+nothing. `-PkmpGraalNative.reachability.mode=compatibility|audit|optimized` overrides the build
+script from the command line. See [registration plan and exact contracts](docs/REGISTRATION_PLAN.md).
 
 ## Optional runtime / C interop
 

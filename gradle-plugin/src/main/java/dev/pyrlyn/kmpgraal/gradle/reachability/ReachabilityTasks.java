@@ -27,6 +27,11 @@ public final class ReachabilityTasks {
     public static final String PLAN_TASK = "kmpGraalNativePlan";
     /** Gradle property: inventory JSON the plan uses to list the rules it replaces. */
     public static final String INVENTORY_PROPERTY = "kmpGraalNative.inventory";
+    /**
+     * Gradle property that overrides {@code reachability.mode} of the build script, so any build can
+     * be returned to compatibility, or audited, from the command line without editing it.
+     */
+    public static final String MODE_PROPERTY = "kmpGraalNative.reachability.mode";
 
     private static final String GROUP = "kmp graal native";
     private static final String UNKNOWN = Inventory.UNKNOWN;
@@ -95,6 +100,7 @@ public final class ReachabilityTasks {
         var providers = project.getProviders();
         var layout = project.getLayout();
         Provider<Properties> release = release(project);
+        Provider<String> mode = providers.gradleProperty(MODE_PROPERTY).orElse(settings.getMode());
         var plan = project.getTasks().register(PLAN_TASK, ReachabilityPlanTask.class, task -> {
             task.setGroup(GROUP);
             task.setDescription("Plans which Native Image registrations exact contracts replace, and generates them in optimized mode.");
@@ -106,7 +112,7 @@ public final class ReachabilityTasks {
             if (project.getTasks().getNames().contains("jar")) task.getImageClasspath().from(project.getTasks().named("jar"));
             task.getContracts().from(settings.getContracts());
             task.getBundledProfiles().set(settings.getBundledProfiles());
-            task.getMode().set(settings.getMode());
+            task.getMode().set(mode);
             task.getFailOnMismatch().set(settings.getFailOnMismatch());
             task.getFeatureEnabled().set(featureEnabled);
             task.getOperatingSystem().set(operatingSystem(System.getProperty("os.name")));
@@ -118,11 +124,11 @@ public final class ReachabilityTasks {
             task.getGeneratedDirectory().set(layout.getBuildDirectory().dir("kmpGraalNative/plan/generated"));
         });
         project.afterEvaluate(ignored -> {
-            String mode = settings.getMode().get();
-            if (RegistrationPlan.Mode.parse(mode) == null) {
-                throw new GradleException("kmpGraalNative.reachability.mode must be compatibility, audit or optimized, not '" + mode + "'.");
+            var selected = RegistrationPlan.Mode.parse(mode.get());
+            if (selected == null) {
+                throw new GradleException("kmpGraalNative.reachability.mode must be compatibility, audit or optimized, not '" + mode.get() + "'.");
             }
-            if (RegistrationPlan.Mode.parse(mode) == RegistrationPlan.Mode.OPTIMIZED) {
+            if (selected == RegistrationPlan.Mode.OPTIMIZED) {
                 binary.configure(options -> options.classpath(plan.flatMap(ReachabilityPlanTask::getGeneratedDirectory)));
             }
         });

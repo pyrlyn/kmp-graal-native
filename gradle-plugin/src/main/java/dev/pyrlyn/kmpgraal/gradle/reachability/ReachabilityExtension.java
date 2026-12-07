@@ -9,7 +9,8 @@ public abstract class ReachabilityExtension {
 
     /**
      * {@code compatibility} (default) builds the image exactly as without a plan; {@code audit}
-     * also reports what exact contracts would replace; {@code optimized} applies them.
+     * also reports what exact contracts would replace; {@code optimized} applies them. The Gradle
+     * property {@code kmpGraalNative.reachability.mode} overrides this value.
      */
     public abstract Property<String> getMode();
 
