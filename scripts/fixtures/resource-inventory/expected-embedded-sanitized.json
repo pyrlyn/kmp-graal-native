@@ -1,0 +1,89 @@
+[
+  {
+    "name": "META-INF/services/java.nio.file.spi.FileSystemProvider",
+    "entries": [
+      {
+        "origin": "INJECTED",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 107
+      }
+    ]
+  },
+  {
+    "name": "composeResources/app.generated.resources/drawable/logo.png",
+    "entries": [
+      {
+        "origin": "app-1.0.jar",
+        "registration_origin": "app-1.0.jar!/META-INF/native-image/com.example/app/reachability-metadata.json",
+        "size": 9
+      }
+    ]
+  },
+  {
+    "name": "composeResources/app.generated.resources/font",
+    "is_directory": true,
+    "entries": [
+      {
+        "origin": "app-1.0.jar",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 9
+      }
+    ]
+  },
+  {
+    "name": "libskiko-macos-arm64.dylib",
+    "entries": [
+      {
+        "origin": "skiko-awt-runtime-macos-arm64-9.9.9.jar",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 32
+      }
+    ]
+  },
+  {
+    "name": "libskiko-macos-x64.dylib",
+    "entries": [
+      {
+        "origin": "skiko-awt-runtime-macos-arm64-9.9.9.jar",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 32
+      }
+    ]
+  },
+  {
+    "name": "messages.properties",
+    "entries": [
+      {
+        "origin": "app-1.0.jar",
+        "registration_origin": "reachability-metadata.json",
+        "size": 12
+      }
+    ]
+  },
+  {
+    "name": "messages_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "other/tool.dat",
+    "entries": [
+      {
+        "origin": "app-1.0.jar",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 5
+      }
+    ]
+  },
+  {
+    "name": "java/lang/uniName.dat",
+    "module": "java.base",
+    "entries": [
+      {
+        "origin": "jrt:/java.base",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 175216
+      }
+    ]
+  }
+]

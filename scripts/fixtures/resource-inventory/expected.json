@@ -1,0 +1,566 @@
+{
+  "feature_pattern": {
+    "exact": [
+      "icudtl.dat"
+    ],
+    "prefix": [
+      "composeResources/"
+    ],
+    "regex": "(.*/)?(?:lib)?skiko-[^/]+\\.(dylib|so|dll)(\\.sha256)?"
+  },
+  "image": {
+    "build_output": {
+      "code_area_bytes": 300000,
+      "graalvm_version": "GraalVM CE fixture",
+      "image_bytes": 1000000,
+      "image_heap_bytes": 600000,
+      "image_heap_resources_bytes": 175500,
+      "image_heap_resources_count": 7,
+      "java_version": "25"
+    },
+    "embedded_resources": {
+      "by_attribution": {
+        "builder-injected": {
+          "bytes": 107,
+          "files": 1
+        },
+        "builder-jdk": {
+          "bytes": 175216,
+          "files": 1
+        },
+        "feature-pattern": {
+          "bytes": 64,
+          "files": 2
+        },
+        "metadata": {
+          "bytes": 21,
+          "files": 2
+        },
+        "other": {
+          "bytes": 5,
+          "files": 1
+        }
+      },
+      "bytes": 175422,
+      "directories": 1,
+      "feature_pattern_bytes": 82,
+      "files": 7,
+      "missing": 1,
+      "records": 9,
+      "resources": [
+        {
+          "bytes": 107,
+          "feature_pattern": false,
+          "inventoried_jars": [],
+          "is_directory": false,
+          "is_missing": false,
+          "module": "",
+          "name": "META-INF/services/java.nio.file.spi.FileSystemProvider",
+          "sources": [
+            {
+              "attribution": "builder-injected",
+              "bytes": 107,
+              "registration_origin": "Manually added via RuntimeResourceAccess",
+              "source": "INJECTED"
+            }
+          ]
+        },
+        {
+          "bytes": 9,
+          "feature_pattern": true,
+          "inventoried_jars": [
+            "app-1.0.jar"
+          ],
+          "is_directory": false,
+          "is_missing": false,
+          "module": "",
+          "name": "composeResources/app.generated.resources/drawable/logo.png",
+          "sources": [
+            {
+              "attribution": "metadata",
+              "bytes": 9,
+              "registration_origin": "app-1.0.jar!/META-INF/native-image/com.example/app/reachability-metadata.json",
+              "source": "app-1.0.jar"
+            }
+          ]
+        },
+        {
+          "bytes": 9,
+          "feature_pattern": true,
+          "inventoried_jars": [],
+          "is_directory": true,
+          "is_missing": false,
+          "module": "",
+          "name": "composeResources/app.generated.resources/font",
+          "sources": [
+            {
+              "attribution": "feature-pattern",
+              "bytes": 9,
+              "registration_origin": "Manually added via RuntimeResourceAccess",
+              "source": "app-1.0.jar"
+            }
+          ]
+        },
+        {
+          "bytes": 32,
+          "feature_pattern": true,
+          "inventoried_jars": [
+            "skiko-awt-runtime-macos-arm64-9.9.9.jar"
+          ],
+          "is_directory": false,
+          "is_missing": false,
+          "module": "",
+          "name": "libskiko-macos-arm64.dylib",
+          "sources": [
+            {
+              "attribution": "feature-pattern",
+              "bytes": 32,
+              "registration_origin": "Manually added via RuntimeResourceAccess",
+              "source": "skiko-awt-runtime-macos-arm64-9.9.9.jar"
+            }
+          ]
+        },
+        {
+          "bytes": 32,
+          "feature_pattern": true,
+          "inventoried_jars": [
+            "skiko-awt-runtime-macos-arm64-9.9.9.jar"
+          ],
+          "is_directory": false,
+          "is_missing": false,
+          "module": "",
+          "name": "libskiko-macos-x64.dylib",
+          "sources": [
+            {
+              "attribution": "feature-pattern",
+              "bytes": 32,
+              "registration_origin": "Manually added via RuntimeResourceAccess",
+              "source": "skiko-awt-runtime-macos-arm64-9.9.9.jar"
+            }
+          ]
+        },
+        {
+          "bytes": 12,
+          "feature_pattern": false,
+          "inventoried_jars": [],
+          "is_directory": false,
+          "is_missing": false,
+          "module": "",
+          "name": "messages.properties",
+          "sources": [
+            {
+              "attribution": "metadata",
+              "bytes": 12,
+              "registration_origin": "reachability-metadata.json",
+              "source": "app-1.0.jar"
+            }
+          ]
+        },
+        {
+          "bytes": 0,
+          "feature_pattern": false,
+          "inventoried_jars": [],
+          "is_directory": false,
+          "is_missing": true,
+          "module": "",
+          "name": "messages_en.properties",
+          "sources": []
+        },
+        {
+          "bytes": 5,
+          "feature_pattern": false,
+          "inventoried_jars": [],
+          "is_directory": false,
+          "is_missing": false,
+          "module": "",
+          "name": "other/tool.dat",
+          "sources": [
+            {
+              "attribution": "other",
+              "bytes": 5,
+              "registration_origin": "Manually added via RuntimeResourceAccess",
+              "source": "app-1.0.jar"
+            }
+          ]
+        },
+        {
+          "bytes": 175216,
+          "feature_pattern": false,
+          "inventoried_jars": [],
+          "is_directory": false,
+          "is_missing": false,
+          "module": "java.base",
+          "name": "java/lang/uniName.dat",
+          "sources": [
+            {
+              "attribution": "builder-jdk",
+              "bytes": 175216,
+              "registration_origin": "Manually added via RuntimeResourceAccess",
+              "source": "jrt:/java.base"
+            }
+          ]
+        }
+      ]
+    },
+    "feature_selected_not_embedded": [
+      "composeResources/app.generated.resources/drawable-dark/logo.png",
+      "composeResources/app.generated.resources/font/body.ttf",
+      "composeResources/app.generated.resources/values-fr-rCA/strings.commonMain.cvr",
+      "icudtl.dat",
+      "libskiko-linux-arm64.so",
+      "libskiko-linux-arm64.so.sha256",
+      "libskiko-macos-arm64.dylib.sha256",
+      "libskiko-macos-x64.dylib.sha256",
+      "skiko-windows-x64.dll",
+      "skiko-windows-x64.dll.sha256"
+    ]
+  },
+  "jars": [
+    {
+      "bytes": 1083,
+      "compose_resource_groups": [],
+      "entries": 6,
+      "feature_selected": [],
+      "feature_selected_bytes": 0,
+      "lookup_api_mentions": {
+        "bundle": [],
+        "resource": [
+          "example.Loader"
+        ],
+        "service": [
+          "example.Loader"
+        ]
+      },
+      "name": "angle-9.9.9.jar",
+      "native_image_metadata": [],
+      "other_native": [
+        {
+          "binary": {
+            "archs": [
+              "arm64"
+            ],
+            "format": "pe"
+          },
+          "bytes": 88,
+          "kind": "native-library",
+          "name": "libEGL.dll",
+          "sha256": "0fb348a30c6f90ada8d7e5478ca953672c156e5cbe91cf98bc78f18acde90094"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "0fb348a30c6f90ada8d7e5478ca953672c156e5cbe91cf98bc78f18acde90094",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "libEGL.dll.sha256",
+          "sha256": "27191cf7c6e50a4d75b4c84221fed308fdf0a17149d7f4541e4ab5545d2f0b1d"
+        },
+        {
+          "bytes": 65,
+          "declared_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "kind": "checksum",
+          "matches_library": null,
+          "name": "libGLESv2.dll.sha256",
+          "sha256": "88095ece32a68a2c42cce91e501e931f5eeba2820b959cb8da99abe1700c4150"
+        },
+        {
+          "binary": {
+            "archs": [
+              "arm64",
+              "x64"
+            ],
+            "format": "mach-o-universal"
+          },
+          "bytes": 48,
+          "kind": "native-library",
+          "name": "natives/libuniversal.dylib",
+          "sha256": "505b078ae37cd481e440c4f9c11aa64033778625509835bded8f8bca2a410cf5"
+        }
+      ],
+      "properties_families": [],
+      "services": [],
+      "sha256": "dd6a66e4210b5604d4a4bade54f15f0811c59af96b06b9e6ba7b7e46bd5c5e9d"
+    },
+    {
+      "bytes": 1994,
+      "compose_resource_groups": [
+        {
+          "bytes": 9,
+          "directory": "drawable",
+          "files": 1,
+          "package": "app.generated.resources",
+          "qualifiers": []
+        },
+        {
+          "bytes": 9,
+          "directory": "drawable-dark",
+          "files": 1,
+          "package": "app.generated.resources",
+          "qualifiers": [
+            "dark"
+          ]
+        },
+        {
+          "bytes": 4,
+          "directory": "font",
+          "files": 1,
+          "package": "app.generated.resources",
+          "qualifiers": []
+        },
+        {
+          "bytes": 7,
+          "directory": "values-fr-rCA",
+          "files": 1,
+          "package": "app.generated.resources",
+          "qualifiers": [
+            "fr",
+            "rCA"
+          ]
+        }
+      ],
+      "entries": 11,
+      "feature_selected": [
+        {
+          "bytes": 9,
+          "kind": "compose-resource",
+          "name": "composeResources/app.generated.resources/drawable-dark/logo.png",
+          "sha256": "b3bb06f2aabc79130faf7f21ee67dd86783f7f763544b11b67908e1439270c08"
+        },
+        {
+          "bytes": 9,
+          "kind": "compose-resource",
+          "name": "composeResources/app.generated.resources/drawable/logo.png",
+          "sha256": "f93b8f6d71af6c49f9f9c223ff5ba677228a9cb51c4ece150acb189a03a39f6f"
+        },
+        {
+          "bytes": 4,
+          "kind": "compose-resource",
+          "name": "composeResources/app.generated.resources/font/body.ttf",
+          "sha256": "795ea3efa43d0872b63bf0067be97553b46983e4f075097669391e9d15388ecc"
+        },
+        {
+          "bytes": 7,
+          "kind": "compose-resource",
+          "name": "composeResources/app.generated.resources/values-fr-rCA/strings.commonMain.cvr",
+          "sha256": "2cb4b1431b84ec15d35ed83bb927e27e8967d75f4bcd9cc4b25c8d879ae23e18"
+        }
+      ],
+      "feature_selected_bytes": 29,
+      "lookup_api_mentions": {
+        "bundle": [],
+        "resource": [],
+        "service": []
+      },
+      "name": "app-1.0.jar",
+      "native_image_metadata": [
+        {
+          "bytes": 47,
+          "name": "META-INF/native-image/com.example/app/reachability-metadata.json",
+          "sha256": "cb32c7360ffe32112404d7f92b46d4513419162b93ea16893f5efba3de9a6a4e"
+        }
+      ],
+      "other_native": [],
+      "properties_families": [
+        {
+          "bytes": 5,
+          "family": "config/build_id",
+          "locales": [
+            ""
+          ]
+        },
+        {
+          "bytes": 34,
+          "family": "messages",
+          "locales": [
+            "",
+            "de",
+            "pt_BR"
+          ]
+        },
+        {
+          "bytes": 4,
+          "family": "odd/na|me`s",
+          "locales": [
+            ""
+          ]
+        }
+      ],
+      "services": [
+        {
+          "providers": [
+            "com.example.FirstImpl",
+            "com.example.SecondImpl"
+          ],
+          "service": "com.example.Spi"
+        }
+      ],
+      "sha256": "44be558d4750bd1e0aea23fcc5d0c91057682311bffd6d52cdcda44bf45c18fc"
+    },
+    {
+      "bytes": 376,
+      "compose_resource_groups": [],
+      "entries": 2,
+      "feature_selected": [
+        {
+          "binary": {
+            "archs": [
+              "arm64"
+            ],
+            "format": "elf"
+          },
+          "bytes": 32,
+          "kind": "native-library",
+          "name": "libskiko-linux-arm64.so",
+          "name_arch": "arm64",
+          "name_os": "linux",
+          "sha256": "a9ab0e3f184b086a69259260a046ef631c7dc5b83e5fffbec218db51ec844ad5"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "a9ab0e3f184b086a69259260a046ef631c7dc5b83e5fffbec218db51ec844ad5",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "libskiko-linux-arm64.so.sha256",
+          "name_arch": "arm64",
+          "name_os": "linux",
+          "sha256": "759c9303c6403725a36521b51c3fec94b86e27397d2a640a7a003c3e859593fd"
+        }
+      ],
+      "feature_selected_bytes": 96,
+      "lookup_api_mentions": {
+        "bundle": [],
+        "resource": [],
+        "service": []
+      },
+      "name": "skiko-awt-runtime-linux-arm64-9.9.9.jar",
+      "native_image_metadata": [],
+      "other_native": [],
+      "properties_families": [],
+      "services": [],
+      "sha256": "15e3f6f5e7d4ab8e5f3babad47ab79426bbbb016e83b18836d5ff89a25a0f6f5"
+    },
+    {
+      "bytes": 884,
+      "compose_resource_groups": [],
+      "entries": 5,
+      "feature_selected": [
+        {
+          "binary": {
+            "archs": [
+              "arm64"
+            ],
+            "format": "mach-o"
+          },
+          "bytes": 32,
+          "kind": "native-library",
+          "name": "libskiko-macos-arm64.dylib",
+          "name_arch": "arm64",
+          "name_os": "macos",
+          "sha256": "3494872239b72e19f0a15250ffac9f3e39b8c69a1624beee60bcfea495a5e331"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "3494872239b72e19f0a15250ffac9f3e39b8c69a1624beee60bcfea495a5e331",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "libskiko-macos-arm64.dylib.sha256",
+          "name_arch": "arm64",
+          "name_os": "macos",
+          "sha256": "c8ec1fa0f6c079fa69ef8b15cd258e03272d474581f34b54bf23a904cce8aea0"
+        },
+        {
+          "binary": {
+            "archs": [
+              "x64"
+            ],
+            "format": "mach-o"
+          },
+          "bytes": 32,
+          "kind": "native-library",
+          "name": "libskiko-macos-x64.dylib",
+          "name_arch": "x64",
+          "name_os": "macos",
+          "sha256": "7102c73655d6a49c0efefc128f58796d89a232c1ec09d758a6ff26bfa8a9d778"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+          "kind": "checksum",
+          "matches_library": false,
+          "name": "libskiko-macos-x64.dylib.sha256",
+          "name_arch": "x64",
+          "name_os": "macos",
+          "sha256": "60e05bd1b195af2f94112fa7197a5c88289058840ce7c6df9693756bc6250f55"
+        }
+      ],
+      "feature_selected_bytes": 192,
+      "lookup_api_mentions": {
+        "bundle": [],
+        "resource": [],
+        "service": []
+      },
+      "name": "skiko-awt-runtime-macos-arm64-9.9.9.jar",
+      "native_image_metadata": [],
+      "other_native": [],
+      "properties_families": [],
+      "services": [],
+      "sha256": "5675488dde54a2d1974c9884de4313c1cf50185deb9688f588800ccde8f6a0ce"
+    },
+    {
+      "bytes": 675,
+      "compose_resource_groups": [],
+      "entries": 4,
+      "feature_selected": [
+        {
+          "bytes": 17,
+          "kind": "icu-data",
+          "name": "icudtl.dat",
+          "sha256": "19ec9fc5822ce3cea110f2e6093cd031d6a3d03c4f691b66a68fbfdc3e3c3673"
+        },
+        {
+          "binary": {
+            "archs": [
+              "x64"
+            ],
+            "format": "pe"
+          },
+          "bytes": 88,
+          "kind": "native-library",
+          "name": "skiko-windows-x64.dll",
+          "name_arch": "x64",
+          "name_os": "windows",
+          "sha256": "b2f530b810fe5800d16824e9999c9fd543454bc71a6f2f8e757ef9d23ef849f4"
+        },
+        {
+          "bytes": 64,
+          "declared_sha256": "b2f530b810fe5800d16824e9999c9fd543454bc71a6f2f8e757ef9d23ef849f4",
+          "kind": "checksum",
+          "matches_library": true,
+          "name": "skiko-windows-x64.dll.sha256",
+          "name_arch": "x64",
+          "name_os": "windows",
+          "sha256": "4992b2769b6ad50ac02a9deda952b5313a31103244bf2f9f43dd7a39e053b573"
+        }
+      ],
+      "feature_selected_bytes": 169,
+      "lookup_api_mentions": {
+        "bundle": [],
+        "resource": [],
+        "service": []
+      },
+      "name": "skiko-awt-runtime-windows-x64-9.9.9.jar",
+      "native_image_metadata": [],
+      "other_native": [],
+      "properties_families": [],
+      "services": [],
+      "sha256": "6d7ad0ebf15f83ae15719376855280f367ac55cad6c44eb22995e7f2839c6cde"
+    }
+  ],
+  "schema": 1,
+  "totals": {
+    "feature_selected_bytes": 486,
+    "feature_selected_entries": 13,
+    "jars": 5,
+    "properties_families": 3,
+    "service_files": 1
+  }
+}

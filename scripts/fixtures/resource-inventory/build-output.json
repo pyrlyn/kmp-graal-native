@@ -1,0 +1,19 @@
+{
+  "general_info": {
+    "graalvm_version": "GraalVM CE fixture",
+    "java_version": "25"
+  },
+  "image_details": {
+    "code_area": {
+      "bytes": 300000
+    },
+    "image_heap": {
+      "bytes": 600000,
+      "resources": {
+        "bytes": 175500,
+        "count": 7
+      }
+    },
+    "total_bytes": 1000000
+  }
+}
