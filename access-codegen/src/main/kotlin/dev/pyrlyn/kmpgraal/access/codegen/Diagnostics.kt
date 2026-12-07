@@ -28,6 +28,7 @@ internal object Reason {
     const val AMBIGUOUS_DEFAULT = "ambiguous-default"
     const val SHADOWED_CALL = "shadowed-call"
     const val DUPLICATE_KEY = "duplicate-key"
+    const val NAME_CLASH = "name-clash"
     const val FACTORY_OWNER = "factory-owner"
     const val MISPLACED_EXCLUDE = "misplaced-exclude"
     const val KEEP_TARGET = "keep-target"

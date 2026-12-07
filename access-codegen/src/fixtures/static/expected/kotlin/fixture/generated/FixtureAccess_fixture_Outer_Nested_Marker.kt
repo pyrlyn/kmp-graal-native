@@ -3,53 +3,47 @@
 
 package fixture.generated
 
-import dev.pyrlyn.kmpgraal.access.ConstructorAccess
-import dev.pyrlyn.kmpgraal.access.FunctionAccess
-import dev.pyrlyn.kmpgraal.access.ParameterAccess
-import dev.pyrlyn.kmpgraal.access.PropertyAccess
-import dev.pyrlyn.kmpgraal.access.TypeAccess
-
-internal object FixtureAccess_fixture_Outer_Nested_Marker : TypeAccess<fixture.Outer.Nested.Marker> {
-    private val constructors: kotlin.collections.List<ConstructorAccess<fixture.Outer.Nested.Marker>> = java.util.List.of()
-    private val properties: kotlin.collections.List<PropertyAccess> = java.util.List.of(
-        object : PropertyAccess {
+internal object FixtureAccess_fixture_Outer_Nested_Marker : dev.pyrlyn.kmpgraal.access.TypeAccess<fixture.Outer.Nested.Marker> {
+    private val accessConstructors: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ConstructorAccess<fixture.Outer.Nested.Marker>> = java.util.List.of()
+    private val accessProperties: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.PropertyAccess> = java.util.List.of(
+        object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "hits"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.java
             override fun isNullable(): kotlin.Boolean = false
             override fun isWritable(): kotlin.Boolean = true
-            override fun get(receiver: kotlin.Any?): kotlin.Any? = (receiver as fixture.Outer.Nested.Marker).hits
-            override fun set(receiver: kotlin.Any?, value: kotlin.Any?) {
-                (receiver as fixture.Outer.Nested.Marker).hits = value as kotlin.Int
+            override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Outer.Nested.Marker).hits
+            override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
+                (accessReceiver as fixture.Outer.Nested.Marker).hits = accessValue as kotlin.Int
             }
         },
-        object : PropertyAccess {
+        object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "name"
             override fun type(): java.lang.Class<*> = kotlin.String::class.java
             override fun isNullable(): kotlin.Boolean = false
             override fun isWritable(): kotlin.Boolean = false
-            override fun get(receiver: kotlin.Any?): kotlin.Any? = (receiver as fixture.Outer.Nested.Marker).name
-            override fun set(receiver: kotlin.Any?, value: kotlin.Any?) {
+            override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Outer.Nested.Marker).name
+            override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("marker.name is not writable")
             }
         },
     )
-    private val functions: kotlin.collections.List<FunctionAccess> = java.util.List.of(
-        object : FunctionAccess {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
-                ParameterAccess("who", kotlin.String::class.java, false, false),
+    private val accessFunctions: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.FunctionAccess> = java.util.List.of(
+        object : dev.pyrlyn.kmpgraal.access.FunctionAccess {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of(
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("who", kotlin.String::class.java, false, false),
             )
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
             override fun name(): kotlin.String = "greet"
-            override fun invoke(receiver: kotlin.Any?, vararg arguments: kotlin.Any?): kotlin.Any? {
-                ParameterAccess.defaultMask(parameters, arguments)
-                return (receiver as fixture.Outer.Nested.Marker).greet(who = arguments[0] as kotlin.String)
+            override fun invoke(accessReceiver: kotlin.Any?, vararg accessArguments: kotlin.Any?): kotlin.Any? {
+                dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)
+                return (accessReceiver as fixture.Outer.Nested.Marker).greet(who = accessArguments[0] as kotlin.String)
             }
         },
     )
     override fun key(): kotlin.String = "marker"
     override fun type(): java.lang.Class<fixture.Outer.Nested.Marker> = fixture.Outer.Nested.Marker::class.java
     override fun objectInstance(): fixture.Outer.Nested.Marker? = fixture.Outer.Nested.Marker
-    override fun constructors(): kotlin.collections.List<ConstructorAccess<fixture.Outer.Nested.Marker>> = constructors
-    override fun properties(): kotlin.collections.List<PropertyAccess> = properties
-    override fun functions(): kotlin.collections.List<FunctionAccess> = functions
+    override fun constructors(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ConstructorAccess<fixture.Outer.Nested.Marker>> = accessConstructors
+    override fun properties(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.PropertyAccess> = accessProperties
+    override fun functions(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.FunctionAccess> = accessFunctions
 }

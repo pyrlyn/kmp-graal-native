@@ -122,9 +122,9 @@ For the registry `com.example.access.AppAccess`:
 - `AppAccess_<binary name with . and $ as _>.kt`: one internal adapter object per type.
 
 Generated code names your declarations by qualified name and calls them with **named arguments**
-and typed casts, for example `com.example.User(name = arguments[0] as kotlin.String)`. Kotlin
-itself therefore applies visibility, nullability and default values; the generator copies none of
-them. The sources contain no `Class.forName`, `java.lang.reflect`, `kotlin.reflect` or method
+and typed casts, for example `com.example.User(name = accessArguments[0] as kotlin.String)`.
+Kotlin itself therefore applies visibility, nullability and default values; the generator copies
+none of them. The sources contain no `Class.forName`, `java.lang.reflect`, `kotlin.reflect` or method
 handles, and the tests check the compiled class files for the same.
 
 ### Semantics that differ from reflection
@@ -148,6 +148,13 @@ Kotlin has no source form for "use the default if a flag is set", so the adapter
 typed call per subset of requested defaults and selects it from `ParameterAccess.DEFAULT`
 placeholders. A callable with `n` defaulted parameters gets `2^n` calls, which is why `n` is
 limited to 6.
+
+Kotlin looks up the first segment of a qualified name in an expression as a declaration before it
+takes it for a package, and has no syntax for "the root package". The generated files therefore
+import nothing, and every parameter and property they declare has the prefix `access`
+(`accessArguments`, `accessReceiver`, `accessTypes`, ...), so that packages such as `arguments` or
+`types` stay reachable. Names are escaped with backticks where needed, including the registry
+name and the adapter of a class such as `` `my-dto` ``.
 
 ## Supported shapes
 
@@ -195,6 +202,7 @@ left exactly as it was. Resolve a refusal by removing the annotation, or by putt
 | `ambiguous-default` | Leaving out defaults could resolve to another callable of that name, e.g. `f(a: String)` next to `f(a: String, b: Int = 0)`: Kotlin prefers the candidate that needs no default, and no source call pins the other one. A class and a top-level function of one name compete the same way, in both directions: `class Box(a: Int, b: String = "")` next to `fun Box(a: Int)`. Checked by parameter names, so it errs towards refusing. |
 | `shadowed-call` | The generated call finds a constructor before the annotated function, whatever the defaults: an `@AccessFactory` function of an object or companion next to a class of the same name nested in it, or a member function next to an inner class of the same name. |
 | `ambiguous-overload` | Two functions with one Kotlin name and one erasure, told apart only by `@JvmName`. |
+| `name-clash` | A root package named exactly like a declaration of the generated sources: the registry object, an adapter object, or one of the `access...` names. The package would be hidden in the generated code. |
 | `duplicate-key` | Two types with one key, two factories with one key and erasure, or two types needing one adapter class name. |
 | `expect-actual` | `expect`/`actual` declarations: default values live on the `expect` side. |
 | `not-callable` | `@Deprecated` with level `ERROR` or `HIDDEN`, or an API that requires opt-in. |

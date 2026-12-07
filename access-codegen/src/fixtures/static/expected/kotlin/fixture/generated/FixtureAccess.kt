@@ -3,13 +3,8 @@
 
 package fixture.generated
 
-import dev.pyrlyn.kmpgraal.access.AccessRegistry
-import dev.pyrlyn.kmpgraal.access.FactoryAccess
-import dev.pyrlyn.kmpgraal.access.ParameterAccess
-import dev.pyrlyn.kmpgraal.access.TypeAccess
-
-public object FixtureAccess : AccessRegistry {
-    private val types: kotlin.collections.List<TypeAccess<*>> = java.util.List.of(
+public object FixtureAccess : dev.pyrlyn.kmpgraal.access.AccessRegistry {
+    private val accessTypes: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.TypeAccess<*>> = java.util.List.of(
         FixtureAccess_fixture_Base,
         FixtureAccess_fixture_Color,
         FixtureAccess_fixture_Crate,
@@ -26,100 +21,100 @@ public object FixtureAccess : AccessRegistry {
         FixtureAccess_fixture_Shape,
         FixtureAccess_fixture_Outer_Nested_Marker,
     )
-    private val factories: kotlin.collections.List<FactoryAccess> = java.util.List.of(
-        object : FactoryAccess {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
-                ParameterAccess("name", kotlin.String::class.java, true, false),
+    private val accessFactories: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.FactoryAccess> = java.util.List.of(
+        object : dev.pyrlyn.kmpgraal.access.FactoryAccess {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of(
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("name", kotlin.String::class.java, true, false),
             )
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
             override fun key(): kotlin.String = "fixture.Catalog.named"
-            override fun create(vararg arguments: kotlin.Any?): kotlin.Any? {
-                ParameterAccess.defaultMask(parameters, arguments)
-                return fixture.Catalog.named(name = arguments[0] as kotlin.String?)
+            override fun create(vararg accessArguments: kotlin.Any?): kotlin.Any? {
+                dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)
+                return fixture.Catalog.named(name = accessArguments[0] as kotlin.String?)
             }
         },
-        object : FactoryAccess {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
-                ParameterAccess("label", kotlin.String::class.java, false, false),
-                ParameterAccess("sealed", kotlin.Boolean::class.java, false, true),
+        object : dev.pyrlyn.kmpgraal.access.FactoryAccess {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of(
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("label", kotlin.String::class.java, false, false),
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("sealed", kotlin.Boolean::class.java, false, true),
             )
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
             override fun key(): kotlin.String = "fixture.Crate"
-            override fun create(vararg arguments: kotlin.Any?): kotlin.Any? = when (ParameterAccess.defaultMask(parameters, arguments)) {
-                0 -> fixture.Crate(label = arguments[0] as kotlin.String, sealed = arguments[1] as kotlin.Boolean)
-                else -> fixture.Crate(label = arguments[0] as kotlin.String)
+            override fun create(vararg accessArguments: kotlin.Any?): kotlin.Any? = when (dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)) {
+                0 -> fixture.Crate(label = accessArguments[0] as kotlin.String, sealed = accessArguments[1] as kotlin.Boolean)
+                else -> fixture.Crate(label = accessArguments[0] as kotlin.String)
             }
         },
-        object : FactoryAccess {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
-                ParameterAccess("name", kotlin.String::class.java, false, false),
+        object : dev.pyrlyn.kmpgraal.access.FactoryAccess {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of(
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("name", kotlin.String::class.java, false, false),
             )
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
             override fun key(): kotlin.String = "fixture.Product.Companion.free"
-            override fun create(vararg arguments: kotlin.Any?): kotlin.Any? {
-                ParameterAccess.defaultMask(parameters, arguments)
-                return fixture.Product.Companion.free(name = arguments[0] as kotlin.String)
+            override fun create(vararg accessArguments: kotlin.Any?): kotlin.Any? {
+                dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)
+                return fixture.Product.Companion.free(name = accessArguments[0] as kotlin.String)
             }
         },
-        object : FactoryAccess {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
-                ParameterAccess("name", kotlin.String::class.java, false, false),
-                ParameterAccess("price", kotlin.Int::class.java, false, true),
+        object : dev.pyrlyn.kmpgraal.access.FactoryAccess {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of(
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("name", kotlin.String::class.java, false, false),
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("price", kotlin.Int::class.java, false, true),
             )
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
             override fun key(): kotlin.String = "fixture.Product.Companion.of"
-            override fun create(vararg arguments: kotlin.Any?): kotlin.Any? = when (ParameterAccess.defaultMask(parameters, arguments)) {
-                0 -> fixture.Product.Companion.of(name = arguments[0] as kotlin.String, price = arguments[1] as kotlin.Int)
-                else -> fixture.Product.Companion.of(name = arguments[0] as kotlin.String)
+            override fun create(vararg accessArguments: kotlin.Any?): kotlin.Any? = when (dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)) {
+                0 -> fixture.Product.Companion.of(name = accessArguments[0] as kotlin.String, price = accessArguments[1] as kotlin.Int)
+                else -> fixture.Product.Companion.of(name = accessArguments[0] as kotlin.String)
             }
         },
-        object : FactoryAccess {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of()
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
+        object : dev.pyrlyn.kmpgraal.access.FactoryAccess {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of()
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
             override fun key(): kotlin.String = "fixture.defaultProduct"
-            override fun create(vararg arguments: kotlin.Any?): kotlin.Any? {
-                ParameterAccess.defaultMask(parameters, arguments)
+            override fun create(vararg accessArguments: kotlin.Any?): kotlin.Any? {
+                dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)
                 return fixture.defaultProduct()
             }
         },
-        object : FactoryAccess {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
-                ParameterAccess("products", kotlin.collections.List::class.java, false, false),
+        object : dev.pyrlyn.kmpgraal.access.FactoryAccess {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of(
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("products", kotlin.collections.List::class.java, false, false),
             )
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
             override fun key(): kotlin.String = "fixture.hold"
-            override fun create(vararg arguments: kotlin.Any?): kotlin.Any? {
-                ParameterAccess.defaultMask(parameters, arguments)
-                return fixture.hold(products = arguments[0] as kotlin.collections.List<fixture.Product>)
+            override fun create(vararg accessArguments: kotlin.Any?): kotlin.Any? {
+                dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)
+                return fixture.hold(products = accessArguments[0] as kotlin.collections.List<fixture.Product>)
             }
         },
-        object : FactoryAccess {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
-                ParameterAccess("text", kotlin.String::class.java, false, false),
+        object : dev.pyrlyn.kmpgraal.access.FactoryAccess {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of(
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("text", kotlin.String::class.java, false, false),
             )
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
             override fun key(): kotlin.String = "product"
-            override fun create(vararg arguments: kotlin.Any?): kotlin.Any? {
-                ParameterAccess.defaultMask(parameters, arguments)
-                return fixture.Product.Companion.parse(text = arguments[0] as kotlin.String)
+            override fun create(vararg accessArguments: kotlin.Any?): kotlin.Any? {
+                dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)
+                return fixture.Product.Companion.parse(text = accessArguments[0] as kotlin.String)
             }
         },
-        object : FactoryAccess {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
-                ParameterAccess("name", kotlin.String::class.java, false, false),
-                ParameterAccess("price", kotlin.Int::class.java, false, false),
+        object : dev.pyrlyn.kmpgraal.access.FactoryAccess {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of(
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("name", kotlin.String::class.java, false, false),
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("price", kotlin.Int::class.java, false, false),
             )
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
             override fun key(): kotlin.String = "product"
-            override fun create(vararg arguments: kotlin.Any?): kotlin.Any? {
-                ParameterAccess.defaultMask(parameters, arguments)
-                return fixture.Product.Companion.parse(name = arguments[0] as kotlin.String, price = arguments[1] as kotlin.Int)
+            override fun create(vararg accessArguments: kotlin.Any?): kotlin.Any? {
+                dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)
+                return fixture.Product.Companion.parse(name = accessArguments[0] as kotlin.String, price = accessArguments[1] as kotlin.Int)
             }
         },
     )
     override fun schemaVersion(): kotlin.Int = 1
-    override fun types(): kotlin.collections.List<TypeAccess<*>> = types
-    override fun find(key: kotlin.String): TypeAccess<*>? = when (key) {
+    override fun types(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.TypeAccess<*>> = accessTypes
+    override fun find(accessKey: kotlin.String): dev.pyrlyn.kmpgraal.access.TypeAccess<*>? = when (accessKey) {
         "fixture.Base" -> FixtureAccess_fixture_Base
         "fixture.Color" -> FixtureAccess_fixture_Color
         "fixture.Crate" -> FixtureAccess_fixture_Crate
@@ -137,5 +132,5 @@ public object FixtureAccess : AccessRegistry {
         "marker" -> FixtureAccess_fixture_Outer_Nested_Marker
         else -> null
     }
-    override fun factories(): kotlin.collections.List<FactoryAccess> = factories
+    override fun factories(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.FactoryAccess> = accessFactories
 }

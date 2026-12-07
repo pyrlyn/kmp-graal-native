@@ -1,5 +1,6 @@
 package dev.pyrlyn.kmpgraal.access.codegen.fixture
 
+import dev.pyrlyn.kmpgraal.access.AccessRegistry
 import dev.pyrlyn.kmpgraal.access.ParameterAccess
 import dev.pyrlyn.kmpgraal.access.TypeAccess
 import fixture.Catalog
@@ -338,6 +339,28 @@ private fun kinds() {
     eq("1:2:k", keywords.function("fun", INT, STRING).invoke(keyword, 2, "k"))
 }
 
+/**
+ * Names that need care in generated source: a keyword as registry name, a class name that is no
+ * plain identifier, and root packages named like the adapters' own parameters and properties.
+ * That the sources compile is most of the proof; the calls show they reach the right declarations.
+ */
+private fun names() {
+    val registry: AccessRegistry = names.generated.`object`
+    eq(listOf("arguments.model.Scoped", "arguments.model.scoped-dto", "types.Registry"), registry.types().map { it.key() })
+    val scoped = registry.require("arguments.model.Scoped")
+    val instance = scoped.constructor(constructors.Part::class.java, properties.Part::class.java)
+        .newInstance(constructors.Part(), DEFAULT) as arguments.model.Scoped
+    eq("default", instance.property.name)
+    val join = scoped.function("join", functions.Part::class.java, receiver.Part::class.java, value.Part::class.java, key.Part::class.java)
+    eq("constructors+default+functions+receiver+value+key", join.invoke(instance, functions.Part(), receiver.Part(), value.Part(), key.Part()))
+    scoped.property("parameter").set(instance, parameters.Part())
+    eq("parameters", instance.parameter?.name)
+    val dto = registry.require("arguments.model.scoped-dto")
+    eq(7, (dto.constructor(INT).newInstance(7) as arguments.model.`scoped-dto`).id)
+    eq(true, registry.require("types.Registry").objectInstance() === types.Registry)
+    eq("made", (registry.factory("factories.make", STRING).create(DEFAULT) as constructors.Part).name)
+}
+
 /** A callable of the other kind with the same name must never be the one a generated call reaches. */
 private fun rivals() {
     val crate = type("fixture.Crate").constructor(INT, STRING)
@@ -552,8 +575,9 @@ private fun metadata() {
  */
 private fun generatedBytecode(classes: File) {
     val forbidden = listOf("java/lang/reflect/", "java/lang/invoke/", "kotlin/reflect/", "forName")
-    val generated = classes.resolve("fixture/generated").listFiles { file -> file.extension == "class" }!!.sortedBy { it.name }
-    eq(true, generated.size > 20)
+    val generated = listOf("fixture/generated", "names/generated")
+        .flatMap { classes.resolve(it).listFiles { file -> file.extension == "class" }!!.sortedBy { file -> file.name } }
+    eq(true, generated.size > 30)
     for (file in generated) {
         val text = String(file.readBytes(), Charsets.ISO_8859_1)
         for (token in forbidden) {
@@ -573,6 +597,7 @@ fun main(arguments: Array<String>) {
     factories()
     kinds()
     rivals()
+    names()
     reflectionParity()
     javaCaller()
     metadata()

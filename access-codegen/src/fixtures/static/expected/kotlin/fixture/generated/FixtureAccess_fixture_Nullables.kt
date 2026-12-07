@@ -3,149 +3,143 @@
 
 package fixture.generated
 
-import dev.pyrlyn.kmpgraal.access.ConstructorAccess
-import dev.pyrlyn.kmpgraal.access.FunctionAccess
-import dev.pyrlyn.kmpgraal.access.ParameterAccess
-import dev.pyrlyn.kmpgraal.access.PropertyAccess
-import dev.pyrlyn.kmpgraal.access.TypeAccess
-
-internal object FixtureAccess_fixture_Nullables : TypeAccess<fixture.Nullables> {
-    private val constructors: kotlin.collections.List<ConstructorAccess<fixture.Nullables>> = java.util.List.of(
-        object : ConstructorAccess<fixture.Nullables> {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
-                ParameterAccess("required", kotlin.String::class.java, false, false),
-                ParameterAccess("optional", kotlin.String::class.java, true, false),
-                ParameterAccess("boxed", kotlin.Int::class.javaObjectType, true, false),
-                ParameterAccess("primitive", kotlin.Long::class.java, false, false),
+internal object FixtureAccess_fixture_Nullables : dev.pyrlyn.kmpgraal.access.TypeAccess<fixture.Nullables> {
+    private val accessConstructors: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ConstructorAccess<fixture.Nullables>> = java.util.List.of(
+        object : dev.pyrlyn.kmpgraal.access.ConstructorAccess<fixture.Nullables> {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of(
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("required", kotlin.String::class.java, false, false),
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("optional", kotlin.String::class.java, true, false),
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("boxed", kotlin.Int::class.javaObjectType, true, false),
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("primitive", kotlin.Long::class.java, false, false),
             )
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
-            override fun newInstance(vararg arguments: kotlin.Any?): fixture.Nullables {
-                ParameterAccess.defaultMask(parameters, arguments)
-                return fixture.Nullables(required = arguments[0] as kotlin.String, optional = arguments[1] as kotlin.String?, boxed = arguments[2] as kotlin.Int?, primitive = arguments[3] as kotlin.Long)
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
+            override fun newInstance(vararg accessArguments: kotlin.Any?): fixture.Nullables {
+                dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)
+                return fixture.Nullables(required = accessArguments[0] as kotlin.String, optional = accessArguments[1] as kotlin.String?, boxed = accessArguments[2] as kotlin.Int?, primitive = accessArguments[3] as kotlin.Long)
             }
         },
     )
-    private val properties: kotlin.collections.List<PropertyAccess> = java.util.List.of(
-        object : PropertyAccess {
+    private val accessProperties: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.PropertyAccess> = java.util.List.of(
+        object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "boxed"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.javaObjectType
             override fun isNullable(): kotlin.Boolean = true
             override fun isWritable(): kotlin.Boolean = false
-            override fun get(receiver: kotlin.Any?): kotlin.Any? = (receiver as fixture.Nullables).boxed
-            override fun set(receiver: kotlin.Any?, value: kotlin.Any?) {
+            override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).boxed
+            override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Nullables.boxed is not writable")
             }
         },
-        object : PropertyAccess {
+        object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "locked"
             override fun type(): java.lang.Class<*> = kotlin.String::class.java
             override fun isNullable(): kotlin.Boolean = false
             override fun isWritable(): kotlin.Boolean = false
-            override fun get(receiver: kotlin.Any?): kotlin.Any? = (receiver as fixture.Nullables).locked
-            override fun set(receiver: kotlin.Any?, value: kotlin.Any?) {
+            override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).locked
+            override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Nullables.locked is not writable")
             }
         },
-        object : PropertyAccess {
+        object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "number"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.java
             override fun isNullable(): kotlin.Boolean = false
             override fun isWritable(): kotlin.Boolean = true
-            override fun get(receiver: kotlin.Any?): kotlin.Any? = (receiver as fixture.Nullables).number
-            override fun set(receiver: kotlin.Any?, value: kotlin.Any?) {
-                (receiver as fixture.Nullables).number = value as kotlin.Int
+            override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).number
+            override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
+                (accessReceiver as fixture.Nullables).number = accessValue as kotlin.Int
             }
         },
-        object : PropertyAccess {
+        object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "optional"
             override fun type(): java.lang.Class<*> = kotlin.String::class.java
             override fun isNullable(): kotlin.Boolean = true
             override fun isWritable(): kotlin.Boolean = false
-            override fun get(receiver: kotlin.Any?): kotlin.Any? = (receiver as fixture.Nullables).optional
-            override fun set(receiver: kotlin.Any?, value: kotlin.Any?) {
+            override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).optional
+            override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Nullables.optional is not writable")
             }
         },
-        object : PropertyAccess {
+        object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "primitive"
             override fun type(): java.lang.Class<*> = kotlin.Long::class.java
             override fun isNullable(): kotlin.Boolean = false
             override fun isWritable(): kotlin.Boolean = false
-            override fun get(receiver: kotlin.Any?): kotlin.Any? = (receiver as fixture.Nullables).primitive
-            override fun set(receiver: kotlin.Any?, value: kotlin.Any?) {
+            override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).primitive
+            override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Nullables.primitive is not writable")
             }
         },
-        object : PropertyAccess {
+        object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "required"
             override fun type(): java.lang.Class<*> = kotlin.String::class.java
             override fun isNullable(): kotlin.Boolean = false
             override fun isWritable(): kotlin.Boolean = false
-            override fun get(receiver: kotlin.Any?): kotlin.Any? = (receiver as fixture.Nullables).required
-            override fun set(receiver: kotlin.Any?, value: kotlin.Any?) {
+            override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).required
+            override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Nullables.required is not writable")
             }
         },
-        object : PropertyAccess {
+        object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "size"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.java
             override fun isNullable(): kotlin.Boolean = false
             override fun isWritable(): kotlin.Boolean = false
-            override fun get(receiver: kotlin.Any?): kotlin.Any? = (receiver as fixture.Nullables).size
-            override fun set(receiver: kotlin.Any?, value: kotlin.Any?) {
+            override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).size
+            override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Nullables.size is not writable")
             }
         },
-        object : PropertyAccess {
+        object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "text"
             override fun type(): java.lang.Class<*> = kotlin.String::class.java
             override fun isNullable(): kotlin.Boolean = true
             override fun isWritable(): kotlin.Boolean = true
-            override fun get(receiver: kotlin.Any?): kotlin.Any? = (receiver as fixture.Nullables).text
-            override fun set(receiver: kotlin.Any?, value: kotlin.Any?) {
-                (receiver as fixture.Nullables).text = value as kotlin.String?
+            override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Nullables).text
+            override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
+                (accessReceiver as fixture.Nullables).text = accessValue as kotlin.String?
             }
         },
     )
-    private val functions: kotlin.collections.List<FunctionAccess> = java.util.List.of(
-        object : FunctionAccess {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
-                ParameterAccess("value", kotlin.Any::class.java, true, false),
+    private val accessFunctions: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.FunctionAccess> = java.util.List.of(
+        object : dev.pyrlyn.kmpgraal.access.FunctionAccess {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of(
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("value", kotlin.Any::class.java, true, false),
             )
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
             override fun name(): kotlin.String = "echo"
-            override fun invoke(receiver: kotlin.Any?, vararg arguments: kotlin.Any?): kotlin.Any? {
-                ParameterAccess.defaultMask(parameters, arguments)
-                return (receiver as fixture.Nullables).echo(value = arguments[0])
+            override fun invoke(accessReceiver: kotlin.Any?, vararg accessArguments: kotlin.Any?): kotlin.Any? {
+                dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)
+                return (accessReceiver as fixture.Nullables).echo(value = accessArguments[0])
             }
         },
-        object : FunctionAccess {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
-                ParameterAccess("value", kotlin.String::class.java, true, false),
+        object : dev.pyrlyn.kmpgraal.access.FunctionAccess {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of(
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("value", kotlin.String::class.java, true, false),
             )
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
             override fun name(): kotlin.String = "length"
-            override fun invoke(receiver: kotlin.Any?, vararg arguments: kotlin.Any?): kotlin.Any? {
-                ParameterAccess.defaultMask(parameters, arguments)
-                return (receiver as fixture.Nullables).length(value = arguments[0] as kotlin.String?)
+            override fun invoke(accessReceiver: kotlin.Any?, vararg accessArguments: kotlin.Any?): kotlin.Any? {
+                dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)
+                return (accessReceiver as fixture.Nullables).length(value = accessArguments[0] as kotlin.String?)
             }
         },
-        object : FunctionAccess {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
-                ParameterAccess("value", kotlin.String::class.java, false, false),
+        object : dev.pyrlyn.kmpgraal.access.FunctionAccess {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of(
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("value", kotlin.String::class.java, false, false),
             )
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
             override fun name(): kotlin.String = "unlock"
-            override fun invoke(receiver: kotlin.Any?, vararg arguments: kotlin.Any?): kotlin.Any? {
-                ParameterAccess.defaultMask(parameters, arguments)
-                return (receiver as fixture.Nullables).unlock(value = arguments[0] as kotlin.String)
+            override fun invoke(accessReceiver: kotlin.Any?, vararg accessArguments: kotlin.Any?): kotlin.Any? {
+                dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)
+                return (accessReceiver as fixture.Nullables).unlock(value = accessArguments[0] as kotlin.String)
             }
         },
     )
     override fun key(): kotlin.String = "fixture.Nullables"
     override fun type(): java.lang.Class<fixture.Nullables> = fixture.Nullables::class.java
     override fun objectInstance(): fixture.Nullables? = null
-    override fun constructors(): kotlin.collections.List<ConstructorAccess<fixture.Nullables>> = constructors
-    override fun properties(): kotlin.collections.List<PropertyAccess> = properties
-    override fun functions(): kotlin.collections.List<FunctionAccess> = functions
+    override fun constructors(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ConstructorAccess<fixture.Nullables>> = accessConstructors
+    override fun properties(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.PropertyAccess> = accessProperties
+    override fun functions(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.FunctionAccess> = accessFunctions
 }

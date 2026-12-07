@@ -67,8 +67,24 @@ internal class AccessCodegenProcessor(private val environment: SymbolProcessorEn
                 )
             }
         }
+        // The first segment of a qualified name in an expression is looked up as a declaration
+        // before it is taken for a package.
+        val declared = renderer.declaredNames(analysis.types)
+        val references = analysis.types.flatMap { type ->
+            val callables = type.constructors + type.functions
+            listOf(type.source) + type.properties.map { it.type.classLiteral } + callables.flatMap { it.classLiterals() }
+        } + analysis.factories.flatMap { listOf(it.callee) + it.callable.classLiterals() }
+        for (root in references.map { it.substringBefore('.').removeSurrounding("`") }.filter { it in declared }.toSortedSet()) {
+            diagnostics.error(
+                Reason.NAME_CLASH, null, "package $root",
+                "the generated sources declare the name $root themselves, which hides the package in their code; " +
+                    "rename the package, or the registry if the name comes from $OPTION_REGISTRY",
+            )
+        }
         return value
     }
+
+    private fun CallableModel.classLiterals(): List<String> = parameters.map { it.type.classLiteral }
 
     private fun metadataDirectory(analysis: Analysis, diagnostics: Diagnostics): String? {
         if (analysis.keepRules.isEmpty()) return null

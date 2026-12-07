@@ -69,6 +69,8 @@ val codegenTest = tasks.register<JavaExec>("codegenTest") {
 val fixtureRunSources = sourceSets.create("fixtureRun") {
     kotlin.srcDir(fixtures.dir("static/input"))
     kotlin.srcDir(fixtures.dir("static/expected/kotlin"))
+    kotlin.srcDir(fixtures.dir("names/input"))
+    kotlin.srcDir(fixtures.dir("names/expected/kotlin"))
     kotlin.srcDir(fixtures.dir("metadata/input"))
     resources.srcDir(fixtures.dir("metadata/expected/resources"))
 }

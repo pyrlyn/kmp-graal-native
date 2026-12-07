@@ -3,67 +3,61 @@
 
 package fixture.generated
 
-import dev.pyrlyn.kmpgraal.access.ConstructorAccess
-import dev.pyrlyn.kmpgraal.access.FunctionAccess
-import dev.pyrlyn.kmpgraal.access.ParameterAccess
-import dev.pyrlyn.kmpgraal.access.PropertyAccess
-import dev.pyrlyn.kmpgraal.access.TypeAccess
-
-internal object FixtureAccess_fixture_Keywords : TypeAccess<fixture.Keywords> {
-    private val constructors: kotlin.collections.List<ConstructorAccess<fixture.Keywords>> = java.util.List.of(
-        object : ConstructorAccess<fixture.Keywords> {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
-                ParameterAccess("in", kotlin.Int::class.java, false, false),
+internal object FixtureAccess_fixture_Keywords : dev.pyrlyn.kmpgraal.access.TypeAccess<fixture.Keywords> {
+    private val accessConstructors: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ConstructorAccess<fixture.Keywords>> = java.util.List.of(
+        object : dev.pyrlyn.kmpgraal.access.ConstructorAccess<fixture.Keywords> {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of(
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("in", kotlin.Int::class.java, false, false),
             )
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
-            override fun newInstance(vararg arguments: kotlin.Any?): fixture.Keywords {
-                ParameterAccess.defaultMask(parameters, arguments)
-                return fixture.Keywords(`in` = arguments[0] as kotlin.Int)
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
+            override fun newInstance(vararg accessArguments: kotlin.Any?): fixture.Keywords {
+                dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)
+                return fixture.Keywords(`in` = accessArguments[0] as kotlin.Int)
             }
         },
     )
-    private val properties: kotlin.collections.List<PropertyAccess> = java.util.List.of(
-        object : PropertyAccess {
+    private val accessProperties: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.PropertyAccess> = java.util.List.of(
+        object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "in"
             override fun type(): java.lang.Class<*> = kotlin.Int::class.java
             override fun isNullable(): kotlin.Boolean = false
             override fun isWritable(): kotlin.Boolean = false
-            override fun get(receiver: kotlin.Any?): kotlin.Any? = (receiver as fixture.Keywords).`in`
-            override fun set(receiver: kotlin.Any?, value: kotlin.Any?) {
+            override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Keywords).`in`
+            override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
                 throw java.lang.UnsupportedOperationException("fixture.Keywords.in is not writable")
             }
         },
-        object : PropertyAccess {
+        object : dev.pyrlyn.kmpgraal.access.PropertyAccess {
             override fun name(): kotlin.String = "object"
             override fun type(): java.lang.Class<*> = kotlin.String::class.java
             override fun isNullable(): kotlin.Boolean = false
             override fun isWritable(): kotlin.Boolean = true
-            override fun get(receiver: kotlin.Any?): kotlin.Any? = (receiver as fixture.Keywords).`object`
-            override fun set(receiver: kotlin.Any?, value: kotlin.Any?) {
-                (receiver as fixture.Keywords).`object` = value as kotlin.String
+            override fun get(accessReceiver: kotlin.Any?): kotlin.Any? = (accessReceiver as fixture.Keywords).`object`
+            override fun set(accessReceiver: kotlin.Any?, accessValue: kotlin.Any?) {
+                (accessReceiver as fixture.Keywords).`object` = accessValue as kotlin.String
             }
         },
     )
-    private val functions: kotlin.collections.List<FunctionAccess> = java.util.List.of(
-        object : FunctionAccess {
-            private val parameters: kotlin.collections.List<ParameterAccess> = java.util.List.of(
-                ParameterAccess("val", kotlin.Int::class.java, false, true),
-                ParameterAccess("class", kotlin.String::class.java, false, true),
+    private val accessFunctions: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.FunctionAccess> = java.util.List.of(
+        object : dev.pyrlyn.kmpgraal.access.FunctionAccess {
+            private val accessParameters: kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = java.util.List.of(
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("val", kotlin.Int::class.java, false, true),
+                dev.pyrlyn.kmpgraal.access.ParameterAccess("class", kotlin.String::class.java, false, true),
             )
-            override fun parameters(): kotlin.collections.List<ParameterAccess> = parameters
+            override fun parameters(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> = accessParameters
             override fun name(): kotlin.String = "fun"
-            override fun invoke(receiver: kotlin.Any?, vararg arguments: kotlin.Any?): kotlin.Any? = when (ParameterAccess.defaultMask(parameters, arguments)) {
-                0 -> (receiver as fixture.Keywords).`fun`(`val` = arguments[0] as kotlin.Int, `class` = arguments[1] as kotlin.String)
-                1 -> (receiver as fixture.Keywords).`fun`(`class` = arguments[1] as kotlin.String)
-                2 -> (receiver as fixture.Keywords).`fun`(`val` = arguments[0] as kotlin.Int)
-                else -> (receiver as fixture.Keywords).`fun`()
+            override fun invoke(accessReceiver: kotlin.Any?, vararg accessArguments: kotlin.Any?): kotlin.Any? = when (dev.pyrlyn.kmpgraal.access.ParameterAccess.defaultMask(accessParameters, accessArguments)) {
+                0 -> (accessReceiver as fixture.Keywords).`fun`(`val` = accessArguments[0] as kotlin.Int, `class` = accessArguments[1] as kotlin.String)
+                1 -> (accessReceiver as fixture.Keywords).`fun`(`class` = accessArguments[1] as kotlin.String)
+                2 -> (accessReceiver as fixture.Keywords).`fun`(`val` = accessArguments[0] as kotlin.Int)
+                else -> (accessReceiver as fixture.Keywords).`fun`()
             }
         },
     )
     override fun key(): kotlin.String = "fixture.Keywords"
     override fun type(): java.lang.Class<fixture.Keywords> = fixture.Keywords::class.java
     override fun objectInstance(): fixture.Keywords? = null
-    override fun constructors(): kotlin.collections.List<ConstructorAccess<fixture.Keywords>> = constructors
-    override fun properties(): kotlin.collections.List<PropertyAccess> = properties
-    override fun functions(): kotlin.collections.List<FunctionAccess> = functions
+    override fun constructors(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.ConstructorAccess<fixture.Keywords>> = accessConstructors
+    override fun properties(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.PropertyAccess> = accessProperties
+    override fun functions(): kotlin.collections.List<dev.pyrlyn.kmpgraal.access.FunctionAccess> = accessFunctions
 }
