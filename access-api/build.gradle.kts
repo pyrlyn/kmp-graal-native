@@ -14,6 +14,7 @@ val apiTestSources = sourceSets.create("apiTest") {
     compileClasspath += sourceSets.main.get().output
     runtimeClasspath += sourceSets.main.get().output
 }
+configurations[apiTestSources.implementationConfigurationName].extendsFrom(configurations.implementation.get())
 val apiTest = tasks.register<JavaExec>("apiTest") {
     dependsOn(apiTestSources.classesTaskName)
     classpath = apiTestSources.runtimeClasspath
