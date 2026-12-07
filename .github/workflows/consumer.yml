@@ -18,5 +18,5 @@ jobs:
           java-version: '21'
       - name: Fetch exact GraalVM CE on ephemeral runner
         uses: ./.github/actions/setup-graalvm
-      - name: Compile Gradle plugin, run JVM and real Native Image consumers
+      - name: Compile Gradle plugin, run JVM and strict Native Image consumers with and without access adapter
         run: scripts/consumer-smoke.sh native
