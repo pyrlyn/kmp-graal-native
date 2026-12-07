@@ -170,17 +170,17 @@ public static final java.lang.Object DEFAULT;
 descriptor: Ljava/lang/Object;
 public dev.pyrlyn.kmpgraal.access.ParameterAccess(java.lang.String, java.lang.Class<?>, boolean, boolean);
 descriptor: (Ljava/lang/String;Ljava/lang/Class;ZZ)V
-public java.lang.String name();
+public final java.lang.String name();
 descriptor: ()Ljava/lang/String;
-public java.lang.Class<?> type();
+public final java.lang.Class<?> type();
 descriptor: ()Ljava/lang/Class;
-public boolean isNullable();
+public final boolean isNullable();
 descriptor: ()Z
-public boolean isOptional();
+public final boolean isOptional();
 descriptor: ()Z
-public static boolean matches(java.util.List<dev.pyrlyn.kmpgraal.access.ParameterAccess>, java.lang.Class<?>...);
+public static final boolean matches(java.util.List<dev.pyrlyn.kmpgraal.access.ParameterAccess>, java.lang.Class<?>...);
 descriptor: (Ljava/util/List;[Ljava/lang/Class;)Z
-public static int defaultMask(java.util.List<dev.pyrlyn.kmpgraal.access.ParameterAccess>, java.lang.Object[]);
+public static final int defaultMask(java.util.List<dev.pyrlyn.kmpgraal.access.ParameterAccess>, java.lang.Object[]);
 descriptor: (Ljava/util/List;[Ljava/lang/Object;)I
 }
 

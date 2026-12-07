@@ -16,9 +16,6 @@ internal fun describe(name: String, types: Array<out Class<*>?>): String {
     return text.append(')').toString()
 }
 
-// The members are `open` only to keep the JVM descriptor baseline of the Java version unchanged:
-// Kotlin would add the `final` flag to each of them, which javap prints, and in a final class it
-// has no other effect.
 /**
  * One declared parameter of a generated constructor, function or factory adapter. Instances are
  * created by generated code.
@@ -28,7 +25,6 @@ internal fun describe(name: String, types: Array<out Class<*>?>): String {
  * @param nullable whether the declared Kotlin type accepts `null`
  * @param optional whether the source declares a default value
  */
-@Suppress("NON_FINAL_MEMBER_IN_FINAL_CLASS")
 class ParameterAccess(name: String, type: Class<*>, nullable: Boolean, optional: Boolean) {
     private val name: String = Objects.requireNonNull(name, "name")
     private val type: Class<*> = Objects.requireNonNull(type, "type")
@@ -38,22 +34,21 @@ class ParameterAccess(name: String, type: Class<*>, nullable: Boolean, optional:
      *
      * @return the name
      */
-    open fun name(): String = name
+    fun name(): String = name
 
     /**
      * Erased JVM parameter class; a primitive class for a non-null Kotlin primitive.
      *
      * @return the erased class
      */
-    open fun type(): Class<*> = type
+    fun type(): Class<*> = type
 
     /** Whether the declared Kotlin type accepts `null`; true for a nullable parameter. */
-    open val isNullable: Boolean = nullable
+    val isNullable: Boolean = nullable
 
     /** Whether the source declares a default value, so [DEFAULT] is accepted. */
-    open val isOptional: Boolean = optional
+    val isOptional: Boolean = optional
 
-    @Suppress("NON_FINAL_MEMBER_IN_OBJECT")
     companion object {
         /**
          * Placeholder argument: pass it for an [optional][isOptional] parameter to get the
@@ -72,7 +67,7 @@ class ParameterAccess(name: String, type: Class<*>, nullable: Boolean, optional:
          * @return true when every class is identical
          */
         @JvmStatic
-        open fun matches(parameters: List<ParameterAccess>, vararg types: Class<*>): Boolean {
+        fun matches(parameters: List<ParameterAccess>, vararg types: Class<*>): Boolean {
             Objects.requireNonNull(types, "types")
             if (parameters.size != types.size) return false
             for (index in types.indices) {
@@ -94,7 +89,7 @@ class ParameterAccess(name: String, type: Class<*>, nullable: Boolean, optional:
          * @throws NullPointerException on `null` for a non-nullable parameter
          */
         @JvmStatic
-        open fun defaultMask(parameters: List<ParameterAccess>, arguments: Array<out Any?>): Int {
+        fun defaultMask(parameters: List<ParameterAccess>, arguments: Array<out Any?>): Int {
             Objects.requireNonNull(arguments, "arguments")
             if (parameters.size != arguments.size) {
                 throw IllegalArgumentException("Expected ${parameters.size} arguments, got ${arguments.size}")
