@@ -138,8 +138,9 @@ def main():
     require(not any(e.endswith(".class") or "original-macos-arm64-trace" in e for e in metadata),
             "Compiled classes or historical evidence leaked into metadata jar")
     require(f"META-INF/gradle-plugins/{PLUGIN_ID}.properties" in plugin, "Plugin descriptor missing")
-    # The annotation/contract artifact is what applications ship; it must stay dependency-free.
-    require(not access_deps, "Unexpected access-api runtime dependency")
+    # The annotation/contract artifact is what applications ship; Kotlin's stdlib is its only dependency.
+    require(access_deps == {("org.jetbrains.kotlin", "kotlin-stdlib", KOTLIN_VERSION)},
+            f"Unexpected access-api runtime dependencies: {sorted(access_deps)}")
     require("dev/pyrlyn/kmpgraal/access/AccessRegistry.class" in access, "Access API missing")
     require(not any(e.startswith("META-INF/native-image/") for e in access), "Metadata leaked into access-api")
     # The processor is build-time only: exactly the Kotlin stdlib and the KSP API, nothing bundled.

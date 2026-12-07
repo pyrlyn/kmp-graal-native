@@ -1,8 +1,12 @@
-plugins { `java-library`; `maven-publish` }
+plugins {
+    alias(libs.plugins.kotlinJvm)
+    `java-library`
+    `maven-publish`
+}
 group = "io.github.pyrlyn"
 version = libs.versions.kmpGraalNative.get()
+kotlin { jvmToolchain(21) }
 java {
-    toolchain { languageVersion.set(JavaLanguageVersion.of(21)) }
     withSourcesJar()
     withJavadocJar()
 }
