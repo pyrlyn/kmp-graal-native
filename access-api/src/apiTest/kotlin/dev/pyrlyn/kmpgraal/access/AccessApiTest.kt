@@ -52,10 +52,10 @@ object AccessApiTest {
     private fun parameters() {
         eq("name", NAME.name())
         eq(String::class.java, NAME.type())
-        eq(false, NAME.isNullable())
-        eq(false, NAME.isOptional())
-        eq(true, NICK.isNullable())
-        eq(true, AGE.isOptional())
+        eq(false, NAME.isNullable)
+        eq(false, NAME.isOptional)
+        eq(true, NICK.isNullable)
+        eq(true, AGE.isOptional)
         eq("ParameterAccess.DEFAULT", ParameterAccess.DEFAULT.toString())
         val constructor = ParameterAccess::class.java.getConstructor(String::class.java, Class::class.java, BOOLEAN, BOOLEAN)
         fails(NullPointerException::class.java, "name") {
@@ -102,7 +102,7 @@ object AccessApiTest {
         val defaultMask = ParameterAccess::class.java.getMethod("defaultMask", List::class.java, Array<Any>::class.java)
         fails(NullPointerException::class.java, "arguments") { asJavaCaller { defaultMask.invoke(null, USER, null) } }
 
-        val optional = List(ParameterAccess.MAX_OPTIONAL + 1) { index -> ParameterAccess("p$index", Int::class.java, false, true) }
+        val optional = List(MAX_OPTIONAL + 1) { index -> ParameterAccess("p$index", Int::class.java, false, true) }
         val defaults = Array<Any?>(optional.size) { keep }
         eq(63, ParameterAccess.defaultMask(optional.subList(0, 6), arrayOf<Any?>(keep, keep, keep, keep, keep, keep)))
         fails(IllegalArgumentException::class.java, "More optional parameters than a default mask holds") {

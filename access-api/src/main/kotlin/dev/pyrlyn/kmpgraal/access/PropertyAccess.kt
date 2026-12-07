@@ -1,13 +1,13 @@
-package dev.pyrlyn.kmpgraal.access;
+package dev.pyrlyn.kmpgraal.access
 
 /** Generated typed read, and write where the source allows it, of one public declared property. */
-public interface PropertyAccess {
+interface PropertyAccess {
     /**
      * Kotlin property name.
      *
      * @return the name
      */
-    String name();
+    fun name(): String
 
     /**
      * Erased JVM class the getter of the property returns: a primitive class for a non-null Kotlin
@@ -16,21 +16,21 @@ public interface PropertyAccess {
      *
      * @return the erased class
      */
-    Class<?> type();
+    fun type(): Class<*>
 
     /**
-     * Whether the declared Kotlin type accepts {@code null}.
+     * Whether the declared Kotlin type accepts `null`.
      *
      * @return true for a nullable property
      */
-    boolean isNullable();
+    fun isNullable(): Boolean
 
     /**
-     * Whether the property is a {@code var} with a public setter.
+     * Whether the property is a `var` with a public setter.
      *
-     * @return true when {@link #set} is supported
+     * @return true when [set] is supported
      */
-    boolean isWritable();
+    fun isWritable(): Boolean
 
     /**
      * Reads the property through its getter.
@@ -39,17 +39,17 @@ public interface PropertyAccess {
      * @return the property value
      * @throws ClassCastException when the receiver has the wrong type
      */
-    Object get(Object receiver);
+    fun get(receiver: Any?): Any?
 
     /**
      * Writes the property through its setter.
      *
      * @param receiver an instance of the declaring type
      * @param value the new value
-     * @throws UnsupportedOperationException when the property is not {@linkplain #isWritable()
-     *     writable}; visibility of a non-public setter is never widened
-     * @throws NullPointerException on {@code null} for a non-nullable property
+     * @throws UnsupportedOperationException when the property is not [writable][isWritable];
+     *     visibility of a non-public setter is never widened
+     * @throws NullPointerException on `null` for a non-nullable property
      * @throws ClassCastException when the receiver or value has the wrong type
      */
-    void set(Object receiver, Object value);
+    fun set(receiver: Any?, value: Any?)
 }
