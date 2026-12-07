@@ -1,0 +1,3982 @@
+{
+ "definitions": {
+  "aggregation": "median, min and max over the builds of one workload and mode; UNKNOWN values are left out and n says how many values were used.",
+  "builder_peak_rss_bytes": "resource_usage.memory.peak_rss_bytes of the Native Image build output JSON; the builder is not a child of the Gradle client, so it cannot be measured from outside.",
+  "cold": "Before the build, the directories build, .gradle, .kotlin of every Gradle build and project the workload uses are deleted; Gradle runs with --no-daemon and --no-build-cache. The Gradle user home (wrapper distribution, dependency and transform caches) and the operating system file cache are kept, so no download time is included. Wall time covers configuration, compilation of every included build and the Native Image step.",
+  "counts": "analysis_results and image_details counters of the build output JSON.",
+  "distribution_bytes": "Sum of all file sizes in the nativeCompile output directory (executable plus sidecar libraries). build-artifacts.json is written only because this script asks for it and is excluded.",
+  "environment": "host.os is the kernel name Python reports (Darwin is macOS); host.os_version is the macOS product version, the Linux distribution and kernel, or the Windows build. toolchain values come from the version catalog, the Gradle wrapper, native-image --version, the build output JSON and, for Skiko, the jar name on the image class path. source is the commit the builds ran on; dirty ignores the evidence directory itself.",
+  "executable_bytes": "File size of the executable.",
+  "gradle_wall_secs": "Wall-clock seconds of the whole Gradle invocation, measured by this script.",
+  "limitations": "Offscreen rendering is not a GUI check: no window, input, focus or accessibility path is exercised, and macOS GUI behaviour is not covered (issue #6). Numbers describe one host and one dependency tuple and are not a prediction for any other.",
+  "native_image_total_secs": "resource_usage.total_secs of the Native Image build output JSON.",
+  "origin": "For a class found on the image class path: the first class-path entry that contains it. Otherwise the module the code breakdown report assigns to its package, else UNKNOWN.",
+  "root_kind": "The call tree report states a parsing reason per analysis root. JNI, reflection and entry point are assigned only when the reason names JNIAccessFeature, ReflectionDataBuilder or CEntryPointCallStubSupport; a bare 'root method' proves no cause and is counted as UNKNOWN; every other reason is grouped by its form only and listed as the report words it.",
+  "run": "The executable runs its fixed workload several times per build; run_wall_secs and run_peak_rss_bytes are first reduced to the median of those runs, then aggregated across builds. first_run_wall_secs is the first of them: the first start of a freshly linked executable, which includes whatever the operating system does once per new binary. Peak RSS is ru_maxrss of the child (wait4); it is UNKNOWN where the platform has no wait4.",
+  "sections": "Section and segment sizes are read from the executable's own Mach-O, ELF or PE headers; file_bytes is the size occupied in the file, vm_bytes the size when loaded.",
+  "sidecar_bytes": "distribution_bytes minus executable_bytes.",
+  "size_split": "code_area_bytes, image_heap_bytes and embedded_resources_bytes come from image_details of the build output JSON; embedded resources are part of the image heap; other_bytes is image_details.total_bytes minus code area minus image heap.",
+  "top_level_package": "First two segments of a class's package name.",
+  "warm": "Runs directly after its matched cold build with nothing deleted: Gradle runs with --no-daemon and --rerun on the nativeCompile task only, so bytecode is up to date and only the Native Image step is re-executed. Wall time still includes Gradle start-up and configuration."
+ },
+ "environment": {
+  "host": {
+   "arch": "arm64",
+   "cpu": "Apple M3 Max",
+   "logical_cores": 16,
+   "memory_bytes": 68719476736,
+   "os": "Darwin",
+   "os_version": "27.0.1"
+  },
+  "source": {
+   "commit": "0de34357d764fe58a6226b4787329940c51db142",
+   "dirty": false
+  },
+  "toolchain": {
+   "compose": "1.12.2",
+   "graalvm_version": "GraalVM CE 25.4.4.1.1+1.1",
+   "gradle": "9.8.2",
+   "java_version": "25.0.4.1.1+1",
+   "kotlin": "2.4.21",
+   "native_build_tools": "1.1.17",
+   "native_image": "native-image 25.0.4.1.1 2026-08-18",
+   "skiko": "0.150.2",
+   "vendor_version": "GraalVM CE 25.4.4.1.1+1.1"
+  }
+ },
+ "inventory": "UNKNOWN",
+ "samples": [
+  {
+   "build": {
+    "build_output": {
+     "analysis_results": {
+      "fields": {
+       "jni": 186,
+       "reachable": 25245,
+       "reflection": 4442,
+       "total": 41273
+      },
+      "methods": {
+       "foreign_downcalls": 0,
+       "foreign_upcalls": 0,
+       "jni": 147,
+       "reachable": 69987,
+       "reflection": 1624,
+       "total": 96591
+      },
+      "types": {
+       "jni": 169,
+       "reachable": 14953,
+       "reflection": 2059,
+       "total": 16940
+      }
+     },
+     "general_info": {
+      "c_compiler": "cc (apple, arm64, 21.0.0)",
+      "garbage_collector": "Serial GC",
+      "graal_compiler": {
+       "march": "armv8.1-a",
+       "optimization_level": "2"
+      },
+      "graalvm_version": "GraalVM CE 25.4.4.1.1+1.1",
+      "java_version": "25.0.4.1.1+1",
+      "name": "chat-native-Odefault",
+      "vendor_version": "GraalVM CE 25.4.4.1.1+1.1"
+     },
+     "image_details": {
+      "code_area": {
+       "bytes": 23280064,
+       "compilation_units": 41360
+      },
+      "image_heap": {
+       "bytes": 51642368,
+       "objects": {
+        "count": 395501
+       },
+       "resources": {
+        "bytes": 22387768,
+        "count": 15
+       }
+      },
+      "total_bytes": 75773240
+     },
+     "resource_usage": {
+      "cpu": {
+       "load": 7.172288050085096,
+       "parallelism": 16,
+       "total_cores": 16
+      },
+      "garbage_collection": {
+       "count": 350,
+       "max_heap": 24435490816,
+       "total_secs": 3.348
+      },
+      "memory": {
+       "peak_rss_bytes": 3103031296,
+       "system_total": 68719476736
+      },
+      "total_secs": 48.50464625
+     }
+    },
+    "classpath": [
+     "native-image/build/libs/nativeImage.jar",
+     "sample/desktopApp/build/libs/desktopApp-jvm.jar",
+     "sample/shared/build/libs/shared-desktop-1.0-SNAPSHOT.jar",
+     "desktop-jvm-1.12.2.jar",
+     "material-desktop-1.12.2.jar",
+     "library-desktop-1.12.2.jar",
+     "animation-core-desktop-1.12.2.jar",
+     "material-ripple-desktop-1.12.2.jar",
+     "animation-desktop-1.12.2.jar",
+     "foundation-layout-desktop-1.12.2.jar",
+     "foundation-desktop-1.12.2.jar",
+     "material-icons-core-desktop-1.7.3.jar",
+     "ui-unit-desktop-1.12.2.jar",
+     "ui-graphics-desktop-1.12.2.jar",
+     "ui-geometry-desktop-1.12.2.jar",
+     "ui-util-desktop-1.12.2.jar",
+     "ui-text-desktop-1.12.2.jar",
+     "ui-tooling-preview-desktop-1.12.2.jar",
+     "ui-desktop-1.12.2.jar",
+     "kotlinx-datetime-jvm-0.5.0.jar",
+     "skiko-awt-runtime-macos-arm64-0.150.2.jar",
+     "skiko-awt-0.150.2.jar",
+     "lifecycle-viewmodel-desktop-2.11.0.jar",
+     "lifecycle-runtime-compose-desktop-2.11.0.jar",
+     "lifecycle-runtime-desktop-2.11.0.jar",
+     "savedstate-compose-desktop-1.3.6.jar",
+     "savedstate-compose-desktop-1.4.0.jar",
+     "savedstate-desktop-1.4.0.jar",
+     "lifecycle-common-jvm-2.11.0.jar",
+     "lifecycle-viewmodel-savedstate-desktop-2.11.0.jar",
+     "lifecycle-viewmodel-compose-desktop-2.11.0.jar",
+     "navigationevent-compose-desktop-1.1.0.jar",
+     "navigationevent-desktop-1.1.1.jar",
+     "navigationevent-compose-desktop-1.1.1.jar",
+     "runtime-annotation-jvm-1.12.1.jar",
+     "runtime-desktop-1.12.1.jar",
+     "runtime-retain-desktop-1.12.1.jar",
+     "runtime-saveable-desktop-1.12.1.jar",
+     "runtime-saveable-desktop-1.12.2.jar",
+     "lifecycle-runtime-compose-desktop-2.9.6.jar",
+     "runtime-desktop-1.12.2.jar",
+     "atomicfu-jvm-0.28.0.jar",
+     "kotlinx-coroutines-core-jvm-1.9.0.jar",
+     "collection-jvm-1.5.0.jar",
+     "core-common-2.2.0.jar",
+     "annotation-jvm-1.9.1.jar",
+     "kotlinx-serialization-core-jvm-1.7.3.jar",
+     "kotlin-stdlib-2.4.21.jar",
+     "compose-feature/build/libs/compose-feature-0.1.0-SNAPSHOT.jar",
+     "compose-macos-arm64-metadata/build/libs/compose-macos-arm64-metadata-0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2.jar",
+     "annotations-23.0.0.jar",
+     "jbr-api-1.9.0.jar",
+     "jspecify-1.0.0.jar",
+     "native-image/build/kmpGraalNative/plan/generated"
+    ],
+    "gradle_wall_secs": 71.173,
+    "user_options": [
+     "-H:+UnlockExperimentalVMOptions@user",
+     "-H:BuildOutputJSONFile@user=<sample-dir>/build-output.json",
+     "-H:+GenerateBuildArtifactsFile@user",
+     "-H:-UnlockExperimentalVMOptions@user",
+     "-H:Name@user+api=chat-native-Odefault",
+     "-H:ConfigurationFileDirectories@user=native-image/build/native/generated/generateResourcesConfigFile,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib/2.5.0-Beta1,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains/annotations/21.0.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib-common/1.5.31,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jspecify/jspecify/1.0.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.9.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/atomicfu-jvm/0.19.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/kotlinx-datetime-jvm/0.7.1",
+     "-H:ThrowMissingRegistrationErrors@user+api=",
+     "-H:Features@user+api=kmpgraal.KmpComposeFeature",
+     "-H:+UnlockExperimentalVMOptions@user",
+     "-H:+ReportExceptionStackTraces@user",
+     "-H:FallbackThreshold@user+api=0",
+     "-H:-UnlockExperimentalVMOptions@user",
+     "-H:Class@explicit main-class=kmpgraal.LauncherKt"
+    ]
+   },
+   "definition": {
+    "cleaned_before_cold": [
+     "sample/{build,.gradle,.kotlin}",
+     "sample/shared/{build,.gradle,.kotlin}",
+     "sample/desktopApp/{build,.gradle,.kotlin}",
+     "sample/androidApp/{build,.gradle,.kotlin}",
+     "sample/jsApp/{build,.gradle,.kotlin}",
+     "native-image/{build,.gradle,.kotlin}",
+     "compose-feature/{build,.gradle,.kotlin}",
+     "compose-macos-arm64-metadata/{build,.gradle,.kotlin}"
+    ],
+    "description": "Compose chat sample, strict metadata, offscreen render only (sample :nativeImage); not a GUI check",
+    "executable": "chat-native-Odefault",
+    "gradle": {
+     "cold": "sample/gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -PniOpt=default -PstrictMetadata=true -PreachabilityMode=optimized --no-build-cache :nativeImage:nativeCompile",
+     "warm": "sample/gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -PniOpt=default -PstrictMetadata=true -PreachabilityMode=optimized :nativeImage:nativeCompile --rerun"
+    },
+    "gradle_working_directory": "sample",
+    "native_image_options": "--verbose -H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=<sample-dir>/build-output.json -H:+GenerateBuildArtifactsFile -H:-UnlockExperimentalVMOptions",
+    "output_directory": "native-image/build/native/nativeCompile",
+    "run": "chat-native-Odefault -XX:MissingRegistrationReportingMode=Exit render <render-dir>",
+    "run_check": "exit 0 and exactly the 16 expected PNG files in <render-dir>"
+   },
+   "distribution": {
+    "bytes": 80722616,
+    "files": [
+     {
+      "bytes": 75773240,
+      "kind": "executables",
+      "name": "chat-native-Odefault"
+     },
+     {
+      "bytes": 533248,
+      "kind": "jdk_libraries",
+      "name": "libawt.dylib"
+     },
+     {
+      "bytes": 1206752,
+      "kind": "jdk_libraries",
+      "name": "libawt_lwawt.dylib"
+     },
+     {
+      "bytes": 1123120,
+      "kind": "jdk_libraries",
+      "name": "libfontmanager.dylib"
+     },
+     {
+      "bytes": 644112,
+      "kind": "jdk_libraries",
+      "name": "libfreetype.dylib"
+     },
+     {
+      "bytes": 35488,
+      "kind": "jdk_libraries",
+      "name": "libjava.dylib"
+     },
+     {
+      "bytes": 246688,
+      "kind": "jdk_libraries",
+      "name": "libjavajpeg.dylib"
+     },
+     {
+      "bytes": 52080,
+      "kind": "jdk_libraries",
+      "name": "libjawt.dylib"
+     },
+     {
+      "bytes": 34128,
+      "kind": "jdk_libraries",
+      "name": "libjvm.dylib"
+     },
+     {
+      "bytes": 298240,
+      "kind": "jdk_libraries",
+      "name": "liblcms.dylib"
+     },
+     {
+      "bytes": 488880,
+      "kind": "jdk_libraries",
+      "name": "libmlib_image.dylib"
+     },
+     {
+      "bytes": 188384,
+      "kind": "jdk_libraries",
+      "name": "libosxapp.dylib"
+     },
+     {
+      "bytes": 98256,
+      "kind": "jdk_libraries",
+      "name": "libosxui.dylib"
+     }
+    ]
+   },
+   "environment": {
+    "host": {
+     "arch": "arm64",
+     "cpu": "Apple M3 Max",
+     "logical_cores": 16,
+     "memory_bytes": 68719476736,
+     "os": "Darwin",
+     "os_version": "27.0.1"
+    },
+    "source": {
+     "commit": "0de34357d764fe58a6226b4787329940c51db142",
+     "dirty": false
+    },
+    "toolchain": {
+     "compose": "1.12.2",
+     "gradle": "9.8.2",
+     "kotlin": "2.4.21",
+     "native_build_tools": "1.1.17",
+     "native_image": "native-image 25.0.4.1.1 2026-08-18"
+    }
+   },
+   "executable": {
+    "bytes": 75773240,
+    "format": "Mach-O 64-bit",
+    "name": "chat-native-Odefault",
+    "sections": [
+     {
+      "file_bytes": 0,
+      "kind": "segment",
+      "name": "__PAGEZERO",
+      "vm_bytes": 4294967296
+     },
+     {
+      "file_bytes": 23396352,
+      "kind": "segment",
+      "name": "__TEXT",
+      "vm_bytes": 23396352
+     },
+     {
+      "file_bytes": 23359828,
+      "kind": "section",
+      "name": "__TEXT,__text",
+      "vm_bytes": 23359828
+     },
+     {
+      "file_bytes": 1740,
+      "kind": "section",
+      "name": "__TEXT,__stubs",
+      "vm_bytes": 1740
+     },
+     {
+      "file_bytes": 160,
+      "kind": "section",
+      "name": "__TEXT,__objc_stubs",
+      "vm_bytes": 160
+     },
+     {
+      "file_bytes": 5443,
+      "kind": "section",
+      "name": "__TEXT,__cstring",
+      "vm_bytes": 5443
+     },
+     {
+      "file_bytes": 3492,
+      "kind": "section",
+      "name": "__TEXT,__const",
+      "vm_bytes": 3492
+     },
+     {
+      "file_bytes": 90,
+      "kind": "section",
+      "name": "__TEXT,__objc_methname",
+      "vm_bytes": 90
+     },
+     {
+      "file_bytes": 80,
+      "kind": "section",
+      "name": "__TEXT,__eh_frame",
+      "vm_bytes": 80
+     },
+     {
+      "file_bytes": 16384,
+      "kind": "segment",
+      "name": "__DATA_CONST",
+      "vm_bytes": 16384
+     },
+     {
+      "file_bytes": 5552,
+      "kind": "section",
+      "name": "__DATA_CONST,__const",
+      "vm_bytes": 5552
+     },
+     {
+      "file_bytes": 288,
+      "kind": "section",
+      "name": "__DATA_CONST,__cfstring",
+      "vm_bytes": 288
+     },
+     {
+      "file_bytes": 8,
+      "kind": "section",
+      "name": "__DATA_CONST,__objc_imageinfo",
+      "vm_bytes": 8
+     },
+     {
+      "file_bytes": 1304,
+      "kind": "section",
+      "name": "__DATA_CONST,__got",
+      "vm_bytes": 1304
+     },
+     {
+      "file_bytes": 51675136,
+      "kind": "segment",
+      "name": "__DATA",
+      "vm_bytes": 51691520
+     },
+     {
+      "file_bytes": 40,
+      "kind": "section",
+      "name": "__DATA,__objc_selrefs",
+      "vm_bytes": 40
+     },
+     {
+      "file_bytes": 7708,
+      "kind": "section",
+      "name": "__DATA,__data",
+      "vm_bytes": 7708
+     },
+     {
+      "file_bytes": 51642368,
+      "kind": "section",
+      "name": "__DATA,__svm_heap",
+      "vm_bytes": 51642368
+     },
+     {
+      "file_bytes": 0,
+      "kind": "section",
+      "name": "__DATA,__bss",
+      "vm_bytes": 792
+     },
+     {
+      "file_bytes": 0,
+      "kind": "section",
+      "name": "__DATA,__common",
+      "vm_bytes": 256
+     },
+     {
+      "file_bytes": 685368,
+      "kind": "segment",
+      "name": "__LINKEDIT",
+      "vm_bytes": 688128
+     }
+    ]
+   },
+   "index": 1,
+   "mode": "cold",
+   "runs": [
+    {
+     "peak_rss_bytes": 289669120,
+     "wall_secs": 2.9515
+    },
+    {
+     "peak_rss_bytes": 293044224,
+     "wall_secs": 1.334
+    },
+    {
+     "peak_rss_bytes": 292896768,
+     "wall_secs": 1.355
+    },
+    {
+     "peak_rss_bytes": 293781504,
+     "wall_secs": 1.3764
+    },
+    {
+     "peak_rss_bytes": 289964032,
+     "wall_secs": 1.3755
+    }
+   ],
+   "schema": 1,
+   "workload": "compose-offscreen"
+  },
+  {
+   "build": {
+    "build_output": {
+     "analysis_results": {
+      "fields": {
+       "jni": 186,
+       "reachable": 25245,
+       "reflection": 4442,
+       "total": 41273
+      },
+      "methods": {
+       "foreign_downcalls": 0,
+       "foreign_upcalls": 0,
+       "jni": 147,
+       "reachable": 69987,
+       "reflection": 1620,
+       "total": 96595
+      },
+      "types": {
+       "jni": 169,
+       "reachable": 14953,
+       "reflection": 2059,
+       "total": 16940
+      }
+     },
+     "general_info": {
+      "c_compiler": "cc (apple, arm64, 21.0.0)",
+      "garbage_collector": "Serial GC",
+      "graal_compiler": {
+       "march": "armv8.1-a",
+       "optimization_level": "2"
+      },
+      "graalvm_version": "GraalVM CE 25.4.4.1.1+1.1",
+      "java_version": "25.0.4.1.1+1",
+      "name": "chat-native-Odefault",
+      "vendor_version": "GraalVM CE 25.4.4.1.1+1.1"
+     },
+     "image_details": {
+      "code_area": {
+       "bytes": 23279840,
+       "compilation_units": 41360
+      },
+      "image_heap": {
+       "bytes": 51642368,
+       "objects": {
+        "count": 395497
+       },
+       "resources": {
+        "bytes": 22387768,
+        "count": 15
+       }
+      },
+      "total_bytes": 75773240
+     },
+     "resource_usage": {
+      "cpu": {
+       "load": 7.505941340965197,
+       "parallelism": 16,
+       "total_cores": 16
+      },
+      "garbage_collection": {
+       "count": 488,
+       "max_heap": 25658130432,
+       "total_secs": 3.321
+      },
+      "memory": {
+       "peak_rss_bytes": 3334733824,
+       "system_total": 68719476736
+      },
+      "total_secs": 44.898091542
+     }
+    },
+    "classpath": [
+     "native-image/build/libs/nativeImage.jar",
+     "sample/desktopApp/build/libs/desktopApp-jvm.jar",
+     "sample/shared/build/libs/shared-desktop-1.0-SNAPSHOT.jar",
+     "desktop-jvm-1.12.2.jar",
+     "material-desktop-1.12.2.jar",
+     "library-desktop-1.12.2.jar",
+     "animation-core-desktop-1.12.2.jar",
+     "material-ripple-desktop-1.12.2.jar",
+     "animation-desktop-1.12.2.jar",
+     "foundation-layout-desktop-1.12.2.jar",
+     "foundation-desktop-1.12.2.jar",
+     "material-icons-core-desktop-1.7.3.jar",
+     "ui-unit-desktop-1.12.2.jar",
+     "ui-graphics-desktop-1.12.2.jar",
+     "ui-geometry-desktop-1.12.2.jar",
+     "ui-util-desktop-1.12.2.jar",
+     "ui-text-desktop-1.12.2.jar",
+     "ui-tooling-preview-desktop-1.12.2.jar",
+     "ui-desktop-1.12.2.jar",
+     "kotlinx-datetime-jvm-0.5.0.jar",
+     "skiko-awt-runtime-macos-arm64-0.150.2.jar",
+     "skiko-awt-0.150.2.jar",
+     "lifecycle-viewmodel-desktop-2.11.0.jar",
+     "lifecycle-runtime-compose-desktop-2.11.0.jar",
+     "lifecycle-runtime-desktop-2.11.0.jar",
+     "savedstate-compose-desktop-1.3.6.jar",
+     "savedstate-compose-desktop-1.4.0.jar",
+     "savedstate-desktop-1.4.0.jar",
+     "lifecycle-common-jvm-2.11.0.jar",
+     "lifecycle-viewmodel-savedstate-desktop-2.11.0.jar",
+     "lifecycle-viewmodel-compose-desktop-2.11.0.jar",
+     "navigationevent-compose-desktop-1.1.0.jar",
+     "navigationevent-desktop-1.1.1.jar",
+     "navigationevent-compose-desktop-1.1.1.jar",
+     "runtime-annotation-jvm-1.12.1.jar",
+     "runtime-desktop-1.12.1.jar",
+     "runtime-retain-desktop-1.12.1.jar",
+     "runtime-saveable-desktop-1.12.1.jar",
+     "runtime-saveable-desktop-1.12.2.jar",
+     "lifecycle-runtime-compose-desktop-2.9.6.jar",
+     "runtime-desktop-1.12.2.jar",
+     "atomicfu-jvm-0.28.0.jar",
+     "kotlinx-coroutines-core-jvm-1.9.0.jar",
+     "collection-jvm-1.5.0.jar",
+     "core-common-2.2.0.jar",
+     "annotation-jvm-1.9.1.jar",
+     "kotlinx-serialization-core-jvm-1.7.3.jar",
+     "kotlin-stdlib-2.4.21.jar",
+     "compose-feature/build/libs/compose-feature-0.1.0-SNAPSHOT.jar",
+     "compose-macos-arm64-metadata/build/libs/compose-macos-arm64-metadata-0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2.jar",
+     "annotations-23.0.0.jar",
+     "jbr-api-1.9.0.jar",
+     "jspecify-1.0.0.jar",
+     "native-image/build/kmpGraalNative/plan/generated"
+    ],
+    "gradle_wall_secs": 65.045,
+    "user_options": [
+     "-H:+UnlockExperimentalVMOptions@user",
+     "-H:BuildOutputJSONFile@user=<sample-dir>/build-output.json",
+     "-H:+GenerateBuildArtifactsFile@user",
+     "-H:-UnlockExperimentalVMOptions@user",
+     "-H:Name@user+api=chat-native-Odefault",
+     "-H:ConfigurationFileDirectories@user=native-image/build/native/generated/generateResourcesConfigFile,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib/2.5.0-Beta1,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains/annotations/21.0.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib-common/1.5.31,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jspecify/jspecify/1.0.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.9.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/atomicfu-jvm/0.19.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/kotlinx-datetime-jvm/0.7.1",
+     "-H:ThrowMissingRegistrationErrors@user+api=",
+     "-H:Features@user+api=kmpgraal.KmpComposeFeature",
+     "-H:+UnlockExperimentalVMOptions@user",
+     "-H:+ReportExceptionStackTraces@user",
+     "-H:FallbackThreshold@user+api=0",
+     "-H:-UnlockExperimentalVMOptions@user",
+     "-H:Class@explicit main-class=kmpgraal.LauncherKt"
+    ]
+   },
+   "definition": {
+    "cleaned_before_cold": [
+     "sample/{build,.gradle,.kotlin}",
+     "sample/shared/{build,.gradle,.kotlin}",
+     "sample/desktopApp/{build,.gradle,.kotlin}",
+     "sample/androidApp/{build,.gradle,.kotlin}",
+     "sample/jsApp/{build,.gradle,.kotlin}",
+     "native-image/{build,.gradle,.kotlin}",
+     "compose-feature/{build,.gradle,.kotlin}",
+     "compose-macos-arm64-metadata/{build,.gradle,.kotlin}"
+    ],
+    "description": "Compose chat sample, strict metadata, offscreen render only (sample :nativeImage); not a GUI check",
+    "executable": "chat-native-Odefault",
+    "gradle": {
+     "cold": "sample/gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -PniOpt=default -PstrictMetadata=true -PreachabilityMode=optimized --no-build-cache :nativeImage:nativeCompile",
+     "warm": "sample/gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -PniOpt=default -PstrictMetadata=true -PreachabilityMode=optimized :nativeImage:nativeCompile --rerun"
+    },
+    "gradle_working_directory": "sample",
+    "native_image_options": "--verbose -H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=<sample-dir>/build-output.json -H:+GenerateBuildArtifactsFile -H:-UnlockExperimentalVMOptions",
+    "output_directory": "native-image/build/native/nativeCompile",
+    "run": "chat-native-Odefault -XX:MissingRegistrationReportingMode=Exit render <render-dir>",
+    "run_check": "exit 0 and exactly the 16 expected PNG files in <render-dir>"
+   },
+   "distribution": {
+    "bytes": 80722616,
+    "files": [
+     {
+      "bytes": 75773240,
+      "kind": "executables",
+      "name": "chat-native-Odefault"
+     },
+     {
+      "bytes": 533248,
+      "kind": "jdk_libraries",
+      "name": "libawt.dylib"
+     },
+     {
+      "bytes": 1206752,
+      "kind": "jdk_libraries",
+      "name": "libawt_lwawt.dylib"
+     },
+     {
+      "bytes": 1123120,
+      "kind": "jdk_libraries",
+      "name": "libfontmanager.dylib"
+     },
+     {
+      "bytes": 644112,
+      "kind": "jdk_libraries",
+      "name": "libfreetype.dylib"
+     },
+     {
+      "bytes": 35488,
+      "kind": "jdk_libraries",
+      "name": "libjava.dylib"
+     },
+     {
+      "bytes": 246688,
+      "kind": "jdk_libraries",
+      "name": "libjavajpeg.dylib"
+     },
+     {
+      "bytes": 52080,
+      "kind": "jdk_libraries",
+      "name": "libjawt.dylib"
+     },
+     {
+      "bytes": 34128,
+      "kind": "jdk_libraries",
+      "name": "libjvm.dylib"
+     },
+     {
+      "bytes": 298240,
+      "kind": "jdk_libraries",
+      "name": "liblcms.dylib"
+     },
+     {
+      "bytes": 488880,
+      "kind": "jdk_libraries",
+      "name": "libmlib_image.dylib"
+     },
+     {
+      "bytes": 188384,
+      "kind": "jdk_libraries",
+      "name": "libosxapp.dylib"
+     },
+     {
+      "bytes": 98256,
+      "kind": "jdk_libraries",
+      "name": "libosxui.dylib"
+     }
+    ]
+   },
+   "environment": {
+    "host": {
+     "arch": "arm64",
+     "cpu": "Apple M3 Max",
+     "logical_cores": 16,
+     "memory_bytes": 68719476736,
+     "os": "Darwin",
+     "os_version": "27.0.1"
+    },
+    "source": {
+     "commit": "0de34357d764fe58a6226b4787329940c51db142",
+     "dirty": false
+    },
+    "toolchain": {
+     "compose": "1.12.2",
+     "gradle": "9.8.2",
+     "kotlin": "2.4.21",
+     "native_build_tools": "1.1.17",
+     "native_image": "native-image 25.0.4.1.1 2026-08-18"
+    }
+   },
+   "executable": {
+    "bytes": 75773240,
+    "format": "Mach-O 64-bit",
+    "name": "chat-native-Odefault",
+    "sections": [
+     {
+      "file_bytes": 0,
+      "kind": "segment",
+      "name": "__PAGEZERO",
+      "vm_bytes": 4294967296
+     },
+     {
+      "file_bytes": 23396352,
+      "kind": "segment",
+      "name": "__TEXT",
+      "vm_bytes": 23396352
+     },
+     {
+      "file_bytes": 23359604,
+      "kind": "section",
+      "name": "__TEXT,__text",
+      "vm_bytes": 23359604
+     },
+     {
+      "file_bytes": 1740,
+      "kind": "section",
+      "name": "__TEXT,__stubs",
+      "vm_bytes": 1740
+     },
+     {
+      "file_bytes": 160,
+      "kind": "section",
+      "name": "__TEXT,__objc_stubs",
+      "vm_bytes": 160
+     },
+     {
+      "file_bytes": 5443,
+      "kind": "section",
+      "name": "__TEXT,__cstring",
+      "vm_bytes": 5443
+     },
+     {
+      "file_bytes": 3492,
+      "kind": "section",
+      "name": "__TEXT,__const",
+      "vm_bytes": 3492
+     },
+     {
+      "file_bytes": 90,
+      "kind": "section",
+      "name": "__TEXT,__objc_methname",
+      "vm_bytes": 90
+     },
+     {
+      "file_bytes": 80,
+      "kind": "section",
+      "name": "__TEXT,__eh_frame",
+      "vm_bytes": 80
+     },
+     {
+      "file_bytes": 16384,
+      "kind": "segment",
+      "name": "__DATA_CONST",
+      "vm_bytes": 16384
+     },
+     {
+      "file_bytes": 5552,
+      "kind": "section",
+      "name": "__DATA_CONST,__const",
+      "vm_bytes": 5552
+     },
+     {
+      "file_bytes": 288,
+      "kind": "section",
+      "name": "__DATA_CONST,__cfstring",
+      "vm_bytes": 288
+     },
+     {
+      "file_bytes": 8,
+      "kind": "section",
+      "name": "__DATA_CONST,__objc_imageinfo",
+      "vm_bytes": 8
+     },
+     {
+      "file_bytes": 1304,
+      "kind": "section",
+      "name": "__DATA_CONST,__got",
+      "vm_bytes": 1304
+     },
+     {
+      "file_bytes": 51675136,
+      "kind": "segment",
+      "name": "__DATA",
+      "vm_bytes": 51691520
+     },
+     {
+      "file_bytes": 40,
+      "kind": "section",
+      "name": "__DATA,__objc_selrefs",
+      "vm_bytes": 40
+     },
+     {
+      "file_bytes": 7708,
+      "kind": "section",
+      "name": "__DATA,__data",
+      "vm_bytes": 7708
+     },
+     {
+      "file_bytes": 51642368,
+      "kind": "section",
+      "name": "__DATA,__svm_heap",
+      "vm_bytes": 51642368
+     },
+     {
+      "file_bytes": 0,
+      "kind": "section",
+      "name": "__DATA,__bss",
+      "vm_bytes": 792
+     },
+     {
+      "file_bytes": 0,
+      "kind": "section",
+      "name": "__DATA,__common",
+      "vm_bytes": 256
+     },
+     {
+      "file_bytes": 685368,
+      "kind": "segment",
+      "name": "__LINKEDIT",
+      "vm_bytes": 688128
+     }
+    ]
+   },
+   "index": 2,
+   "mode": "cold",
+   "runs": [
+    {
+     "peak_rss_bytes": 293404672,
+     "wall_secs": 2.8554
+    },
+    {
+     "peak_rss_bytes": 289718272,
+     "wall_secs": 1.31
+    },
+    {
+     "peak_rss_bytes": 289996800,
+     "wall_secs": 1.3156
+    },
+    {
+     "peak_rss_bytes": 289488896,
+     "wall_secs": 1.3302
+    },
+    {
+     "peak_rss_bytes": 289800192,
+     "wall_secs": 1.3368
+    }
+   ],
+   "schema": 1,
+   "workload": "compose-offscreen"
+  },
+  {
+   "build": {
+    "build_output": {
+     "analysis_results": {
+      "fields": {
+       "jni": 186,
+       "reachable": 25245,
+       "reflection": 4442,
+       "total": 41275
+      },
+      "methods": {
+       "foreign_downcalls": 0,
+       "foreign_upcalls": 0,
+       "jni": 147,
+       "reachable": 69987,
+       "reflection": 1620,
+       "total": 96559
+      },
+      "types": {
+       "jni": 169,
+       "reachable": 14953,
+       "reflection": 2059,
+       "total": 16940
+      }
+     },
+     "general_info": {
+      "c_compiler": "cc (apple, arm64, 21.0.0)",
+      "garbage_collector": "Serial GC",
+      "graal_compiler": {
+       "march": "armv8.1-a",
+       "optimization_level": "2"
+      },
+      "graalvm_version": "GraalVM CE 25.4.4.1.1+1.1",
+      "java_version": "25.0.4.1.1+1",
+      "name": "chat-native-Odefault",
+      "vendor_version": "GraalVM CE 25.4.4.1.1+1.1"
+     },
+     "image_details": {
+      "code_area": {
+       "bytes": 23279600,
+       "compilation_units": 41360
+      },
+      "image_heap": {
+       "bytes": 51642368,
+       "objects": {
+        "count": 395494
+       },
+       "resources": {
+        "bytes": 22387768,
+        "count": 15
+       }
+      },
+      "total_bytes": 75773240
+     },
+     "resource_usage": {
+      "cpu": {
+       "load": 7.679520255020127,
+       "parallelism": 16,
+       "total_cores": 16
+      },
+      "garbage_collection": {
+       "count": 508,
+       "max_heap": 28626124800,
+       "total_secs": 3.32
+      },
+      "memory": {
+       "peak_rss_bytes": 3209347072,
+       "system_total": 68719476736
+      },
+      "total_secs": 42.348206749999996
+     }
+    },
+    "classpath": [
+     "native-image/build/libs/nativeImage.jar",
+     "sample/desktopApp/build/libs/desktopApp-jvm.jar",
+     "sample/shared/build/libs/shared-desktop-1.0-SNAPSHOT.jar",
+     "desktop-jvm-1.12.2.jar",
+     "material-desktop-1.12.2.jar",
+     "library-desktop-1.12.2.jar",
+     "animation-core-desktop-1.12.2.jar",
+     "material-ripple-desktop-1.12.2.jar",
+     "animation-desktop-1.12.2.jar",
+     "foundation-layout-desktop-1.12.2.jar",
+     "foundation-desktop-1.12.2.jar",
+     "material-icons-core-desktop-1.7.3.jar",
+     "ui-unit-desktop-1.12.2.jar",
+     "ui-graphics-desktop-1.12.2.jar",
+     "ui-geometry-desktop-1.12.2.jar",
+     "ui-util-desktop-1.12.2.jar",
+     "ui-text-desktop-1.12.2.jar",
+     "ui-tooling-preview-desktop-1.12.2.jar",
+     "ui-desktop-1.12.2.jar",
+     "kotlinx-datetime-jvm-0.5.0.jar",
+     "skiko-awt-runtime-macos-arm64-0.150.2.jar",
+     "skiko-awt-0.150.2.jar",
+     "lifecycle-viewmodel-desktop-2.11.0.jar",
+     "lifecycle-runtime-compose-desktop-2.11.0.jar",
+     "lifecycle-runtime-desktop-2.11.0.jar",
+     "savedstate-compose-desktop-1.3.6.jar",
+     "savedstate-compose-desktop-1.4.0.jar",
+     "savedstate-desktop-1.4.0.jar",
+     "lifecycle-common-jvm-2.11.0.jar",
+     "lifecycle-viewmodel-savedstate-desktop-2.11.0.jar",
+     "lifecycle-viewmodel-compose-desktop-2.11.0.jar",
+     "navigationevent-compose-desktop-1.1.0.jar",
+     "navigationevent-desktop-1.1.1.jar",
+     "navigationevent-compose-desktop-1.1.1.jar",
+     "runtime-annotation-jvm-1.12.1.jar",
+     "runtime-desktop-1.12.1.jar",
+     "runtime-retain-desktop-1.12.1.jar",
+     "runtime-saveable-desktop-1.12.1.jar",
+     "runtime-saveable-desktop-1.12.2.jar",
+     "lifecycle-runtime-compose-desktop-2.9.6.jar",
+     "runtime-desktop-1.12.2.jar",
+     "atomicfu-jvm-0.28.0.jar",
+     "kotlinx-coroutines-core-jvm-1.9.0.jar",
+     "collection-jvm-1.5.0.jar",
+     "core-common-2.2.0.jar",
+     "annotation-jvm-1.9.1.jar",
+     "kotlinx-serialization-core-jvm-1.7.3.jar",
+     "kotlin-stdlib-2.4.21.jar",
+     "compose-feature/build/libs/compose-feature-0.1.0-SNAPSHOT.jar",
+     "compose-macos-arm64-metadata/build/libs/compose-macos-arm64-metadata-0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2.jar",
+     "annotations-23.0.0.jar",
+     "jbr-api-1.9.0.jar",
+     "jspecify-1.0.0.jar",
+     "native-image/build/kmpGraalNative/plan/generated"
+    ],
+    "gradle_wall_secs": 62.124,
+    "user_options": [
+     "-H:+UnlockExperimentalVMOptions@user",
+     "-H:BuildOutputJSONFile@user=<sample-dir>/build-output.json",
+     "-H:+GenerateBuildArtifactsFile@user",
+     "-H:-UnlockExperimentalVMOptions@user",
+     "-H:Name@user+api=chat-native-Odefault",
+     "-H:ConfigurationFileDirectories@user=native-image/build/native/generated/generateResourcesConfigFile,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib/2.5.0-Beta1,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains/annotations/21.0.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib-common/1.5.31,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jspecify/jspecify/1.0.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.9.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/atomicfu-jvm/0.19.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/kotlinx-datetime-jvm/0.7.1",
+     "-H:ThrowMissingRegistrationErrors@user+api=",
+     "-H:Features@user+api=kmpgraal.KmpComposeFeature",
+     "-H:+UnlockExperimentalVMOptions@user",
+     "-H:+ReportExceptionStackTraces@user",
+     "-H:FallbackThreshold@user+api=0",
+     "-H:-UnlockExperimentalVMOptions@user",
+     "-H:Class@explicit main-class=kmpgraal.LauncherKt"
+    ]
+   },
+   "definition": {
+    "cleaned_before_cold": [
+     "sample/{build,.gradle,.kotlin}",
+     "sample/shared/{build,.gradle,.kotlin}",
+     "sample/desktopApp/{build,.gradle,.kotlin}",
+     "sample/androidApp/{build,.gradle,.kotlin}",
+     "sample/jsApp/{build,.gradle,.kotlin}",
+     "native-image/{build,.gradle,.kotlin}",
+     "compose-feature/{build,.gradle,.kotlin}",
+     "compose-macos-arm64-metadata/{build,.gradle,.kotlin}"
+    ],
+    "description": "Compose chat sample, strict metadata, offscreen render only (sample :nativeImage); not a GUI check",
+    "executable": "chat-native-Odefault",
+    "gradle": {
+     "cold": "sample/gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -PniOpt=default -PstrictMetadata=true -PreachabilityMode=optimized --no-build-cache :nativeImage:nativeCompile",
+     "warm": "sample/gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -PniOpt=default -PstrictMetadata=true -PreachabilityMode=optimized :nativeImage:nativeCompile --rerun"
+    },
+    "gradle_working_directory": "sample",
+    "native_image_options": "--verbose -H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=<sample-dir>/build-output.json -H:+GenerateBuildArtifactsFile -H:-UnlockExperimentalVMOptions",
+    "output_directory": "native-image/build/native/nativeCompile",
+    "run": "chat-native-Odefault -XX:MissingRegistrationReportingMode=Exit render <render-dir>",
+    "run_check": "exit 0 and exactly the 16 expected PNG files in <render-dir>"
+   },
+   "distribution": {
+    "bytes": 80722616,
+    "files": [
+     {
+      "bytes": 75773240,
+      "kind": "executables",
+      "name": "chat-native-Odefault"
+     },
+     {
+      "bytes": 533248,
+      "kind": "jdk_libraries",
+      "name": "libawt.dylib"
+     },
+     {
+      "bytes": 1206752,
+      "kind": "jdk_libraries",
+      "name": "libawt_lwawt.dylib"
+     },
+     {
+      "bytes": 1123120,
+      "kind": "jdk_libraries",
+      "name": "libfontmanager.dylib"
+     },
+     {
+      "bytes": 644112,
+      "kind": "jdk_libraries",
+      "name": "libfreetype.dylib"
+     },
+     {
+      "bytes": 35488,
+      "kind": "jdk_libraries",
+      "name": "libjava.dylib"
+     },
+     {
+      "bytes": 246688,
+      "kind": "jdk_libraries",
+      "name": "libjavajpeg.dylib"
+     },
+     {
+      "bytes": 52080,
+      "kind": "jdk_libraries",
+      "name": "libjawt.dylib"
+     },
+     {
+      "bytes": 34128,
+      "kind": "jdk_libraries",
+      "name": "libjvm.dylib"
+     },
+     {
+      "bytes": 298240,
+      "kind": "jdk_libraries",
+      "name": "liblcms.dylib"
+     },
+     {
+      "bytes": 488880,
+      "kind": "jdk_libraries",
+      "name": "libmlib_image.dylib"
+     },
+     {
+      "bytes": 188384,
+      "kind": "jdk_libraries",
+      "name": "libosxapp.dylib"
+     },
+     {
+      "bytes": 98256,
+      "kind": "jdk_libraries",
+      "name": "libosxui.dylib"
+     }
+    ]
+   },
+   "environment": {
+    "host": {
+     "arch": "arm64",
+     "cpu": "Apple M3 Max",
+     "logical_cores": 16,
+     "memory_bytes": 68719476736,
+     "os": "Darwin",
+     "os_version": "27.0.1"
+    },
+    "source": {
+     "commit": "0de34357d764fe58a6226b4787329940c51db142",
+     "dirty": false
+    },
+    "toolchain": {
+     "compose": "1.12.2",
+     "gradle": "9.8.2",
+     "kotlin": "2.4.21",
+     "native_build_tools": "1.1.17",
+     "native_image": "native-image 25.0.4.1.1 2026-08-18"
+    }
+   },
+   "executable": {
+    "bytes": 75773240,
+    "format": "Mach-O 64-bit",
+    "name": "chat-native-Odefault",
+    "sections": [
+     {
+      "file_bytes": 0,
+      "kind": "segment",
+      "name": "__PAGEZERO",
+      "vm_bytes": 4294967296
+     },
+     {
+      "file_bytes": 23396352,
+      "kind": "segment",
+      "name": "__TEXT",
+      "vm_bytes": 23396352
+     },
+     {
+      "file_bytes": 23359364,
+      "kind": "section",
+      "name": "__TEXT,__text",
+      "vm_bytes": 23359364
+     },
+     {
+      "file_bytes": 1740,
+      "kind": "section",
+      "name": "__TEXT,__stubs",
+      "vm_bytes": 1740
+     },
+     {
+      "file_bytes": 160,
+      "kind": "section",
+      "name": "__TEXT,__objc_stubs",
+      "vm_bytes": 160
+     },
+     {
+      "file_bytes": 5443,
+      "kind": "section",
+      "name": "__TEXT,__cstring",
+      "vm_bytes": 5443
+     },
+     {
+      "file_bytes": 3492,
+      "kind": "section",
+      "name": "__TEXT,__const",
+      "vm_bytes": 3492
+     },
+     {
+      "file_bytes": 90,
+      "kind": "section",
+      "name": "__TEXT,__objc_methname",
+      "vm_bytes": 90
+     },
+     {
+      "file_bytes": 80,
+      "kind": "section",
+      "name": "__TEXT,__eh_frame",
+      "vm_bytes": 80
+     },
+     {
+      "file_bytes": 16384,
+      "kind": "segment",
+      "name": "__DATA_CONST",
+      "vm_bytes": 16384
+     },
+     {
+      "file_bytes": 5552,
+      "kind": "section",
+      "name": "__DATA_CONST,__const",
+      "vm_bytes": 5552
+     },
+     {
+      "file_bytes": 288,
+      "kind": "section",
+      "name": "__DATA_CONST,__cfstring",
+      "vm_bytes": 288
+     },
+     {
+      "file_bytes": 8,
+      "kind": "section",
+      "name": "__DATA_CONST,__objc_imageinfo",
+      "vm_bytes": 8
+     },
+     {
+      "file_bytes": 1304,
+      "kind": "section",
+      "name": "__DATA_CONST,__got",
+      "vm_bytes": 1304
+     },
+     {
+      "file_bytes": 51675136,
+      "kind": "segment",
+      "name": "__DATA",
+      "vm_bytes": 51691520
+     },
+     {
+      "file_bytes": 40,
+      "kind": "section",
+      "name": "__DATA,__objc_selrefs",
+      "vm_bytes": 40
+     },
+     {
+      "file_bytes": 7708,
+      "kind": "section",
+      "name": "__DATA,__data",
+      "vm_bytes": 7708
+     },
+     {
+      "file_bytes": 51642368,
+      "kind": "section",
+      "name": "__DATA,__svm_heap",
+      "vm_bytes": 51642368
+     },
+     {
+      "file_bytes": 0,
+      "kind": "section",
+      "name": "__DATA,__bss",
+      "vm_bytes": 792
+     },
+     {
+      "file_bytes": 0,
+      "kind": "section",
+      "name": "__DATA,__common",
+      "vm_bytes": 256
+     },
+     {
+      "file_bytes": 685368,
+      "kind": "segment",
+      "name": "__LINKEDIT",
+      "vm_bytes": 688128
+     }
+    ]
+   },
+   "index": 3,
+   "mode": "cold",
+   "runs": [
+    {
+     "peak_rss_bytes": 289456128,
+     "wall_secs": 2.8967
+    },
+    {
+     "peak_rss_bytes": 293060608,
+     "wall_secs": 1.3381
+    },
+    {
+     "peak_rss_bytes": 292847616,
+     "wall_secs": 1.3305
+    },
+    {
+     "peak_rss_bytes": 290029568,
+     "wall_secs": 1.3334
+    },
+    {
+     "peak_rss_bytes": 289832960,
+     "wall_secs": 1.3245
+    }
+   ],
+   "schema": 1,
+   "workload": "compose-offscreen"
+  },
+  {
+   "build": {
+    "build_output": {
+     "analysis_results": {
+      "fields": {
+       "jni": 186,
+       "reachable": 25245,
+       "reflection": 4442,
+       "total": 41278
+      },
+      "methods": {
+       "foreign_downcalls": 0,
+       "foreign_upcalls": 0,
+       "jni": 147,
+       "reachable": 69987,
+       "reflection": 1618,
+       "total": 96572
+      },
+      "types": {
+       "jni": 169,
+       "reachable": 14953,
+       "reflection": 2059,
+       "total": 16940
+      }
+     },
+     "general_info": {
+      "c_compiler": "cc (apple, arm64, 21.0.0)",
+      "garbage_collector": "Serial GC",
+      "graal_compiler": {
+       "march": "armv8.1-a",
+       "optimization_level": "2"
+      },
+      "graalvm_version": "GraalVM CE 25.4.4.1.1+1.1",
+      "java_version": "25.0.4.1.1+1",
+      "name": "chat-native-Odefault",
+      "vendor_version": "GraalVM CE 25.4.4.1.1+1.1"
+     },
+     "image_details": {
+      "code_area": {
+       "bytes": 23279920,
+       "compilation_units": 41360
+      },
+      "image_heap": {
+       "bytes": 51642368,
+       "objects": {
+        "count": 395483
+       },
+       "resources": {
+        "bytes": 22387768,
+        "count": 15
+       }
+      },
+      "total_bytes": 75773240
+     },
+     "resource_usage": {
+      "cpu": {
+       "load": 7.161336830389347,
+       "parallelism": 16,
+       "total_cores": 16
+      },
+      "garbage_collection": {
+       "count": 393,
+       "max_heap": 26269450240,
+       "total_secs": 3.536
+      },
+      "memory": {
+       "peak_rss_bytes": 3328049152,
+       "system_total": 68719476736
+      },
+      "total_secs": 47.729976875
+     }
+    },
+    "classpath": [
+     "native-image/build/libs/nativeImage.jar",
+     "sample/desktopApp/build/libs/desktopApp-jvm.jar",
+     "sample/shared/build/libs/shared-desktop-1.0-SNAPSHOT.jar",
+     "desktop-jvm-1.12.2.jar",
+     "material-desktop-1.12.2.jar",
+     "library-desktop-1.12.2.jar",
+     "animation-core-desktop-1.12.2.jar",
+     "material-ripple-desktop-1.12.2.jar",
+     "animation-desktop-1.12.2.jar",
+     "foundation-layout-desktop-1.12.2.jar",
+     "foundation-desktop-1.12.2.jar",
+     "material-icons-core-desktop-1.7.3.jar",
+     "ui-unit-desktop-1.12.2.jar",
+     "ui-graphics-desktop-1.12.2.jar",
+     "ui-geometry-desktop-1.12.2.jar",
+     "ui-util-desktop-1.12.2.jar",
+     "ui-text-desktop-1.12.2.jar",
+     "ui-tooling-preview-desktop-1.12.2.jar",
+     "ui-desktop-1.12.2.jar",
+     "kotlinx-datetime-jvm-0.5.0.jar",
+     "skiko-awt-runtime-macos-arm64-0.150.2.jar",
+     "skiko-awt-0.150.2.jar",
+     "lifecycle-viewmodel-desktop-2.11.0.jar",
+     "lifecycle-runtime-compose-desktop-2.11.0.jar",
+     "lifecycle-runtime-desktop-2.11.0.jar",
+     "savedstate-compose-desktop-1.3.6.jar",
+     "savedstate-compose-desktop-1.4.0.jar",
+     "savedstate-desktop-1.4.0.jar",
+     "lifecycle-common-jvm-2.11.0.jar",
+     "lifecycle-viewmodel-savedstate-desktop-2.11.0.jar",
+     "lifecycle-viewmodel-compose-desktop-2.11.0.jar",
+     "navigationevent-compose-desktop-1.1.0.jar",
+     "navigationevent-desktop-1.1.1.jar",
+     "navigationevent-compose-desktop-1.1.1.jar",
+     "runtime-annotation-jvm-1.12.1.jar",
+     "runtime-desktop-1.12.1.jar",
+     "runtime-retain-desktop-1.12.1.jar",
+     "runtime-saveable-desktop-1.12.1.jar",
+     "runtime-saveable-desktop-1.12.2.jar",
+     "lifecycle-runtime-compose-desktop-2.9.6.jar",
+     "runtime-desktop-1.12.2.jar",
+     "atomicfu-jvm-0.28.0.jar",
+     "kotlinx-coroutines-core-jvm-1.9.0.jar",
+     "collection-jvm-1.5.0.jar",
+     "core-common-2.2.0.jar",
+     "annotation-jvm-1.9.1.jar",
+     "kotlinx-serialization-core-jvm-1.7.3.jar",
+     "kotlin-stdlib-2.4.21.jar",
+     "compose-feature/build/libs/compose-feature-0.1.0-SNAPSHOT.jar",
+     "compose-macos-arm64-metadata/build/libs/compose-macos-arm64-metadata-0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2.jar",
+     "annotations-23.0.0.jar",
+     "jbr-api-1.9.0.jar",
+     "jspecify-1.0.0.jar",
+     "native-image/build/kmpGraalNative/plan/generated"
+    ],
+    "gradle_wall_secs": 60.069,
+    "user_options": [
+     "-H:+UnlockExperimentalVMOptions@user",
+     "-H:BuildOutputJSONFile@user=<sample-dir>/build-output.json",
+     "-H:+GenerateBuildArtifactsFile@user",
+     "-H:-UnlockExperimentalVMOptions@user",
+     "-H:Name@user+api=chat-native-Odefault",
+     "-H:ConfigurationFileDirectories@user=native-image/build/native/generated/generateResourcesConfigFile,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib/2.5.0-Beta1,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains/annotations/21.0.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib-common/1.5.31,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jspecify/jspecify/1.0.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.9.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/atomicfu-jvm/0.19.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/kotlinx-datetime-jvm/0.7.1",
+     "-H:ThrowMissingRegistrationErrors@user+api=",
+     "-H:Features@user+api=kmpgraal.KmpComposeFeature",
+     "-H:+UnlockExperimentalVMOptions@user",
+     "-H:+ReportExceptionStackTraces@user",
+     "-H:FallbackThreshold@user+api=0",
+     "-H:-UnlockExperimentalVMOptions@user",
+     "-H:Class@explicit main-class=kmpgraal.LauncherKt"
+    ]
+   },
+   "definition": {
+    "cleaned_before_cold": [
+     "sample/{build,.gradle,.kotlin}",
+     "sample/shared/{build,.gradle,.kotlin}",
+     "sample/desktopApp/{build,.gradle,.kotlin}",
+     "sample/androidApp/{build,.gradle,.kotlin}",
+     "sample/jsApp/{build,.gradle,.kotlin}",
+     "native-image/{build,.gradle,.kotlin}",
+     "compose-feature/{build,.gradle,.kotlin}",
+     "compose-macos-arm64-metadata/{build,.gradle,.kotlin}"
+    ],
+    "description": "Compose chat sample, strict metadata, offscreen render only (sample :nativeImage); not a GUI check",
+    "executable": "chat-native-Odefault",
+    "gradle": {
+     "cold": "sample/gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -PniOpt=default -PstrictMetadata=true -PreachabilityMode=optimized --no-build-cache :nativeImage:nativeCompile",
+     "warm": "sample/gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -PniOpt=default -PstrictMetadata=true -PreachabilityMode=optimized :nativeImage:nativeCompile --rerun"
+    },
+    "gradle_working_directory": "sample",
+    "native_image_options": "--verbose -H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=<sample-dir>/build-output.json -H:+GenerateBuildArtifactsFile -H:-UnlockExperimentalVMOptions",
+    "output_directory": "native-image/build/native/nativeCompile",
+    "run": "chat-native-Odefault -XX:MissingRegistrationReportingMode=Exit render <render-dir>",
+    "run_check": "exit 0 and exactly the 16 expected PNG files in <render-dir>"
+   },
+   "distribution": {
+    "bytes": 80722616,
+    "files": [
+     {
+      "bytes": 75773240,
+      "kind": "executables",
+      "name": "chat-native-Odefault"
+     },
+     {
+      "bytes": 533248,
+      "kind": "jdk_libraries",
+      "name": "libawt.dylib"
+     },
+     {
+      "bytes": 1206752,
+      "kind": "jdk_libraries",
+      "name": "libawt_lwawt.dylib"
+     },
+     {
+      "bytes": 1123120,
+      "kind": "jdk_libraries",
+      "name": "libfontmanager.dylib"
+     },
+     {
+      "bytes": 644112,
+      "kind": "jdk_libraries",
+      "name": "libfreetype.dylib"
+     },
+     {
+      "bytes": 35488,
+      "kind": "jdk_libraries",
+      "name": "libjava.dylib"
+     },
+     {
+      "bytes": 246688,
+      "kind": "jdk_libraries",
+      "name": "libjavajpeg.dylib"
+     },
+     {
+      "bytes": 52080,
+      "kind": "jdk_libraries",
+      "name": "libjawt.dylib"
+     },
+     {
+      "bytes": 34128,
+      "kind": "jdk_libraries",
+      "name": "libjvm.dylib"
+     },
+     {
+      "bytes": 298240,
+      "kind": "jdk_libraries",
+      "name": "liblcms.dylib"
+     },
+     {
+      "bytes": 488880,
+      "kind": "jdk_libraries",
+      "name": "libmlib_image.dylib"
+     },
+     {
+      "bytes": 188384,
+      "kind": "jdk_libraries",
+      "name": "libosxapp.dylib"
+     },
+     {
+      "bytes": 98256,
+      "kind": "jdk_libraries",
+      "name": "libosxui.dylib"
+     }
+    ]
+   },
+   "environment": {
+    "host": {
+     "arch": "arm64",
+     "cpu": "Apple M3 Max",
+     "logical_cores": 16,
+     "memory_bytes": 68719476736,
+     "os": "Darwin",
+     "os_version": "27.0.1"
+    },
+    "source": {
+     "commit": "0de34357d764fe58a6226b4787329940c51db142",
+     "dirty": false
+    },
+    "toolchain": {
+     "compose": "1.12.2",
+     "gradle": "9.8.2",
+     "kotlin": "2.4.21",
+     "native_build_tools": "1.1.17",
+     "native_image": "native-image 25.0.4.1.1 2026-08-18"
+    }
+   },
+   "executable": {
+    "bytes": 75773240,
+    "format": "Mach-O 64-bit",
+    "name": "chat-native-Odefault",
+    "sections": [
+     {
+      "file_bytes": 0,
+      "kind": "segment",
+      "name": "__PAGEZERO",
+      "vm_bytes": 4294967296
+     },
+     {
+      "file_bytes": 23396352,
+      "kind": "segment",
+      "name": "__TEXT",
+      "vm_bytes": 23396352
+     },
+     {
+      "file_bytes": 23359684,
+      "kind": "section",
+      "name": "__TEXT,__text",
+      "vm_bytes": 23359684
+     },
+     {
+      "file_bytes": 1740,
+      "kind": "section",
+      "name": "__TEXT,__stubs",
+      "vm_bytes": 1740
+     },
+     {
+      "file_bytes": 160,
+      "kind": "section",
+      "name": "__TEXT,__objc_stubs",
+      "vm_bytes": 160
+     },
+     {
+      "file_bytes": 5443,
+      "kind": "section",
+      "name": "__TEXT,__cstring",
+      "vm_bytes": 5443
+     },
+     {
+      "file_bytes": 3492,
+      "kind": "section",
+      "name": "__TEXT,__const",
+      "vm_bytes": 3492
+     },
+     {
+      "file_bytes": 90,
+      "kind": "section",
+      "name": "__TEXT,__objc_methname",
+      "vm_bytes": 90
+     },
+     {
+      "file_bytes": 80,
+      "kind": "section",
+      "name": "__TEXT,__eh_frame",
+      "vm_bytes": 80
+     },
+     {
+      "file_bytes": 16384,
+      "kind": "segment",
+      "name": "__DATA_CONST",
+      "vm_bytes": 16384
+     },
+     {
+      "file_bytes": 5552,
+      "kind": "section",
+      "name": "__DATA_CONST,__const",
+      "vm_bytes": 5552
+     },
+     {
+      "file_bytes": 288,
+      "kind": "section",
+      "name": "__DATA_CONST,__cfstring",
+      "vm_bytes": 288
+     },
+     {
+      "file_bytes": 8,
+      "kind": "section",
+      "name": "__DATA_CONST,__objc_imageinfo",
+      "vm_bytes": 8
+     },
+     {
+      "file_bytes": 1304,
+      "kind": "section",
+      "name": "__DATA_CONST,__got",
+      "vm_bytes": 1304
+     },
+     {
+      "file_bytes": 51675136,
+      "kind": "segment",
+      "name": "__DATA",
+      "vm_bytes": 51691520
+     },
+     {
+      "file_bytes": 40,
+      "kind": "section",
+      "name": "__DATA,__objc_selrefs",
+      "vm_bytes": 40
+     },
+     {
+      "file_bytes": 7708,
+      "kind": "section",
+      "name": "__DATA,__data",
+      "vm_bytes": 7708
+     },
+     {
+      "file_bytes": 51642368,
+      "kind": "section",
+      "name": "__DATA,__svm_heap",
+      "vm_bytes": 51642368
+     },
+     {
+      "file_bytes": 0,
+      "kind": "section",
+      "name": "__DATA,__bss",
+      "vm_bytes": 792
+     },
+     {
+      "file_bytes": 0,
+      "kind": "section",
+      "name": "__DATA,__common",
+      "vm_bytes": 256
+     },
+     {
+      "file_bytes": 685368,
+      "kind": "segment",
+      "name": "__LINKEDIT",
+      "vm_bytes": 688128
+     }
+    ]
+   },
+   "index": 1,
+   "mode": "warm",
+   "runs": [
+    {
+     "peak_rss_bytes": 290111488,
+     "wall_secs": 3.5442
+    },
+    {
+     "peak_rss_bytes": 293584896,
+     "wall_secs": 1.3404
+    },
+    {
+     "peak_rss_bytes": 289800192,
+     "wall_secs": 1.3475
+    },
+    {
+     "peak_rss_bytes": 289570816,
+     "wall_secs": 1.3075
+    },
+    {
+     "peak_rss_bytes": 293044224,
+     "wall_secs": 1.3424
+    }
+   ],
+   "schema": 1,
+   "workload": "compose-offscreen"
+  },
+  {
+   "build": {
+    "build_output": {
+     "analysis_results": {
+      "fields": {
+       "jni": 186,
+       "reachable": 25245,
+       "reflection": 4442,
+       "total": 41273
+      },
+      "methods": {
+       "foreign_downcalls": 0,
+       "foreign_upcalls": 0,
+       "jni": 147,
+       "reachable": 69987,
+       "reflection": 1619,
+       "total": 96587
+      },
+      "types": {
+       "jni": 169,
+       "reachable": 14953,
+       "reflection": 2059,
+       "total": 16940
+      }
+     },
+     "general_info": {
+      "c_compiler": "cc (apple, arm64, 21.0.0)",
+      "garbage_collector": "Serial GC",
+      "graal_compiler": {
+       "march": "armv8.1-a",
+       "optimization_level": "2"
+      },
+      "graalvm_version": "GraalVM CE 25.4.4.1.1+1.1",
+      "java_version": "25.0.4.1.1+1",
+      "name": "chat-native-Odefault",
+      "vendor_version": "GraalVM CE 25.4.4.1.1+1.1"
+     },
+     "image_details": {
+      "code_area": {
+       "bytes": 23279680,
+       "compilation_units": 41360
+      },
+      "image_heap": {
+       "bytes": 51642368,
+       "objects": {
+        "count": 395498
+       },
+       "resources": {
+        "bytes": 22387768,
+        "count": 15
+       }
+      },
+      "total_bytes": 75773240
+     },
+     "resource_usage": {
+      "cpu": {
+       "load": 7.911224516275894,
+       "parallelism": 16,
+       "total_cores": 16
+      },
+      "garbage_collection": {
+       "count": 520,
+       "max_heap": 28626124800,
+       "total_secs": 3.312
+      },
+      "memory": {
+       "peak_rss_bytes": 3436429312,
+       "system_total": 68719476736
+      },
+      "total_secs": 43.325760209
+     }
+    },
+    "classpath": [
+     "native-image/build/libs/nativeImage.jar",
+     "sample/desktopApp/build/libs/desktopApp-jvm.jar",
+     "sample/shared/build/libs/shared-desktop-1.0-SNAPSHOT.jar",
+     "desktop-jvm-1.12.2.jar",
+     "material-desktop-1.12.2.jar",
+     "library-desktop-1.12.2.jar",
+     "animation-core-desktop-1.12.2.jar",
+     "material-ripple-desktop-1.12.2.jar",
+     "animation-desktop-1.12.2.jar",
+     "foundation-layout-desktop-1.12.2.jar",
+     "foundation-desktop-1.12.2.jar",
+     "material-icons-core-desktop-1.7.3.jar",
+     "ui-unit-desktop-1.12.2.jar",
+     "ui-graphics-desktop-1.12.2.jar",
+     "ui-geometry-desktop-1.12.2.jar",
+     "ui-util-desktop-1.12.2.jar",
+     "ui-text-desktop-1.12.2.jar",
+     "ui-tooling-preview-desktop-1.12.2.jar",
+     "ui-desktop-1.12.2.jar",
+     "kotlinx-datetime-jvm-0.5.0.jar",
+     "skiko-awt-runtime-macos-arm64-0.150.2.jar",
+     "skiko-awt-0.150.2.jar",
+     "lifecycle-viewmodel-desktop-2.11.0.jar",
+     "lifecycle-runtime-compose-desktop-2.11.0.jar",
+     "lifecycle-runtime-desktop-2.11.0.jar",
+     "savedstate-compose-desktop-1.3.6.jar",
+     "savedstate-compose-desktop-1.4.0.jar",
+     "savedstate-desktop-1.4.0.jar",
+     "lifecycle-common-jvm-2.11.0.jar",
+     "lifecycle-viewmodel-savedstate-desktop-2.11.0.jar",
+     "lifecycle-viewmodel-compose-desktop-2.11.0.jar",
+     "navigationevent-compose-desktop-1.1.0.jar",
+     "navigationevent-desktop-1.1.1.jar",
+     "navigationevent-compose-desktop-1.1.1.jar",
+     "runtime-annotation-jvm-1.12.1.jar",
+     "runtime-desktop-1.12.1.jar",
+     "runtime-retain-desktop-1.12.1.jar",
+     "runtime-saveable-desktop-1.12.1.jar",
+     "runtime-saveable-desktop-1.12.2.jar",
+     "lifecycle-runtime-compose-desktop-2.9.6.jar",
+     "runtime-desktop-1.12.2.jar",
+     "atomicfu-jvm-0.28.0.jar",
+     "kotlinx-coroutines-core-jvm-1.9.0.jar",
+     "collection-jvm-1.5.0.jar",
+     "core-common-2.2.0.jar",
+     "annotation-jvm-1.9.1.jar",
+     "kotlinx-serialization-core-jvm-1.7.3.jar",
+     "kotlin-stdlib-2.4.21.jar",
+     "compose-feature/build/libs/compose-feature-0.1.0-SNAPSHOT.jar",
+     "compose-macos-arm64-metadata/build/libs/compose-macos-arm64-metadata-0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2.jar",
+     "annotations-23.0.0.jar",
+     "jbr-api-1.9.0.jar",
+     "jspecify-1.0.0.jar",
+     "native-image/build/kmpGraalNative/plan/generated"
+    ],
+    "gradle_wall_secs": 55.352,
+    "user_options": [
+     "-H:+UnlockExperimentalVMOptions@user",
+     "-H:BuildOutputJSONFile@user=<sample-dir>/build-output.json",
+     "-H:+GenerateBuildArtifactsFile@user",
+     "-H:-UnlockExperimentalVMOptions@user",
+     "-H:Name@user+api=chat-native-Odefault",
+     "-H:ConfigurationFileDirectories@user=native-image/build/native/generated/generateResourcesConfigFile,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib/2.5.0-Beta1,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains/annotations/21.0.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib-common/1.5.31,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jspecify/jspecify/1.0.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.9.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/atomicfu-jvm/0.19.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/kotlinx-datetime-jvm/0.7.1",
+     "-H:ThrowMissingRegistrationErrors@user+api=",
+     "-H:Features@user+api=kmpgraal.KmpComposeFeature",
+     "-H:+UnlockExperimentalVMOptions@user",
+     "-H:+ReportExceptionStackTraces@user",
+     "-H:FallbackThreshold@user+api=0",
+     "-H:-UnlockExperimentalVMOptions@user",
+     "-H:Class@explicit main-class=kmpgraal.LauncherKt"
+    ]
+   },
+   "definition": {
+    "cleaned_before_cold": [
+     "sample/{build,.gradle,.kotlin}",
+     "sample/shared/{build,.gradle,.kotlin}",
+     "sample/desktopApp/{build,.gradle,.kotlin}",
+     "sample/androidApp/{build,.gradle,.kotlin}",
+     "sample/jsApp/{build,.gradle,.kotlin}",
+     "native-image/{build,.gradle,.kotlin}",
+     "compose-feature/{build,.gradle,.kotlin}",
+     "compose-macos-arm64-metadata/{build,.gradle,.kotlin}"
+    ],
+    "description": "Compose chat sample, strict metadata, offscreen render only (sample :nativeImage); not a GUI check",
+    "executable": "chat-native-Odefault",
+    "gradle": {
+     "cold": "sample/gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -PniOpt=default -PstrictMetadata=true -PreachabilityMode=optimized --no-build-cache :nativeImage:nativeCompile",
+     "warm": "sample/gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -PniOpt=default -PstrictMetadata=true -PreachabilityMode=optimized :nativeImage:nativeCompile --rerun"
+    },
+    "gradle_working_directory": "sample",
+    "native_image_options": "--verbose -H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=<sample-dir>/build-output.json -H:+GenerateBuildArtifactsFile -H:-UnlockExperimentalVMOptions",
+    "output_directory": "native-image/build/native/nativeCompile",
+    "run": "chat-native-Odefault -XX:MissingRegistrationReportingMode=Exit render <render-dir>",
+    "run_check": "exit 0 and exactly the 16 expected PNG files in <render-dir>"
+   },
+   "distribution": {
+    "bytes": 80722616,
+    "files": [
+     {
+      "bytes": 75773240,
+      "kind": "executables",
+      "name": "chat-native-Odefault"
+     },
+     {
+      "bytes": 533248,
+      "kind": "jdk_libraries",
+      "name": "libawt.dylib"
+     },
+     {
+      "bytes": 1206752,
+      "kind": "jdk_libraries",
+      "name": "libawt_lwawt.dylib"
+     },
+     {
+      "bytes": 1123120,
+      "kind": "jdk_libraries",
+      "name": "libfontmanager.dylib"
+     },
+     {
+      "bytes": 644112,
+      "kind": "jdk_libraries",
+      "name": "libfreetype.dylib"
+     },
+     {
+      "bytes": 35488,
+      "kind": "jdk_libraries",
+      "name": "libjava.dylib"
+     },
+     {
+      "bytes": 246688,
+      "kind": "jdk_libraries",
+      "name": "libjavajpeg.dylib"
+     },
+     {
+      "bytes": 52080,
+      "kind": "jdk_libraries",
+      "name": "libjawt.dylib"
+     },
+     {
+      "bytes": 34128,
+      "kind": "jdk_libraries",
+      "name": "libjvm.dylib"
+     },
+     {
+      "bytes": 298240,
+      "kind": "jdk_libraries",
+      "name": "liblcms.dylib"
+     },
+     {
+      "bytes": 488880,
+      "kind": "jdk_libraries",
+      "name": "libmlib_image.dylib"
+     },
+     {
+      "bytes": 188384,
+      "kind": "jdk_libraries",
+      "name": "libosxapp.dylib"
+     },
+     {
+      "bytes": 98256,
+      "kind": "jdk_libraries",
+      "name": "libosxui.dylib"
+     }
+    ]
+   },
+   "environment": {
+    "host": {
+     "arch": "arm64",
+     "cpu": "Apple M3 Max",
+     "logical_cores": 16,
+     "memory_bytes": 68719476736,
+     "os": "Darwin",
+     "os_version": "27.0.1"
+    },
+    "source": {
+     "commit": "0de34357d764fe58a6226b4787329940c51db142",
+     "dirty": false
+    },
+    "toolchain": {
+     "compose": "1.12.2",
+     "gradle": "9.8.2",
+     "kotlin": "2.4.21",
+     "native_build_tools": "1.1.17",
+     "native_image": "native-image 25.0.4.1.1 2026-08-18"
+    }
+   },
+   "executable": {
+    "bytes": 75773240,
+    "format": "Mach-O 64-bit",
+    "name": "chat-native-Odefault",
+    "sections": [
+     {
+      "file_bytes": 0,
+      "kind": "segment",
+      "name": "__PAGEZERO",
+      "vm_bytes": 4294967296
+     },
+     {
+      "file_bytes": 23396352,
+      "kind": "segment",
+      "name": "__TEXT",
+      "vm_bytes": 23396352
+     },
+     {
+      "file_bytes": 23359444,
+      "kind": "section",
+      "name": "__TEXT,__text",
+      "vm_bytes": 23359444
+     },
+     {
+      "file_bytes": 1740,
+      "kind": "section",
+      "name": "__TEXT,__stubs",
+      "vm_bytes": 1740
+     },
+     {
+      "file_bytes": 160,
+      "kind": "section",
+      "name": "__TEXT,__objc_stubs",
+      "vm_bytes": 160
+     },
+     {
+      "file_bytes": 5443,
+      "kind": "section",
+      "name": "__TEXT,__cstring",
+      "vm_bytes": 5443
+     },
+     {
+      "file_bytes": 3492,
+      "kind": "section",
+      "name": "__TEXT,__const",
+      "vm_bytes": 3492
+     },
+     {
+      "file_bytes": 90,
+      "kind": "section",
+      "name": "__TEXT,__objc_methname",
+      "vm_bytes": 90
+     },
+     {
+      "file_bytes": 80,
+      "kind": "section",
+      "name": "__TEXT,__eh_frame",
+      "vm_bytes": 80
+     },
+     {
+      "file_bytes": 16384,
+      "kind": "segment",
+      "name": "__DATA_CONST",
+      "vm_bytes": 16384
+     },
+     {
+      "file_bytes": 5552,
+      "kind": "section",
+      "name": "__DATA_CONST,__const",
+      "vm_bytes": 5552
+     },
+     {
+      "file_bytes": 288,
+      "kind": "section",
+      "name": "__DATA_CONST,__cfstring",
+      "vm_bytes": 288
+     },
+     {
+      "file_bytes": 8,
+      "kind": "section",
+      "name": "__DATA_CONST,__objc_imageinfo",
+      "vm_bytes": 8
+     },
+     {
+      "file_bytes": 1304,
+      "kind": "section",
+      "name": "__DATA_CONST,__got",
+      "vm_bytes": 1304
+     },
+     {
+      "file_bytes": 51675136,
+      "kind": "segment",
+      "name": "__DATA",
+      "vm_bytes": 51691520
+     },
+     {
+      "file_bytes": 40,
+      "kind": "section",
+      "name": "__DATA,__objc_selrefs",
+      "vm_bytes": 40
+     },
+     {
+      "file_bytes": 7708,
+      "kind": "section",
+      "name": "__DATA,__data",
+      "vm_bytes": 7708
+     },
+     {
+      "file_bytes": 51642368,
+      "kind": "section",
+      "name": "__DATA,__svm_heap",
+      "vm_bytes": 51642368
+     },
+     {
+      "file_bytes": 0,
+      "kind": "section",
+      "name": "__DATA,__bss",
+      "vm_bytes": 792
+     },
+     {
+      "file_bytes": 0,
+      "kind": "section",
+      "name": "__DATA,__common",
+      "vm_bytes": 256
+     },
+     {
+      "file_bytes": 685368,
+      "kind": "segment",
+      "name": "__LINKEDIT",
+      "vm_bytes": 688128
+     }
+    ]
+   },
+   "index": 2,
+   "mode": "warm",
+   "runs": [
+    {
+     "peak_rss_bytes": 289587200,
+     "wall_secs": 2.8825
+    },
+    {
+     "peak_rss_bytes": 293765120,
+     "wall_secs": 1.3249
+    },
+    {
+     "peak_rss_bytes": 290553856,
+     "wall_secs": 1.3406
+    },
+    {
+     "peak_rss_bytes": 289849344,
+     "wall_secs": 1.3439
+    },
+    {
+     "peak_rss_bytes": 289456128,
+     "wall_secs": 1.3673
+    }
+   ],
+   "schema": 1,
+   "workload": "compose-offscreen"
+  },
+  {
+   "build": {
+    "build_output": {
+     "analysis_results": {
+      "fields": {
+       "jni": 186,
+       "reachable": 25245,
+       "reflection": 4442,
+       "total": 41274
+      },
+      "methods": {
+       "foreign_downcalls": 0,
+       "foreign_upcalls": 0,
+       "jni": 147,
+       "reachable": 69987,
+       "reflection": 1620,
+       "total": 96584
+      },
+      "types": {
+       "jni": 169,
+       "reachable": 14953,
+       "reflection": 2059,
+       "total": 16940
+      }
+     },
+     "general_info": {
+      "c_compiler": "cc (apple, arm64, 21.0.0)",
+      "garbage_collector": "Serial GC",
+      "graal_compiler": {
+       "march": "armv8.1-a",
+       "optimization_level": "2"
+      },
+      "graalvm_version": "GraalVM CE 25.4.4.1.1+1.1",
+      "java_version": "25.0.4.1.1+1",
+      "name": "chat-native-Odefault",
+      "vendor_version": "GraalVM CE 25.4.4.1.1+1.1"
+     },
+     "image_details": {
+      "code_area": {
+       "bytes": 23279888,
+       "compilation_units": 41360
+      },
+      "image_heap": {
+       "bytes": 51642368,
+       "objects": {
+        "count": 395500
+       },
+       "resources": {
+        "bytes": 22387768,
+        "count": 15
+       }
+      },
+      "total_bytes": 75773240
+     },
+     "resource_usage": {
+      "cpu": {
+       "load": 7.985646941473381,
+       "parallelism": 16,
+       "total_cores": 16
+      },
+      "garbage_collection": {
+       "count": 520,
+       "max_heap": 28626124800,
+       "total_secs": 3.199
+      },
+      "memory": {
+       "peak_rss_bytes": 3365404672,
+       "system_total": 68719476736
+      },
+      "total_secs": 40.94428975
+     }
+    },
+    "classpath": [
+     "native-image/build/libs/nativeImage.jar",
+     "sample/desktopApp/build/libs/desktopApp-jvm.jar",
+     "sample/shared/build/libs/shared-desktop-1.0-SNAPSHOT.jar",
+     "desktop-jvm-1.12.2.jar",
+     "material-desktop-1.12.2.jar",
+     "library-desktop-1.12.2.jar",
+     "animation-core-desktop-1.12.2.jar",
+     "material-ripple-desktop-1.12.2.jar",
+     "animation-desktop-1.12.2.jar",
+     "foundation-layout-desktop-1.12.2.jar",
+     "foundation-desktop-1.12.2.jar",
+     "material-icons-core-desktop-1.7.3.jar",
+     "ui-unit-desktop-1.12.2.jar",
+     "ui-graphics-desktop-1.12.2.jar",
+     "ui-geometry-desktop-1.12.2.jar",
+     "ui-util-desktop-1.12.2.jar",
+     "ui-text-desktop-1.12.2.jar",
+     "ui-tooling-preview-desktop-1.12.2.jar",
+     "ui-desktop-1.12.2.jar",
+     "kotlinx-datetime-jvm-0.5.0.jar",
+     "skiko-awt-runtime-macos-arm64-0.150.2.jar",
+     "skiko-awt-0.150.2.jar",
+     "lifecycle-viewmodel-desktop-2.11.0.jar",
+     "lifecycle-runtime-compose-desktop-2.11.0.jar",
+     "lifecycle-runtime-desktop-2.11.0.jar",
+     "savedstate-compose-desktop-1.3.6.jar",
+     "savedstate-compose-desktop-1.4.0.jar",
+     "savedstate-desktop-1.4.0.jar",
+     "lifecycle-common-jvm-2.11.0.jar",
+     "lifecycle-viewmodel-savedstate-desktop-2.11.0.jar",
+     "lifecycle-viewmodel-compose-desktop-2.11.0.jar",
+     "navigationevent-compose-desktop-1.1.0.jar",
+     "navigationevent-desktop-1.1.1.jar",
+     "navigationevent-compose-desktop-1.1.1.jar",
+     "runtime-annotation-jvm-1.12.1.jar",
+     "runtime-desktop-1.12.1.jar",
+     "runtime-retain-desktop-1.12.1.jar",
+     "runtime-saveable-desktop-1.12.1.jar",
+     "runtime-saveable-desktop-1.12.2.jar",
+     "lifecycle-runtime-compose-desktop-2.9.6.jar",
+     "runtime-desktop-1.12.2.jar",
+     "atomicfu-jvm-0.28.0.jar",
+     "kotlinx-coroutines-core-jvm-1.9.0.jar",
+     "collection-jvm-1.5.0.jar",
+     "core-common-2.2.0.jar",
+     "annotation-jvm-1.9.1.jar",
+     "kotlinx-serialization-core-jvm-1.7.3.jar",
+     "kotlin-stdlib-2.4.21.jar",
+     "compose-feature/build/libs/compose-feature-0.1.0-SNAPSHOT.jar",
+     "compose-macos-arm64-metadata/build/libs/compose-macos-arm64-metadata-0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2.jar",
+     "annotations-23.0.0.jar",
+     "jbr-api-1.9.0.jar",
+     "jspecify-1.0.0.jar",
+     "native-image/build/kmpGraalNative/plan/generated"
+    ],
+    "gradle_wall_secs": 52.618,
+    "user_options": [
+     "-H:+UnlockExperimentalVMOptions@user",
+     "-H:BuildOutputJSONFile@user=<sample-dir>/build-output.json",
+     "-H:+GenerateBuildArtifactsFile@user",
+     "-H:-UnlockExperimentalVMOptions@user",
+     "-H:Name@user+api=chat-native-Odefault",
+     "-H:ConfigurationFileDirectories@user=native-image/build/native/generated/generateResourcesConfigFile,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib/2.5.0-Beta1,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains/annotations/21.0.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib-common/1.5.31,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jspecify/jspecify/1.0.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.9.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/atomicfu-jvm/0.19.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/kotlinx-datetime-jvm/0.7.1",
+     "-H:ThrowMissingRegistrationErrors@user+api=",
+     "-H:Features@user+api=kmpgraal.KmpComposeFeature",
+     "-H:+UnlockExperimentalVMOptions@user",
+     "-H:+ReportExceptionStackTraces@user",
+     "-H:FallbackThreshold@user+api=0",
+     "-H:-UnlockExperimentalVMOptions@user",
+     "-H:Class@explicit main-class=kmpgraal.LauncherKt"
+    ]
+   },
+   "definition": {
+    "cleaned_before_cold": [
+     "sample/{build,.gradle,.kotlin}",
+     "sample/shared/{build,.gradle,.kotlin}",
+     "sample/desktopApp/{build,.gradle,.kotlin}",
+     "sample/androidApp/{build,.gradle,.kotlin}",
+     "sample/jsApp/{build,.gradle,.kotlin}",
+     "native-image/{build,.gradle,.kotlin}",
+     "compose-feature/{build,.gradle,.kotlin}",
+     "compose-macos-arm64-metadata/{build,.gradle,.kotlin}"
+    ],
+    "description": "Compose chat sample, strict metadata, offscreen render only (sample :nativeImage); not a GUI check",
+    "executable": "chat-native-Odefault",
+    "gradle": {
+     "cold": "sample/gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -PniOpt=default -PstrictMetadata=true -PreachabilityMode=optimized --no-build-cache :nativeImage:nativeCompile",
+     "warm": "sample/gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -PniOpt=default -PstrictMetadata=true -PreachabilityMode=optimized :nativeImage:nativeCompile --rerun"
+    },
+    "gradle_working_directory": "sample",
+    "native_image_options": "--verbose -H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=<sample-dir>/build-output.json -H:+GenerateBuildArtifactsFile -H:-UnlockExperimentalVMOptions",
+    "output_directory": "native-image/build/native/nativeCompile",
+    "run": "chat-native-Odefault -XX:MissingRegistrationReportingMode=Exit render <render-dir>",
+    "run_check": "exit 0 and exactly the 16 expected PNG files in <render-dir>"
+   },
+   "distribution": {
+    "bytes": 80722616,
+    "files": [
+     {
+      "bytes": 75773240,
+      "kind": "executables",
+      "name": "chat-native-Odefault"
+     },
+     {
+      "bytes": 533248,
+      "kind": "jdk_libraries",
+      "name": "libawt.dylib"
+     },
+     {
+      "bytes": 1206752,
+      "kind": "jdk_libraries",
+      "name": "libawt_lwawt.dylib"
+     },
+     {
+      "bytes": 1123120,
+      "kind": "jdk_libraries",
+      "name": "libfontmanager.dylib"
+     },
+     {
+      "bytes": 644112,
+      "kind": "jdk_libraries",
+      "name": "libfreetype.dylib"
+     },
+     {
+      "bytes": 35488,
+      "kind": "jdk_libraries",
+      "name": "libjava.dylib"
+     },
+     {
+      "bytes": 246688,
+      "kind": "jdk_libraries",
+      "name": "libjavajpeg.dylib"
+     },
+     {
+      "bytes": 52080,
+      "kind": "jdk_libraries",
+      "name": "libjawt.dylib"
+     },
+     {
+      "bytes": 34128,
+      "kind": "jdk_libraries",
+      "name": "libjvm.dylib"
+     },
+     {
+      "bytes": 298240,
+      "kind": "jdk_libraries",
+      "name": "liblcms.dylib"
+     },
+     {
+      "bytes": 488880,
+      "kind": "jdk_libraries",
+      "name": "libmlib_image.dylib"
+     },
+     {
+      "bytes": 188384,
+      "kind": "jdk_libraries",
+      "name": "libosxapp.dylib"
+     },
+     {
+      "bytes": 98256,
+      "kind": "jdk_libraries",
+      "name": "libosxui.dylib"
+     }
+    ]
+   },
+   "environment": {
+    "host": {
+     "arch": "arm64",
+     "cpu": "Apple M3 Max",
+     "logical_cores": 16,
+     "memory_bytes": 68719476736,
+     "os": "Darwin",
+     "os_version": "27.0.1"
+    },
+    "source": {
+     "commit": "0de34357d764fe58a6226b4787329940c51db142",
+     "dirty": false
+    },
+    "toolchain": {
+     "compose": "1.12.2",
+     "gradle": "9.8.2",
+     "kotlin": "2.4.21",
+     "native_build_tools": "1.1.17",
+     "native_image": "native-image 25.0.4.1.1 2026-08-18"
+    }
+   },
+   "executable": {
+    "bytes": 75773240,
+    "format": "Mach-O 64-bit",
+    "name": "chat-native-Odefault",
+    "sections": [
+     {
+      "file_bytes": 0,
+      "kind": "segment",
+      "name": "__PAGEZERO",
+      "vm_bytes": 4294967296
+     },
+     {
+      "file_bytes": 23396352,
+      "kind": "segment",
+      "name": "__TEXT",
+      "vm_bytes": 23396352
+     },
+     {
+      "file_bytes": 23359652,
+      "kind": "section",
+      "name": "__TEXT,__text",
+      "vm_bytes": 23359652
+     },
+     {
+      "file_bytes": 1740,
+      "kind": "section",
+      "name": "__TEXT,__stubs",
+      "vm_bytes": 1740
+     },
+     {
+      "file_bytes": 160,
+      "kind": "section",
+      "name": "__TEXT,__objc_stubs",
+      "vm_bytes": 160
+     },
+     {
+      "file_bytes": 5443,
+      "kind": "section",
+      "name": "__TEXT,__cstring",
+      "vm_bytes": 5443
+     },
+     {
+      "file_bytes": 3492,
+      "kind": "section",
+      "name": "__TEXT,__const",
+      "vm_bytes": 3492
+     },
+     {
+      "file_bytes": 90,
+      "kind": "section",
+      "name": "__TEXT,__objc_methname",
+      "vm_bytes": 90
+     },
+     {
+      "file_bytes": 80,
+      "kind": "section",
+      "name": "__TEXT,__eh_frame",
+      "vm_bytes": 80
+     },
+     {
+      "file_bytes": 16384,
+      "kind": "segment",
+      "name": "__DATA_CONST",
+      "vm_bytes": 16384
+     },
+     {
+      "file_bytes": 5552,
+      "kind": "section",
+      "name": "__DATA_CONST,__const",
+      "vm_bytes": 5552
+     },
+     {
+      "file_bytes": 288,
+      "kind": "section",
+      "name": "__DATA_CONST,__cfstring",
+      "vm_bytes": 288
+     },
+     {
+      "file_bytes": 8,
+      "kind": "section",
+      "name": "__DATA_CONST,__objc_imageinfo",
+      "vm_bytes": 8
+     },
+     {
+      "file_bytes": 1304,
+      "kind": "section",
+      "name": "__DATA_CONST,__got",
+      "vm_bytes": 1304
+     },
+     {
+      "file_bytes": 51675136,
+      "kind": "segment",
+      "name": "__DATA",
+      "vm_bytes": 51691520
+     },
+     {
+      "file_bytes": 40,
+      "kind": "section",
+      "name": "__DATA,__objc_selrefs",
+      "vm_bytes": 40
+     },
+     {
+      "file_bytes": 7708,
+      "kind": "section",
+      "name": "__DATA,__data",
+      "vm_bytes": 7708
+     },
+     {
+      "file_bytes": 51642368,
+      "kind": "section",
+      "name": "__DATA,__svm_heap",
+      "vm_bytes": 51642368
+     },
+     {
+      "file_bytes": 0,
+      "kind": "section",
+      "name": "__DATA,__bss",
+      "vm_bytes": 792
+     },
+     {
+      "file_bytes": 0,
+      "kind": "section",
+      "name": "__DATA,__common",
+      "vm_bytes": 256
+     },
+     {
+      "file_bytes": 685368,
+      "kind": "segment",
+      "name": "__LINKEDIT",
+      "vm_bytes": 688128
+     }
+    ]
+   },
+   "index": 3,
+   "mode": "warm",
+   "runs": [
+    {
+     "peak_rss_bytes": 290013184,
+     "wall_secs": 2.7753
+    },
+    {
+     "peak_rss_bytes": 290357248,
+     "wall_secs": 1.3245
+    },
+    {
+     "peak_rss_bytes": 293355520,
+     "wall_secs": 1.3387
+    },
+    {
+     "peak_rss_bytes": 293273600,
+     "wall_secs": 1.344
+    },
+    {
+     "peak_rss_bytes": 293666816,
+     "wall_secs": 1.3239
+    }
+   ],
+   "schema": 1,
+   "workload": "compose-offscreen"
+  }
+ ],
+ "schema": 1,
+ "unknown": [
+  "compose-offscreen: analysis reports UNKNOWN (measure was run without --reports)",
+  "inventory: UNKNOWN (no --inventory file given)",
+  "GUI behaviour (window, input, focus, accessibility): not measured; offscreen render is not a GUI check, see issue #6"
+ ],
+ "workloads": {
+  "compose-offscreen": {
+   "build_configuration": {
+    "classpath": [
+     "native-image/build/libs/nativeImage.jar",
+     "sample/desktopApp/build/libs/desktopApp-jvm.jar",
+     "sample/shared/build/libs/shared-desktop-1.0-SNAPSHOT.jar",
+     "desktop-jvm-1.12.2.jar",
+     "material-desktop-1.12.2.jar",
+     "library-desktop-1.12.2.jar",
+     "animation-core-desktop-1.12.2.jar",
+     "material-ripple-desktop-1.12.2.jar",
+     "animation-desktop-1.12.2.jar",
+     "foundation-layout-desktop-1.12.2.jar",
+     "foundation-desktop-1.12.2.jar",
+     "material-icons-core-desktop-1.7.3.jar",
+     "ui-unit-desktop-1.12.2.jar",
+     "ui-graphics-desktop-1.12.2.jar",
+     "ui-geometry-desktop-1.12.2.jar",
+     "ui-util-desktop-1.12.2.jar",
+     "ui-text-desktop-1.12.2.jar",
+     "ui-tooling-preview-desktop-1.12.2.jar",
+     "ui-desktop-1.12.2.jar",
+     "kotlinx-datetime-jvm-0.5.0.jar",
+     "skiko-awt-runtime-macos-arm64-0.150.2.jar",
+     "skiko-awt-0.150.2.jar",
+     "lifecycle-viewmodel-desktop-2.11.0.jar",
+     "lifecycle-runtime-compose-desktop-2.11.0.jar",
+     "lifecycle-runtime-desktop-2.11.0.jar",
+     "savedstate-compose-desktop-1.3.6.jar",
+     "savedstate-compose-desktop-1.4.0.jar",
+     "savedstate-desktop-1.4.0.jar",
+     "lifecycle-common-jvm-2.11.0.jar",
+     "lifecycle-viewmodel-savedstate-desktop-2.11.0.jar",
+     "lifecycle-viewmodel-compose-desktop-2.11.0.jar",
+     "navigationevent-compose-desktop-1.1.0.jar",
+     "navigationevent-desktop-1.1.1.jar",
+     "navigationevent-compose-desktop-1.1.1.jar",
+     "runtime-annotation-jvm-1.12.1.jar",
+     "runtime-desktop-1.12.1.jar",
+     "runtime-retain-desktop-1.12.1.jar",
+     "runtime-saveable-desktop-1.12.1.jar",
+     "runtime-saveable-desktop-1.12.2.jar",
+     "lifecycle-runtime-compose-desktop-2.9.6.jar",
+     "runtime-desktop-1.12.2.jar",
+     "atomicfu-jvm-0.28.0.jar",
+     "kotlinx-coroutines-core-jvm-1.9.0.jar",
+     "collection-jvm-1.5.0.jar",
+     "core-common-2.2.0.jar",
+     "annotation-jvm-1.9.1.jar",
+     "kotlinx-serialization-core-jvm-1.7.3.jar",
+     "kotlin-stdlib-2.4.21.jar",
+     "compose-feature/build/libs/compose-feature-0.1.0-SNAPSHOT.jar",
+     "compose-macos-arm64-metadata/build/libs/compose-macos-arm64-metadata-0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2.jar",
+     "annotations-23.0.0.jar",
+     "jbr-api-1.9.0.jar",
+     "jspecify-1.0.0.jar",
+     "native-image/build/kmpGraalNative/plan/generated"
+    ],
+    "general_info": {
+     "c_compiler": "cc (apple, arm64, 21.0.0)",
+     "garbage_collector": "Serial GC",
+     "graal_compiler": {
+      "march": "armv8.1-a",
+      "optimization_level": "2"
+     },
+     "graalvm_version": "GraalVM CE 25.4.4.1.1+1.1",
+     "java_version": "25.0.4.1.1+1",
+     "vendor_version": "GraalVM CE 25.4.4.1.1+1.1"
+    },
+    "user_options": [
+     "-H:+UnlockExperimentalVMOptions@user",
+     "-H:BuildOutputJSONFile@user=<sample-dir>/build-output.json",
+     "-H:+GenerateBuildArtifactsFile@user",
+     "-H:-UnlockExperimentalVMOptions@user",
+     "-H:Name@user+api=chat-native-Odefault",
+     "-H:ConfigurationFileDirectories@user=native-image/build/native/generated/generateResourcesConfigFile,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib/2.5.0-Beta1,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains/annotations/21.0.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib-common/1.5.31,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jspecify/jspecify/1.0.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/kotlinx-serialization-core-jvm/1.9.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/atomicfu-jvm/0.19.0,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlinx/kotlinx-datetime-jvm/0.7.1",
+     "-H:ThrowMissingRegistrationErrors@user+api=",
+     "-H:Features@user+api=kmpgraal.KmpComposeFeature",
+     "-H:+UnlockExperimentalVMOptions@user",
+     "-H:+ReportExceptionStackTraces@user",
+     "-H:FallbackThreshold@user+api=0",
+     "-H:-UnlockExperimentalVMOptions@user",
+     "-H:Class@explicit main-class=kmpgraal.LauncherKt"
+    ]
+   },
+   "cold": {
+    "distribution_files": [
+     {
+      "bytes": {
+       "max": 75773240,
+       "median": 75773240,
+       "min": 75773240,
+       "n": 3
+      },
+      "kind": "executables",
+      "name": "chat-native-Odefault"
+     },
+     {
+      "bytes": {
+       "max": 533248,
+       "median": 533248,
+       "min": 533248,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libawt.dylib"
+     },
+     {
+      "bytes": {
+       "max": 1206752,
+       "median": 1206752,
+       "min": 1206752,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libawt_lwawt.dylib"
+     },
+     {
+      "bytes": {
+       "max": 1123120,
+       "median": 1123120,
+       "min": 1123120,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libfontmanager.dylib"
+     },
+     {
+      "bytes": {
+       "max": 644112,
+       "median": 644112,
+       "min": 644112,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libfreetype.dylib"
+     },
+     {
+      "bytes": {
+       "max": 35488,
+       "median": 35488,
+       "min": 35488,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libjava.dylib"
+     },
+     {
+      "bytes": {
+       "max": 246688,
+       "median": 246688,
+       "min": 246688,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libjavajpeg.dylib"
+     },
+     {
+      "bytes": {
+       "max": 52080,
+       "median": 52080,
+       "min": 52080,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libjawt.dylib"
+     },
+     {
+      "bytes": {
+       "max": 34128,
+       "median": 34128,
+       "min": 34128,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libjvm.dylib"
+     },
+     {
+      "bytes": {
+       "max": 298240,
+       "median": 298240,
+       "min": 298240,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "liblcms.dylib"
+     },
+     {
+      "bytes": {
+       "max": 488880,
+       "median": 488880,
+       "min": 488880,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libmlib_image.dylib"
+     },
+     {
+      "bytes": {
+       "max": 188384,
+       "median": 188384,
+       "min": 188384,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libosxapp.dylib"
+     },
+     {
+      "bytes": {
+       "max": 98256,
+       "median": 98256,
+       "min": 98256,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libosxui.dylib"
+     }
+    ],
+    "executable_format": "Mach-O 64-bit",
+    "metrics": {
+     "builder_peak_rss_bytes": {
+      "max": 3334733824,
+      "median": 3209347072,
+      "min": 3103031296,
+      "n": 3
+     },
+     "code_area_bytes": {
+      "max": 23280064,
+      "median": 23279840,
+      "min": 23279600,
+      "n": 3
+     },
+     "compilation_units": {
+      "max": 41360,
+      "median": 41360,
+      "min": 41360,
+      "n": 3
+     },
+     "distribution_bytes": {
+      "max": 80722616,
+      "median": 80722616,
+      "min": 80722616,
+      "n": 3
+     },
+     "distribution_files": {
+      "max": 13,
+      "median": 13,
+      "min": 13,
+      "n": 3
+     },
+     "embedded_resources": {
+      "max": 15,
+      "median": 15,
+      "min": 15,
+      "n": 3
+     },
+     "embedded_resources_bytes": {
+      "max": 22387768,
+      "median": 22387768,
+      "min": 22387768,
+      "n": 3
+     },
+     "executable_bytes": {
+      "max": 75773240,
+      "median": 75773240,
+      "min": 75773240,
+      "n": 3
+     },
+     "fields_jni": {
+      "max": 186,
+      "median": 186,
+      "min": 186,
+      "n": 3
+     },
+     "fields_reachable": {
+      "max": 25245,
+      "median": 25245,
+      "min": 25245,
+      "n": 3
+     },
+     "fields_reflection": {
+      "max": 4442,
+      "median": 4442,
+      "min": 4442,
+      "n": 3
+     },
+     "fields_total": {
+      "max": 41275,
+      "median": 41273,
+      "min": 41273,
+      "n": 3
+     },
+     "first_run_wall_secs": {
+      "max": 2.9515,
+      "median": 2.8967,
+      "min": 2.8554,
+      "n": 3
+     },
+     "gradle_wall_secs": {
+      "max": 71.173,
+      "median": 65.045,
+      "min": 62.124,
+      "n": 3
+     },
+     "image_heap_bytes": {
+      "max": 51642368,
+      "median": 51642368,
+      "min": 51642368,
+      "n": 3
+     },
+     "image_heap_objects": {
+      "max": 395501,
+      "median": 395497,
+      "min": 395494,
+      "n": 3
+     },
+     "methods_jni": {
+      "max": 147,
+      "median": 147,
+      "min": 147,
+      "n": 3
+     },
+     "methods_reachable": {
+      "max": 69987,
+      "median": 69987,
+      "min": 69987,
+      "n": 3
+     },
+     "methods_reflection": {
+      "max": 1624,
+      "median": 1620,
+      "min": 1620,
+      "n": 3
+     },
+     "methods_total": {
+      "max": 96595,
+      "median": 96591,
+      "min": 96559,
+      "n": 3
+     },
+     "native_image_total_secs": {
+      "max": 48.50464625,
+      "median": 44.898092,
+      "min": 42.348206749999996,
+      "n": 3
+     },
+     "other_bytes": {
+      "max": 851272,
+      "median": 851032,
+      "min": 850808,
+      "n": 3
+     },
+     "run_peak_rss_bytes": {
+      "max": 292896768,
+      "median": 290029568,
+      "min": 289800192,
+      "n": 3
+     },
+     "run_wall_secs": {
+      "max": 1.3755,
+      "median": 1.3334,
+      "min": 1.3302,
+      "n": 3
+     },
+     "sidecar_bytes": {
+      "max": 4949376,
+      "median": 4949376,
+      "min": 4949376,
+      "n": 3
+     },
+     "types_jni": {
+      "max": 169,
+      "median": 169,
+      "min": 169,
+      "n": 3
+     },
+     "types_reachable": {
+      "max": 14953,
+      "median": 14953,
+      "min": 14953,
+      "n": 3
+     },
+     "types_reflection": {
+      "max": 2059,
+      "median": 2059,
+      "min": 2059,
+      "n": 3
+     },
+     "types_total": {
+      "max": 16940,
+      "median": 16940,
+      "min": 16940,
+      "n": 3
+     }
+    },
+    "samples": 3,
+    "sections": [
+     {
+      "file_bytes": {
+       "max": 0,
+       "median": 0,
+       "min": 0,
+       "n": 3
+      },
+      "kind": "segment",
+      "name": "__PAGEZERO",
+      "vm_bytes": {
+       "max": 4294967296,
+       "median": 4294967296,
+       "min": 4294967296,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 23396352,
+       "median": 23396352,
+       "min": 23396352,
+       "n": 3
+      },
+      "kind": "segment",
+      "name": "__TEXT",
+      "vm_bytes": {
+       "max": 23396352,
+       "median": 23396352,
+       "min": 23396352,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 23359828,
+       "median": 23359604,
+       "min": 23359364,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__TEXT,__text",
+      "vm_bytes": {
+       "max": 23359828,
+       "median": 23359604,
+       "min": 23359364,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 1740,
+       "median": 1740,
+       "min": 1740,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__TEXT,__stubs",
+      "vm_bytes": {
+       "max": 1740,
+       "median": 1740,
+       "min": 1740,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 160,
+       "median": 160,
+       "min": 160,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__TEXT,__objc_stubs",
+      "vm_bytes": {
+       "max": 160,
+       "median": 160,
+       "min": 160,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 5443,
+       "median": 5443,
+       "min": 5443,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__TEXT,__cstring",
+      "vm_bytes": {
+       "max": 5443,
+       "median": 5443,
+       "min": 5443,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 3492,
+       "median": 3492,
+       "min": 3492,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__TEXT,__const",
+      "vm_bytes": {
+       "max": 3492,
+       "median": 3492,
+       "min": 3492,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 90,
+       "median": 90,
+       "min": 90,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__TEXT,__objc_methname",
+      "vm_bytes": {
+       "max": 90,
+       "median": 90,
+       "min": 90,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 80,
+       "median": 80,
+       "min": 80,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__TEXT,__eh_frame",
+      "vm_bytes": {
+       "max": 80,
+       "median": 80,
+       "min": 80,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 16384,
+       "median": 16384,
+       "min": 16384,
+       "n": 3
+      },
+      "kind": "segment",
+      "name": "__DATA_CONST",
+      "vm_bytes": {
+       "max": 16384,
+       "median": 16384,
+       "min": 16384,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 5552,
+       "median": 5552,
+       "min": 5552,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA_CONST,__const",
+      "vm_bytes": {
+       "max": 5552,
+       "median": 5552,
+       "min": 5552,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 288,
+       "median": 288,
+       "min": 288,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA_CONST,__cfstring",
+      "vm_bytes": {
+       "max": 288,
+       "median": 288,
+       "min": 288,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 8,
+       "median": 8,
+       "min": 8,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA_CONST,__objc_imageinfo",
+      "vm_bytes": {
+       "max": 8,
+       "median": 8,
+       "min": 8,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 1304,
+       "median": 1304,
+       "min": 1304,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA_CONST,__got",
+      "vm_bytes": {
+       "max": 1304,
+       "median": 1304,
+       "min": 1304,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 51675136,
+       "median": 51675136,
+       "min": 51675136,
+       "n": 3
+      },
+      "kind": "segment",
+      "name": "__DATA",
+      "vm_bytes": {
+       "max": 51691520,
+       "median": 51691520,
+       "min": 51691520,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 40,
+       "median": 40,
+       "min": 40,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA,__objc_selrefs",
+      "vm_bytes": {
+       "max": 40,
+       "median": 40,
+       "min": 40,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 7708,
+       "median": 7708,
+       "min": 7708,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA,__data",
+      "vm_bytes": {
+       "max": 7708,
+       "median": 7708,
+       "min": 7708,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 51642368,
+       "median": 51642368,
+       "min": 51642368,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA,__svm_heap",
+      "vm_bytes": {
+       "max": 51642368,
+       "median": 51642368,
+       "min": 51642368,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 0,
+       "median": 0,
+       "min": 0,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA,__bss",
+      "vm_bytes": {
+       "max": 792,
+       "median": 792,
+       "min": 792,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 0,
+       "median": 0,
+       "min": 0,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA,__common",
+      "vm_bytes": {
+       "max": 256,
+       "median": 256,
+       "min": 256,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 685368,
+       "median": 685368,
+       "min": 685368,
+       "n": 3
+      },
+      "kind": "segment",
+      "name": "__LINKEDIT",
+      "vm_bytes": {
+       "max": 688128,
+       "median": 688128,
+       "min": 688128,
+       "n": 3
+      }
+     }
+    ]
+   },
+   "definition": {
+    "cleaned_before_cold": [
+     "sample/{build,.gradle,.kotlin}",
+     "sample/shared/{build,.gradle,.kotlin}",
+     "sample/desktopApp/{build,.gradle,.kotlin}",
+     "sample/androidApp/{build,.gradle,.kotlin}",
+     "sample/jsApp/{build,.gradle,.kotlin}",
+     "native-image/{build,.gradle,.kotlin}",
+     "compose-feature/{build,.gradle,.kotlin}",
+     "compose-macos-arm64-metadata/{build,.gradle,.kotlin}"
+    ],
+    "description": "Compose chat sample, strict metadata, offscreen render only (sample :nativeImage); not a GUI check",
+    "executable": "chat-native-Odefault",
+    "gradle": {
+     "cold": "sample/gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -PniOpt=default -PstrictMetadata=true -PreachabilityMode=optimized --no-build-cache :nativeImage:nativeCompile",
+     "warm": "sample/gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g -PniOpt=default -PstrictMetadata=true -PreachabilityMode=optimized :nativeImage:nativeCompile --rerun"
+    },
+    "gradle_working_directory": "sample",
+    "native_image_options": "--verbose -H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=<sample-dir>/build-output.json -H:+GenerateBuildArtifactsFile -H:-UnlockExperimentalVMOptions",
+    "output_directory": "native-image/build/native/nativeCompile",
+    "run": "chat-native-Odefault -XX:MissingRegistrationReportingMode=Exit render <render-dir>",
+    "run_check": "exit 0 and exactly the 16 expected PNG files in <render-dir>"
+   },
+   "reports": "UNKNOWN",
+   "warm": {
+    "distribution_files": [
+     {
+      "bytes": {
+       "max": 75773240,
+       "median": 75773240,
+       "min": 75773240,
+       "n": 3
+      },
+      "kind": "executables",
+      "name": "chat-native-Odefault"
+     },
+     {
+      "bytes": {
+       "max": 533248,
+       "median": 533248,
+       "min": 533248,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libawt.dylib"
+     },
+     {
+      "bytes": {
+       "max": 1206752,
+       "median": 1206752,
+       "min": 1206752,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libawt_lwawt.dylib"
+     },
+     {
+      "bytes": {
+       "max": 1123120,
+       "median": 1123120,
+       "min": 1123120,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libfontmanager.dylib"
+     },
+     {
+      "bytes": {
+       "max": 644112,
+       "median": 644112,
+       "min": 644112,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libfreetype.dylib"
+     },
+     {
+      "bytes": {
+       "max": 35488,
+       "median": 35488,
+       "min": 35488,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libjava.dylib"
+     },
+     {
+      "bytes": {
+       "max": 246688,
+       "median": 246688,
+       "min": 246688,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libjavajpeg.dylib"
+     },
+     {
+      "bytes": {
+       "max": 52080,
+       "median": 52080,
+       "min": 52080,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libjawt.dylib"
+     },
+     {
+      "bytes": {
+       "max": 34128,
+       "median": 34128,
+       "min": 34128,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libjvm.dylib"
+     },
+     {
+      "bytes": {
+       "max": 298240,
+       "median": 298240,
+       "min": 298240,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "liblcms.dylib"
+     },
+     {
+      "bytes": {
+       "max": 488880,
+       "median": 488880,
+       "min": 488880,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libmlib_image.dylib"
+     },
+     {
+      "bytes": {
+       "max": 188384,
+       "median": 188384,
+       "min": 188384,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libosxapp.dylib"
+     },
+     {
+      "bytes": {
+       "max": 98256,
+       "median": 98256,
+       "min": 98256,
+       "n": 3
+      },
+      "kind": "jdk_libraries",
+      "name": "libosxui.dylib"
+     }
+    ],
+    "executable_format": "Mach-O 64-bit",
+    "metrics": {
+     "builder_peak_rss_bytes": {
+      "max": 3436429312,
+      "median": 3365404672,
+      "min": 3328049152,
+      "n": 3
+     },
+     "code_area_bytes": {
+      "max": 23279920,
+      "median": 23279888,
+      "min": 23279680,
+      "n": 3
+     },
+     "compilation_units": {
+      "max": 41360,
+      "median": 41360,
+      "min": 41360,
+      "n": 3
+     },
+     "distribution_bytes": {
+      "max": 80722616,
+      "median": 80722616,
+      "min": 80722616,
+      "n": 3
+     },
+     "distribution_files": {
+      "max": 13,
+      "median": 13,
+      "min": 13,
+      "n": 3
+     },
+     "embedded_resources": {
+      "max": 15,
+      "median": 15,
+      "min": 15,
+      "n": 3
+     },
+     "embedded_resources_bytes": {
+      "max": 22387768,
+      "median": 22387768,
+      "min": 22387768,
+      "n": 3
+     },
+     "executable_bytes": {
+      "max": 75773240,
+      "median": 75773240,
+      "min": 75773240,
+      "n": 3
+     },
+     "fields_jni": {
+      "max": 186,
+      "median": 186,
+      "min": 186,
+      "n": 3
+     },
+     "fields_reachable": {
+      "max": 25245,
+      "median": 25245,
+      "min": 25245,
+      "n": 3
+     },
+     "fields_reflection": {
+      "max": 4442,
+      "median": 4442,
+      "min": 4442,
+      "n": 3
+     },
+     "fields_total": {
+      "max": 41278,
+      "median": 41274,
+      "min": 41273,
+      "n": 3
+     },
+     "first_run_wall_secs": {
+      "max": 3.5442,
+      "median": 2.8825,
+      "min": 2.7753,
+      "n": 3
+     },
+     "gradle_wall_secs": {
+      "max": 60.069,
+      "median": 55.352,
+      "min": 52.618,
+      "n": 3
+     },
+     "image_heap_bytes": {
+      "max": 51642368,
+      "median": 51642368,
+      "min": 51642368,
+      "n": 3
+     },
+     "image_heap_objects": {
+      "max": 395500,
+      "median": 395498,
+      "min": 395483,
+      "n": 3
+     },
+     "methods_jni": {
+      "max": 147,
+      "median": 147,
+      "min": 147,
+      "n": 3
+     },
+     "methods_reachable": {
+      "max": 69987,
+      "median": 69987,
+      "min": 69987,
+      "n": 3
+     },
+     "methods_reflection": {
+      "max": 1620,
+      "median": 1619,
+      "min": 1618,
+      "n": 3
+     },
+     "methods_total": {
+      "max": 96587,
+      "median": 96584,
+      "min": 96572,
+      "n": 3
+     },
+     "native_image_total_secs": {
+      "max": 47.729976875,
+      "median": 43.32576,
+      "min": 40.94428975,
+      "n": 3
+     },
+     "other_bytes": {
+      "max": 851192,
+      "median": 850984,
+      "min": 850952,
+      "n": 3
+     },
+     "run_peak_rss_bytes": {
+      "max": 293273600,
+      "median": 290111488,
+      "min": 289849344,
+      "n": 3
+     },
+     "run_wall_secs": {
+      "max": 1.3439,
+      "median": 1.3424,
+      "min": 1.3387,
+      "n": 3
+     },
+     "sidecar_bytes": {
+      "max": 4949376,
+      "median": 4949376,
+      "min": 4949376,
+      "n": 3
+     },
+     "types_jni": {
+      "max": 169,
+      "median": 169,
+      "min": 169,
+      "n": 3
+     },
+     "types_reachable": {
+      "max": 14953,
+      "median": 14953,
+      "min": 14953,
+      "n": 3
+     },
+     "types_reflection": {
+      "max": 2059,
+      "median": 2059,
+      "min": 2059,
+      "n": 3
+     },
+     "types_total": {
+      "max": 16940,
+      "median": 16940,
+      "min": 16940,
+      "n": 3
+     }
+    },
+    "samples": 3,
+    "sections": [
+     {
+      "file_bytes": {
+       "max": 0,
+       "median": 0,
+       "min": 0,
+       "n": 3
+      },
+      "kind": "segment",
+      "name": "__PAGEZERO",
+      "vm_bytes": {
+       "max": 4294967296,
+       "median": 4294967296,
+       "min": 4294967296,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 23396352,
+       "median": 23396352,
+       "min": 23396352,
+       "n": 3
+      },
+      "kind": "segment",
+      "name": "__TEXT",
+      "vm_bytes": {
+       "max": 23396352,
+       "median": 23396352,
+       "min": 23396352,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 23359684,
+       "median": 23359652,
+       "min": 23359444,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__TEXT,__text",
+      "vm_bytes": {
+       "max": 23359684,
+       "median": 23359652,
+       "min": 23359444,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 1740,
+       "median": 1740,
+       "min": 1740,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__TEXT,__stubs",
+      "vm_bytes": {
+       "max": 1740,
+       "median": 1740,
+       "min": 1740,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 160,
+       "median": 160,
+       "min": 160,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__TEXT,__objc_stubs",
+      "vm_bytes": {
+       "max": 160,
+       "median": 160,
+       "min": 160,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 5443,
+       "median": 5443,
+       "min": 5443,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__TEXT,__cstring",
+      "vm_bytes": {
+       "max": 5443,
+       "median": 5443,
+       "min": 5443,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 3492,
+       "median": 3492,
+       "min": 3492,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__TEXT,__const",
+      "vm_bytes": {
+       "max": 3492,
+       "median": 3492,
+       "min": 3492,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 90,
+       "median": 90,
+       "min": 90,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__TEXT,__objc_methname",
+      "vm_bytes": {
+       "max": 90,
+       "median": 90,
+       "min": 90,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 80,
+       "median": 80,
+       "min": 80,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__TEXT,__eh_frame",
+      "vm_bytes": {
+       "max": 80,
+       "median": 80,
+       "min": 80,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 16384,
+       "median": 16384,
+       "min": 16384,
+       "n": 3
+      },
+      "kind": "segment",
+      "name": "__DATA_CONST",
+      "vm_bytes": {
+       "max": 16384,
+       "median": 16384,
+       "min": 16384,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 5552,
+       "median": 5552,
+       "min": 5552,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA_CONST,__const",
+      "vm_bytes": {
+       "max": 5552,
+       "median": 5552,
+       "min": 5552,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 288,
+       "median": 288,
+       "min": 288,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA_CONST,__cfstring",
+      "vm_bytes": {
+       "max": 288,
+       "median": 288,
+       "min": 288,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 8,
+       "median": 8,
+       "min": 8,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA_CONST,__objc_imageinfo",
+      "vm_bytes": {
+       "max": 8,
+       "median": 8,
+       "min": 8,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 1304,
+       "median": 1304,
+       "min": 1304,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA_CONST,__got",
+      "vm_bytes": {
+       "max": 1304,
+       "median": 1304,
+       "min": 1304,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 51675136,
+       "median": 51675136,
+       "min": 51675136,
+       "n": 3
+      },
+      "kind": "segment",
+      "name": "__DATA",
+      "vm_bytes": {
+       "max": 51691520,
+       "median": 51691520,
+       "min": 51691520,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 40,
+       "median": 40,
+       "min": 40,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA,__objc_selrefs",
+      "vm_bytes": {
+       "max": 40,
+       "median": 40,
+       "min": 40,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 7708,
+       "median": 7708,
+       "min": 7708,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA,__data",
+      "vm_bytes": {
+       "max": 7708,
+       "median": 7708,
+       "min": 7708,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 51642368,
+       "median": 51642368,
+       "min": 51642368,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA,__svm_heap",
+      "vm_bytes": {
+       "max": 51642368,
+       "median": 51642368,
+       "min": 51642368,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 0,
+       "median": 0,
+       "min": 0,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA,__bss",
+      "vm_bytes": {
+       "max": 792,
+       "median": 792,
+       "min": 792,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 0,
+       "median": 0,
+       "min": 0,
+       "n": 3
+      },
+      "kind": "section",
+      "name": "__DATA,__common",
+      "vm_bytes": {
+       "max": 256,
+       "median": 256,
+       "min": 256,
+       "n": 3
+      }
+     },
+     {
+      "file_bytes": {
+       "max": 685368,
+       "median": 685368,
+       "min": 685368,
+       "n": 3
+      },
+      "kind": "segment",
+      "name": "__LINKEDIT",
+      "vm_bytes": {
+       "max": 688128,
+       "median": 688128,
+       "min": 688128,
+       "n": 3
+      }
+     }
+    ]
+   }
+  }
+ }
+}

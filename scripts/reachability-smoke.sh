@@ -39,9 +39,16 @@ fi
 # build <name> <expected output> <gradle arguments...>
 build() {
     local name="$1" expected="$2"; shift 2
-    NATIVE_IMAGE_OPTIONS="-H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=$RUN_DIR/$name.build.json -Ddev.pyrlyn.kmpgraal.report=$RUN_DIR/$name.feature.json" \
+    local output="$FIXTURE/app/build/native/nativeCompile"
+    # Reports carry a timestamp in their name; an earlier build's must not be taken for this one's.
+    rm -rf "$output/reports" "$output/embedded-resources.json"
+    # What the analysis reached and what the image embeds, as Native Image reports it: the
+    # evidence the comparison uses instead of a missing symbol in a stripped executable.
+    NATIVE_IMAGE_OPTIONS="-H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=$RUN_DIR/$name.build.json -H:+PrintAnalysisCallTree -H:PrintAnalysisCallTreeType=CSV -H:+GenerateEmbeddedResourcesFile -Ddev.pyrlyn.kmpgraal.report=$RUN_DIR/$name.feature.json" \
         gradle :app:nativeCompile "$@" > "$RUN_DIR/$name.build.log" 2>&1 || { cat "$RUN_DIR/$name.build.log" >&2; exit 1; }
-    cp "$FIXTURE/app/build/native/nativeCompile/reachability-fixture" "$RUN_DIR/$name"
+    cp "$output/reachability-fixture" "$RUN_DIR/$name"
+    cp "$output"/reports/call_tree_methods_*.csv "$RUN_DIR/$name.methods.csv"
+    cp "$output/embedded-resources.json" "$RUN_DIR/$name.resources.json"
     # A registration the plan dropped ends the process instead of surfacing as a catchable error.
     "$RUN_DIR/$name" -XX:MissingRegistrationReportingMode=Exit > "$RUN_DIR/$name.native" || { cat "$RUN_DIR/$name.native" >&2; exit 1; }
     diff -u "$FIXTURE/expected/$expected.txt" "$RUN_DIR/$name.native"

@@ -1,0 +1,295 @@
+{
+ "build": {
+  "build_output": {
+   "analysis_results": {
+    "fields": {
+     "jni": 34,
+     "reachable": 2017,
+     "reflection": 35,
+     "total": 5669
+    },
+    "methods": {
+     "foreign_downcalls": 0,
+     "foreign_upcalls": 0,
+     "jni": 48,
+     "reachable": 9147,
+     "reflection": 193,
+     "total": 28525
+    },
+    "types": {
+     "jni": 49,
+     "reachable": 2213,
+     "reflection": 80,
+     "total": 4238
+    }
+   },
+   "general_info": {
+    "c_compiler": "cc (apple, arm64, 21.0.0)",
+    "garbage_collector": "Serial GC",
+    "graal_compiler": {
+     "march": "armv8.1-a",
+     "optimization_level": "2"
+    },
+    "graalvm_version": "GraalVM CE 25.4.4.1.1+1.1",
+    "java_version": "25.0.4.1.1+1",
+    "name": "plain-example",
+    "vendor_version": "GraalVM CE 25.4.4.1.1+1.1"
+   },
+   "image_details": {
+    "code_area": {
+     "bytes": 2009920,
+     "compilation_units": 4704
+    },
+    "image_heap": {
+     "bytes": 2752512,
+     "objects": {
+      "count": 43227
+     },
+     "resources": {
+      "bytes": 120,
+      "count": 1
+     }
+    },
+    "total_bytes": 4909776
+   },
+   "resource_usage": {
+    "cpu": {
+     "load": 6.388456254433672,
+     "parallelism": 16,
+     "total_cores": 16
+    },
+    "garbage_collection": {
+     "count": 40,
+     "max_heap": 28626124800,
+     "total_secs": 0.556
+    },
+    "memory": {
+     "peak_rss_bytes": 1397407744,
+     "system_total": 68719476736
+    },
+    "total_secs": 16.315528375
+   }
+  },
+  "classpath": [
+   "examples/consumer/plain/build/libs/plain.jar",
+   "examples/consumer/plain/build/kmpGraalNative/plan/generated"
+  ],
+  "gradle_wall_secs": 25.739,
+  "user_options": [
+   "-H:+UnlockExperimentalVMOptions@user",
+   "-H:BuildOutputJSONFile@user=<sample-dir>/build-output.json",
+   "-H:+GenerateBuildArtifactsFile@user",
+   "-H:-UnlockExperimentalVMOptions@user",
+   "-H:Name@user+api=plain-example",
+   "-H:ConfigurationFileDirectories@user=examples/consumer/plain/build/native/generated/generateResourcesConfigFile",
+   "-H:FallbackThreshold@user+api=0",
+   "-H:Class@explicit main-class=example.Plain"
+  ]
+ },
+ "definition": {
+  "cleaned_before_cold": [
+   "examples/consumer/{build,.gradle,.kotlin}",
+   "examples/consumer/shared/{build,.gradle,.kotlin}",
+   "examples/consumer/launcher/{build,.gradle,.kotlin}",
+   "examples/consumer/plain/{build,.gradle,.kotlin}",
+   "gradle-plugin/{build,.gradle,.kotlin}",
+   "compose-feature/{build,.gradle,.kotlin}",
+   "runtime/{build,.gradle,.kotlin}"
+  ],
+  "description": "plain Java application without the Compose Feature (examples/consumer :plain)",
+  "executable": "plain-example",
+  "gradle": {
+   "cold": "sample/gradlew -p examples/consumer --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx1536m -PkmpGraalNative.reachability.mode=optimized --no-build-cache :plain:nativeCompile",
+   "warm": "sample/gradlew -p examples/consumer --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx1536m -PkmpGraalNative.reachability.mode=optimized :plain:nativeCompile --rerun"
+  },
+  "gradle_working_directory": ".",
+  "native_image_options": "--verbose -H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=<sample-dir>/build-output.json -H:+GenerateBuildArtifactsFile -H:-UnlockExperimentalVMOptions",
+  "output_directory": "examples/consumer/plain/build/native/nativeCompile",
+  "run": "plain-example",
+  "run_check": "stdout is exactly: Hello, JVM!"
+ },
+ "distribution": {
+  "bytes": 4909776,
+  "files": [
+   {
+    "bytes": 4909776,
+    "kind": "executables",
+    "name": "plain-example"
+   }
+  ]
+ },
+ "environment": {
+  "host": {
+   "arch": "arm64",
+   "cpu": "Apple M3 Max",
+   "logical_cores": 16,
+   "memory_bytes": 68719476736,
+   "os": "Darwin",
+   "os_version": "27.0.1"
+  },
+  "source": {
+   "commit": "f6ce1b4e3673fae0c7486e8ee27a5426cfb281db",
+   "dirty": false
+  },
+  "toolchain": {
+   "compose": "1.12.2",
+   "gradle": "9.8.2",
+   "kotlin": "2.4.21",
+   "native_build_tools": "1.1.17",
+   "native_image": "native-image 25.0.4.1.1 2026-08-18"
+  }
+ },
+ "executable": {
+  "bytes": 4909776,
+  "format": "Mach-O 64-bit",
+  "name": "plain-example",
+  "sections": [
+   {
+    "file_bytes": 0,
+    "kind": "segment",
+    "name": "__PAGEZERO",
+    "vm_bytes": 4294967296
+   },
+   {
+    "file_bytes": 2048000,
+    "kind": "segment",
+    "name": "__TEXT",
+    "vm_bytes": 2048000
+   },
+   {
+    "file_bytes": 2026572,
+    "kind": "section",
+    "name": "__TEXT,__text",
+    "vm_bytes": 2026572
+   },
+   {
+    "file_bytes": 492,
+    "kind": "section",
+    "name": "__TEXT,__stubs",
+    "vm_bytes": 492
+   },
+   {
+    "file_bytes": 160,
+    "kind": "section",
+    "name": "__TEXT,__objc_stubs",
+    "vm_bytes": 160
+   },
+   {
+    "file_bytes": 2397,
+    "kind": "section",
+    "name": "__TEXT,__cstring",
+    "vm_bytes": 2397
+   },
+   {
+    "file_bytes": 672,
+    "kind": "section",
+    "name": "__TEXT,__const",
+    "vm_bytes": 672
+   },
+   {
+    "file_bytes": 90,
+    "kind": "section",
+    "name": "__TEXT,__objc_methname",
+    "vm_bytes": 90
+   },
+   {
+    "file_bytes": 16384,
+    "kind": "segment",
+    "name": "__DATA_CONST",
+    "vm_bytes": 16384
+   },
+   {
+    "file_bytes": 5552,
+    "kind": "section",
+    "name": "__DATA_CONST,__const",
+    "vm_bytes": 5552
+   },
+   {
+    "file_bytes": 96,
+    "kind": "section",
+    "name": "__DATA_CONST,__cfstring",
+    "vm_bytes": 96
+   },
+   {
+    "file_bytes": 8,
+    "kind": "section",
+    "name": "__DATA_CONST,__objc_imageinfo",
+    "vm_bytes": 8
+   },
+   {
+    "file_bytes": 408,
+    "kind": "section",
+    "name": "__DATA_CONST,__got",
+    "vm_bytes": 408
+   },
+   {
+    "file_bytes": 2785280,
+    "kind": "segment",
+    "name": "__DATA",
+    "vm_bytes": 2801664
+   },
+   {
+    "file_bytes": 40,
+    "kind": "section",
+    "name": "__DATA,__objc_selrefs",
+    "vm_bytes": 40
+   },
+   {
+    "file_bytes": 6692,
+    "kind": "section",
+    "name": "__DATA,__data",
+    "vm_bytes": 6692
+   },
+   {
+    "file_bytes": 2752512,
+    "kind": "section",
+    "name": "__DATA,__svm_heap",
+    "vm_bytes": 2752512
+   },
+   {
+    "file_bytes": 0,
+    "kind": "section",
+    "name": "__DATA,__bss",
+    "vm_bytes": 656
+   },
+   {
+    "file_bytes": 0,
+    "kind": "section",
+    "name": "__DATA,__common",
+    "vm_bytes": 32
+   },
+   {
+    "file_bytes": 60112,
+    "kind": "segment",
+    "name": "__LINKEDIT",
+    "vm_bytes": 65536
+   }
+  ]
+ },
+ "index": 3,
+ "mode": "cold",
+ "runs": [
+  {
+   "peak_rss_bytes": 8617984,
+   "wall_secs": 0.293
+  },
+  {
+   "peak_rss_bytes": 8601600,
+   "wall_secs": 0.0173
+  },
+  {
+   "peak_rss_bytes": 8585216,
+   "wall_secs": 0.0115
+  },
+  {
+   "peak_rss_bytes": 8617984,
+   "wall_secs": 0.0101
+  },
+  {
+   "peak_rss_bytes": 8601600,
+   "wall_secs": 0.01
+  }
+ ],
+ "schema": 1,
+ "workload": "plain"
+}
