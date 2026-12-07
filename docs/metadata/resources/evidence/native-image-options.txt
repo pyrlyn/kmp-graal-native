@@ -1,0 +1,19 @@
+# Excerpt of: native-image --expert-options-all
+# native-image 25.0.4.1.1 2026-08-18
+# GraalVM Runtime Environment GraalVM CE 25.4.4.1.1+1.1 (build 25.0.4.1.1+1-jvmci-25.4-b23)
+# Line numbers are those of the full output; neighbouring options are cut.
+99:   -H:BuildOutputJSONFile=<path>*               Print build output statistics as JSON to the specified file. The output conforms to the JSON schema located at:
+100:                                                docs/reference-manual/native-image/assets/build-output-schema-v0.9.4.json.
+339:   -H:ExcludeResources=<string>*                Regexp to match names of resources to be excluded from the image.
+426:   -H:±GenerateEmbeddedResourcesFile            Create a embedded-resources.json file in the build directory. The output conforms to the JSON schema located at:
+427:                                                docs/reference-manual/native-image/assets/embedded-resources-schema-v1.1.0.json. Default: - (disabled).
+474:   -H:±IncludeAllLocales                        Make all hosted locales available at run time. Default: - (disabled).
+479:   -H:IncludeLocales=<string>*                  Comma separated list of locales to be included into the image. The default locale is included in the list automatically
+480:                                                if not present.
+483:   -H:IncludeResourceBundles=<string>*          Comma separated list of bundles to be included into the image.
+484:   -H:IncludeResources=<string>*                Regexp to match names of resources to be included in the image.
+1111:   -H:ServiceLoaderFeatureExcludeServiceProviders=<string>*
+1112:                                                Comma-separated list of service providers that should be excluded.
+1113:   -H:ServiceLoaderFeatureExcludeServices=<string>*
+1114:                                                Comma-separated list of services that should be excluded.
+1374:   -H:±UseServiceLoaderFeature                  Automatically register services for run-time lookup using ServiceLoader. Default: + (enabled).

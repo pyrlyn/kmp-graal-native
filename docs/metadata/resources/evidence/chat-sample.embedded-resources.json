@@ -1,0 +1,505 @@
+[
+  {
+    "name": "META-INF/services/java.nio.charset.spi.CharsetProvider",
+    "entries": [
+      {
+        "origin": "INJECTED",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 31
+      }
+    ]
+  },
+  {
+    "name": "META-INF/services/java.nio.file.spi.FileSystemProvider",
+    "entries": [
+      {
+        "origin": "INJECTED",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 107
+      }
+    ]
+  },
+  {
+    "name": "META-INF/services/jdk.internal.logger.DefaultLoggerFinder",
+    "entries": [
+      {
+        "origin": "INJECTED",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 45
+      }
+    ]
+  },
+  {
+    "name": "META-INF/services/sun.datatransfer.DesktopDatatransferService",
+    "entries": [
+      {
+        "origin": "INJECTED",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 51
+      }
+    ]
+  },
+  {
+    "name": "META-INF/services/sun.util.resources.LocaleData$CommonResourceBundleProvider",
+    "entries": [
+      {
+        "origin": "INJECTED",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 46
+      }
+    ]
+  },
+  {
+    "name": "com/apple/laf/resources/aqua.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "com/apple/laf/resources/aqua_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "com/apple/laf/resources/aqua_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "com/sun/accessibility/internal/resources/accessibility.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "com/sun/accessibility/internal/resources/accessibility_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "com/sun/accessibility/internal/resources/accessibility_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "com/sun/swing/internal/plaf/basic/resources/basic.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "com/sun/swing/internal/plaf/basic/resources/basic_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "com/sun/swing/internal/plaf/basic/resources/basic_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "composeResources/chat_mpp.shared.generated.resources/drawable/background.jpg",
+    "entries": [
+      {
+        "origin": "shared-desktop-1.0-SNAPSHOT.jar",
+        "registration_origin": "nativeImage.jar!/META-INF/native-image/kmpgraal/kmp-compose/reachability-metadata.json",
+        "size": 643175
+      }
+    ]
+  },
+  {
+    "name": "composeResources/chat_mpp.shared.generated.resources/drawable/stock1.jpg",
+    "entries": [
+      {
+        "origin": "shared-desktop-1.0-SNAPSHOT.jar",
+        "registration_origin": "nativeImage.jar!/META-INF/native-image/kmpgraal/kmp-compose/reachability-metadata.json",
+        "size": 15479
+      }
+    ]
+  },
+  {
+    "name": "composeResources/chat_mpp.shared.generated.resources/drawable/stock2.jpg",
+    "entries": [
+      {
+        "origin": "shared-desktop-1.0-SNAPSHOT.jar",
+        "registration_origin": "nativeImage.jar!/META-INF/native-image/kmpgraal/kmp-compose/reachability-metadata.json",
+        "size": 12211
+      }
+    ]
+  },
+  {
+    "name": "composeResources/chat_mpp.shared.generated.resources/drawable/stock3.jpg",
+    "entries": [
+      {
+        "origin": "shared-desktop-1.0-SNAPSHOT.jar",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 19759
+      }
+    ]
+  },
+  {
+    "name": "composeResources/chat_mpp.shared.generated.resources/drawable/stock4.jpg",
+    "entries": [
+      {
+        "origin": "shared-desktop-1.0-SNAPSHOT.jar",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 17549
+      }
+    ]
+  },
+  {
+    "name": "java/lang/uniName.dat",
+    "module": "java.base",
+    "entries": [
+      {
+        "origin": "jrt:/java.base",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 175216
+      }
+    ]
+  },
+  {
+    "name": "jdk/internal/icu/impl/data/icudt76b/nfc.nrm",
+    "module": "java.base",
+    "entries": [
+      {
+        "origin": "jrt:/java.base",
+        "registration_origin": "compose-macos-arm64-metadata-0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2.jar!/META-INF/native-image/io.github.pyrlyn/compose-macos-arm64-metadata/reachability-metadata.json",
+        "size": 36224
+      }
+    ]
+  },
+  {
+    "name": "libskiko-macos-arm64.dylib",
+    "entries": [
+      {
+        "origin": "skiko-awt-runtime-macos-arm64-0.150.2.jar",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 21463520
+      }
+    ]
+  },
+  {
+    "name": "libskiko-macos-arm64.dylib.sha256",
+    "entries": [
+      {
+        "origin": "skiko-awt-runtime-macos-arm64-0.150.2.jar",
+        "registration_origin": "compose-macos-arm64-metadata-0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2.jar!/META-INF/native-image/io.github.pyrlyn/compose-macos-arm64-metadata/reachability-metadata.json",
+        "size": 64
+      }
+    ]
+  },
+  {
+    "name": "libskiko-macos-x64.dylib",
+    "entries": [
+      {
+        "origin": "skiko-awt-runtime-macos-arm64-0.150.2.jar",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 22205600
+      }
+    ]
+  },
+  {
+    "name": "libskiko-macos-x64.dylib.sha256",
+    "entries": [
+      {
+        "origin": "skiko-awt-runtime-macos-arm64-0.150.2.jar",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 64
+      }
+    ]
+  },
+  {
+    "name": "sun/awt/resources/awt.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/awt/resources/awt_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/awt/resources/awt_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/awt/resources/awtosx.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/awt/resources/awtosx_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/awt/resources/awtosx_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/datatransfer/resources/flavormap.properties",
+    "module": "java.datatransfer",
+    "entries": [
+      {
+        "origin": "jrt:/java.datatransfer",
+        "registration_origin": "Manually added via RuntimeResourceAccess",
+        "size": 4052
+      }
+    ]
+  },
+  {
+    "name": "sun/text/resources/BreakIteratorInfo.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/BreakIteratorInfo_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/BreakIteratorInfo_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/BreakIteratorResources.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/BreakIteratorResources_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/BreakIteratorResources_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/CollationData.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/CollationData_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/CollationData_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/FormatData.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/FormatData_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/FormatData_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/cldr/BreakIteratorInfo.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/cldr/BreakIteratorInfo_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/cldr/BreakIteratorInfo_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/cldr/BreakIteratorResources.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/cldr/BreakIteratorResources_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/cldr/BreakIteratorResources_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/cldr/CollationData.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/cldr/CollationData_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/cldr/CollationData_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/cldr/FormatData.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/cldr/FormatData_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/text/resources/cldr/FormatData_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/logging/resources/logging.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/logging/resources/logging_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/logging/resources/logging_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/CalendarData.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/CalendarData_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/CalendarData_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/CurrencyNames.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/CurrencyNames_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/CurrencyNames_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/LocaleNames.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/LocaleNames_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/LocaleNames_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/TimeZoneNames.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/TimeZoneNames_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/TimeZoneNames_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/cldr/CalendarData.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/cldr/CalendarData_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/cldr/CalendarData_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/cldr/CurrencyNames.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/cldr/CurrencyNames_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/cldr/CurrencyNames_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/cldr/LocaleNames.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/cldr/LocaleNames_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/cldr/LocaleNames_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/cldr/TimeZoneNames.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/cldr/TimeZoneNames_en.properties",
+    "is_missing": true,
+    "entries": []
+  },
+  {
+    "name": "sun/util/resources/cldr/TimeZoneNames_en_US.properties",
+    "is_missing": true,
+    "entries": []
+  }
+]
