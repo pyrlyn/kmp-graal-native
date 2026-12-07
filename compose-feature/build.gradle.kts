@@ -40,7 +40,13 @@ val reportTest = tasks.register<JavaExec>("reportTest") {
     mainClass.set("dev.pyrlyn.kmpgraal.RegistrationReportTest")
 }
 
-tasks.check { dependsOn(policyTest, scannerTest, reportTest) }
+val directivesTest = tasks.register<JavaExec>("directivesTest") {
+    dependsOn(policyTestSources.classesTaskName)
+    classpath = policyTestSources.runtimeClasspath
+    mainClass.set("dev.pyrlyn.kmpgraal.FeatureDirectivesTest")
+}
+
+tasks.check { dependsOn(policyTest, scannerTest, reportTest, directivesTest) }
 
 apply(from = rootDir.resolve("../gradle/pom-license.gradle.kts"))
 
