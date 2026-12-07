@@ -24,6 +24,10 @@ records are trace evidence, not support for arbitrary locales. Array types and
 member access metadata can differ from the Feature's broad class/query registration.
 We do not remove apparently redundant static records without a real native test.
 
+The platform artifact carries a `reachability-provenance.json` sidecar with owner `trace`, so the
+[reachability inventory](../REACHABILITY_INVENTORY.md) reports its records as trace-derived.
+Native Image does not read that file.
+
 The reusable hosted Feature remains platform-neutral. **The metadata artifact is
 separate and opt-in**, not automatically selected by the Gradle convention plugin
 or transitively bundled with the Feature. Sample wiring opts in only on macOS ARM64.

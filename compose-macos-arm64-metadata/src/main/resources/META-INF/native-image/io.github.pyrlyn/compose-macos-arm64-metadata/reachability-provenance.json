@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "owner": "trace",
+  "generator": "native-image-agent",
+  "source": "docs/metadata/original-macos-arm64-trace.json",
+  "note": "Partition of one tracing-agent run of the chat sample; absence of a record is not proof that it is unused."
+}
