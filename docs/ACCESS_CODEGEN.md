@@ -4,7 +4,7 @@ Experimental. Two artifacts, neither published yet:
 
 | Artifact | Role |
 |---|---|
-| `io.github.pyrlyn:access-api` | Java 21, no dependencies. Four source-retained annotations and the contracts generated code implements. This is all an application ships. |
+| `io.github.pyrlyn:access-api` | Kotlin on the Java 21 target, depends only on the Kotlin stdlib. Four source-retained annotations and the contracts generated code implements. This is all an application ships. |
 | `io.github.pyrlyn:access-codegen` | Optional KSP processor, build time only. Depends on the Kotlin stdlib and `symbol-processing-api`. |
 
 An application that knows its type model can replace
@@ -383,7 +383,9 @@ What the numbers say:
   call site a mechanical translation of `getConstructor` / `getMethod`.
 - **Refusals are errors and all-or-nothing.** A warning plus a partial registry would be a silent
   skip.
-- **`access-api` is Java**, so plain Java users depend on nothing from Kotlin or KSP.
+- **`access-api` stays callable from plain Java.** Its default methods are JVM default methods and the
+  `ParameterAccess` statics are static members, so Java users need only the Kotlin stdlib at run time,
+  and nothing from KSP.
 
 ## Limits
 

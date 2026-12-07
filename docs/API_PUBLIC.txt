@@ -164,6 +164,8 @@ descriptor: ()Ljava/lang/String;
 }
 
 public final class dev.pyrlyn.kmpgraal.access.ParameterAccess {
+public static final dev.pyrlyn.kmpgraal.access.ParameterAccess$Companion Companion;
+descriptor: Ldev/pyrlyn/kmpgraal/access/ParameterAccess$Companion;
 public static final java.lang.Object DEFAULT;
 descriptor: Ljava/lang/Object;
 public dev.pyrlyn.kmpgraal.access.ParameterAccess(java.lang.String, java.lang.Class<?>, boolean, boolean);

@@ -103,7 +103,7 @@ They are separate from GUI support and not yet published as packages.
 ## Generated static access adapters (experimental)
 
 An application with a known type model can drop reflection, and with it the reflection
-registration, for the types it opts in. `access-api` is a dependency-free Java artifact with the
+registration, for the types it opts in. `access-api` is a Kotlin artifact, whose only dependency is the Kotlin stdlib, with the
 annotations and registry contracts; `access-codegen` is an optional KSP processor, applied to one
 JVM target, that generates typed calls and a string-keyed registry.
 
@@ -195,7 +195,7 @@ plugin's dependencies, tasks, Native Image build arguments, KMP target wiring an
 - `compose-feature/` – standalone reusable hosted Java API and registration policy.
 - `compose-macos-arm64-metadata/` – separate version-specific metadata candidate for the tested macOS ARM64 stack.
 - `runtime/` – optional dependency-free runtime context and resource lifecycle.
-- `access-api/` – dependency-free annotations and registry contracts for generated access adapters.
+- `access-api/` – Kotlin annotations and registry contracts for generated access adapters; depends only on the Kotlin stdlib.
 - `access-codegen/` – optional KSP processor generating those adapters and exact kept-reflection metadata.
 - `examples/access-compose/` – JVM module checking the processor next to the Compose compiler plugin.
 - `examples/interop/` – external C host and independent JDK 25 FFM examples.

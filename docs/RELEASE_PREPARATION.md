@@ -28,8 +28,8 @@ not silently rename packages or plugin IDs.
 The metadata jar is still explicitly opt-in and tied to the exact host/version
 tuple. No artifact embeds the entire Graal SDK or copied sample material.
 The Feature and runtime have no transitive runtime SDK dependency. The plugin marker
-depends on its implementation, which depends on Native Build Tools. `access-api` has no
-dependency; `access-codegen` is build-time only and depends on exactly `kotlin-stdlib` and
+depends on its implementation, which depends on Native Build Tools. `access-api` depends only on
+`kotlin-stdlib`; `access-codegen` is build-time only and depends on exactly `kotlin-stdlib` and
 `symbol-processing-api`.
 
 ```bash
