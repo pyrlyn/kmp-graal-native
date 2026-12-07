@@ -1,5 +1,8 @@
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+
 plugins {
     `java-gradle-plugin`
+    alias(libs.plugins.kotlinJvm)
     `maven-publish`
 }
 group = "io.github.pyrlyn"
@@ -9,7 +12,24 @@ java {
     withSourcesJar()
     withJavadocJar()
 }
+
+// Gradle 9.8.2 embeds Kotlin 2.4.10 with language version 2.2 and ships kotlin-stdlib itself, so a
+// plugin must not bring its own stdlib (it would clash with the embedded one on the plugin classpath):
+// - apiVersion/languageVersion 2.2 keep the compiled code within what the embedded runtime supports;
+// - the stdlib is compileOnly, and the Kotlin Gradle plugin's default stdlib dependency is switched
+//   off in gradle.properties, so the published POM gains no kotlin-stdlib dependency.
+// https://docs.gradle.org/9.8.2/userguide/compatibility.html
+// https://docs.gradle.org/9.8.2/userguide/kotlin_dsl.html
+// https://docs.gradle.org/9.8.2/userguide/implementing_gradle_plugins_binary.html
+kotlin {
+    compilerOptions {
+        apiVersion.set(KotlinVersion.KOTLIN_2_2)
+        languageVersion.set(KotlinVersion.KOTLIN_2_2)
+    }
+}
+
 dependencies {
+    compileOnly(kotlin("stdlib"))
     implementation(libs.graal.native.gradle.plugin)
 }
 
