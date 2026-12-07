@@ -319,6 +319,15 @@ class Measurement(unittest.TestCase):
                 self.assertIn("--no-daemon", cold)
                 self.assertTrue(all((harness.ROOT / root).is_dir() for root in workload["clean"]))
 
+    def test_gradle_properties_are_part_of_the_recorded_command(self):
+        plain = harness.definition("compose-offscreen", "--verbose")
+        optimized = harness.definition("compose-offscreen", "--verbose", ["reachabilityMode=optimized"])
+        for mode in harness.MODES:
+            self.assertNotIn("reachabilityMode", plain["gradle"][mode])
+            self.assertIn(" -PreachabilityMode=optimized ", optimized["gradle"][mode])
+        # Two series built with different properties must not pass for a matched pair.
+        self.assertNotEqual(plain, optimized)
+
     def test_compose_workload_stays_strict(self):
         compose = harness.WORKLOADS["compose-offscreen"]
         self.assertIn("-PstrictMetadata=true", compose["gradle"])

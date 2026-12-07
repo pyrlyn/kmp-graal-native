@@ -202,6 +202,13 @@ to compare when host, toolchain, definitions, workload definitions or build
 configuration differ; `--allow-mismatch` compares anyway and prints every
 difference. The source commit is expected to differ and is printed, not checked.
 
+`measure --gradle-property NAME=VALUE` adds `-PNAME=VALUE` to every build of a
+series and records it in the workload definition, for example
+`--gradle-property reachabilityMode=optimized` for the Compose sample. A series
+measured this way differs from the default one in its definition and class path, so
+`compare` needs `--allow-mismatch` and lists exactly those differences above the
+table.
+
 ### Limitations
 
 - `compose-offscreen` renders offscreen. It is not a GUI check: no window, input,
