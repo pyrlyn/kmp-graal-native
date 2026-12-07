@@ -21,6 +21,8 @@ CLASSES = {
     "plugin": [
         "dev.pyrlyn.kmpgraal.gradle.KmpGraalNativeExtension",
         "dev.pyrlyn.kmpgraal.gradle.KmpGraalNativePlugin",
+        "dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityInventoryTask",
+        "dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityTasks",
     ],
 }
 
@@ -57,7 +59,8 @@ def main():
         print("".join(difflib.unified_diff(expected.splitlines(True), actual.splitlines(True),
                   "committed API", "built API")), end="")
         raise SystemExit("Public/protected API signature change requires explicit compatibility review")
-    print("PASS: 8 public/protected JVM API classes match committed descriptor baseline")
+    count = sum(len(classes) for classes in CLASSES.values())
+    print(f"PASS: {count} public/protected JVM API classes match committed descriptor baseline")
 
 
 if __name__ == "__main__":

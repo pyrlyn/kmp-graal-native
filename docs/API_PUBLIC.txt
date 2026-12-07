@@ -101,3 +101,45 @@ public void apply(java.lang.Object);
 descriptor: (Ljava/lang/Object;)V
 }
 
+public abstract class dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityInventoryTask extends org.gradle.api.DefaultTask {
+public dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityInventoryTask();
+descriptor: ()V
+public abstract org.gradle.api.file.ConfigurableFileCollection getImageClasspath();
+descriptor: ()Lorg/gradle/api/file/ConfigurableFileCollection;
+public abstract org.gradle.api.provider.ListProperty<java.lang.String> getClasspathOrder();
+descriptor: ()Lorg/gradle/api/provider/ListProperty;
+public abstract org.gradle.api.provider.ListProperty<java.lang.String> getCoordinates();
+descriptor: ()Lorg/gradle/api/provider/ListProperty;
+public abstract org.gradle.api.file.ConfigurableFileCollection getConfigurationDirectories();
+descriptor: ()Lorg/gradle/api/file/ConfigurableFileCollection;
+public abstract org.gradle.api.provider.Property<java.lang.Integer> getJavaRelease();
+descriptor: ()Lorg/gradle/api/provider/Property;
+public abstract org.gradle.api.provider.MapProperty<java.lang.String, java.lang.String> getTarget();
+descriptor: ()Lorg/gradle/api/provider/MapProperty;
+public abstract org.gradle.api.provider.Property<java.lang.Boolean> getFeatureEnabled();
+descriptor: ()Lorg/gradle/api/provider/Property;
+public abstract org.gradle.api.file.RegularFileProperty getFeatureReport();
+descriptor: ()Lorg/gradle/api/file/RegularFileProperty;
+public abstract org.gradle.api.file.RegularFileProperty getBuildOutput();
+descriptor: ()Lorg/gradle/api/file/RegularFileProperty;
+public abstract org.gradle.api.file.DirectoryProperty getRootDirectory();
+descriptor: ()Lorg/gradle/api/file/DirectoryProperty;
+public abstract org.gradle.api.file.DirectoryProperty getGradleUserHome();
+descriptor: ()Lorg/gradle/api/file/DirectoryProperty;
+public abstract org.gradle.api.file.RegularFileProperty getJsonFile();
+descriptor: ()Lorg/gradle/api/file/RegularFileProperty;
+public abstract org.gradle.api.file.RegularFileProperty getMarkdownFile();
+descriptor: ()Lorg/gradle/api/file/RegularFileProperty;
+}
+
+public final class dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityTasks {
+public static final java.lang.String INVENTORY_TASK;
+descriptor: Ljava/lang/String;
+public static final java.lang.String FEATURE_REPORT_PROPERTY;
+descriptor: Ljava/lang/String;
+public static final java.lang.String BUILD_OUTPUT_PROPERTY;
+descriptor: Ljava/lang/String;
+public static org.gradle.api.tasks.TaskProvider<dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityInventoryTask> registerInventory(org.gradle.api.Project, java.lang.String, org.gradle.api.provider.Provider<java.lang.Boolean>);
+descriptor: (Lorg/gradle/api/Project;Ljava/lang/String;Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/tasks/TaskProvider;
+}
+

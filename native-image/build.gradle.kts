@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.composeMultiplatform)
     application
     alias(libs.plugins.graalvmNative)
+    // Only for the reachability inventory task type; this module wires Native Build Tools itself.
+    id("dev.pyrlyn.kmp-graal-native") apply false
 }
 
 dependencies {
@@ -58,6 +60,8 @@ graalvmNative {
     }
     metadataRepository { enabled.set(true) }
 }
+
+dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityTasks.registerInventory(project, "main", provider { true })
 
 tasks.withType<Copy>().configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
 tasks.withType<Sync>().configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
