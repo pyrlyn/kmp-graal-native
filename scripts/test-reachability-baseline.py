@@ -17,6 +17,7 @@ harness = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(harness)
 
 FIXTURES = Path(__file__).with_name("fixtures") / "reachability-baseline"
+EVIDENCE = harness.ROOT / "docs/metadata/baseline"
 UNKNOWN = harness.UNKNOWN
 BUILD_OUTPUT = json.loads((FIXTURES / "build-output.json").read_text(encoding="utf-8"))
 ENVIRONMENT = {
@@ -376,8 +377,8 @@ class Scrubbing(unittest.TestCase):
             harness.build_report(samples)
         self.assertIn("host-identifying", str(error.exception))
 
-    def test_fixtures_are_scrubbed(self):
-        files = [path for path in sorted(FIXTURES.rglob("*")) if path.is_file()]
+    def test_committed_evidence_and_fixtures_are_scrubbed(self):
+        files = [path for root in (EVIDENCE, FIXTURES) for path in sorted(root.rglob("*")) if path.is_file()]
         self.assertTrue(files)
         for path in files:
             # The scrubbing fixture carries invented absolute paths on purpose.
@@ -512,6 +513,22 @@ class Report(unittest.TestCase):
             (directory / "inventory.json").write_text("{}", encoding="utf-8")
             harness.report(arguments)
             self.assertEqual(UNKNOWN, harness.load(directory / "baseline.json")["inventory"])
+
+    def test_committed_baseline_is_exactly_what_the_samples_give(self):
+        directories = [path for path in sorted(EVIDENCE.iterdir()) if (path / "baseline.json").is_file()]
+        self.assertTrue(directories)
+        for directory in directories:
+            with self.subTest(directory=directory.name):
+                samples = [harness.load(path) for path in sorted((directory / "samples").glob("*.json"))]
+                reports = {path.stem: harness.load(path) for path in sorted((directory / "reports").glob("*.json"))}
+                committed = (directory / "baseline.json").read_text(encoding="utf-8")
+                document, markdown = harness.build_report(samples, reports, json.loads(committed)["inventory"])
+                self.assertEqual(committed, document)
+                self.assertEqual((directory / "baseline.md").read_text(encoding="utf-8"), markdown)
+                baseline = json.loads(committed)
+                self.assertEqual(set(harness.WORKLOADS), set(baseline["workloads"]))
+                for entry in baseline["workloads"].values():
+                    self.assertGreaterEqual(min(entry[mode]["samples"] for mode in harness.MODES), 3)
 
 
 class Compare(unittest.TestCase):

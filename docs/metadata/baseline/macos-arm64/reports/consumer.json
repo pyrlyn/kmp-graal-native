@@ -1,0 +1,627 @@
+{
+ "call_tree": {
+  "by_origin": {
+   "groups": 22,
+   "other": 3,
+   "top": [
+    {
+     "name": "java.base",
+     "value": 11689
+    },
+    {
+     "name": "org.graalvm.nativeimage.runtime",
+     "value": 3919
+    },
+    {
+     "name": "UNKNOWN",
+     "value": 245
+    },
+    {
+     "name": "java.logging",
+     "value": 214
+    },
+    {
+     "name": "org.graalvm.nativeimage.configure",
+     "value": 122
+    },
+    {
+     "name": "org.graalvm.collections",
+     "value": 95
+    },
+    {
+     "name": "org.graalvm.nativeimage.guest.staging",
+     "value": 90
+    },
+    {
+     "name": "org.graalvm.nativeimage.shared",
+     "value": 86
+    },
+    {
+     "name": "jdk.proxy3",
+     "value": 70
+    },
+    {
+     "name": "kotlin-stdlib-2.4.21.jar",
+     "value": 70
+    },
+    {
+     "name": "jdk.graal.compiler",
+     "value": 54
+    },
+    {
+     "name": "jdk.internal.vm.ci",
+     "value": 36
+    },
+    {
+     "name": "jdk.proxy4",
+     "value": 35
+    },
+    {
+     "name": "org.graalvm.espresso.shared.svm",
+     "value": 35
+    },
+    {
+     "name": "jdk.graal.compiler.options",
+     "value": 26
+    },
+    {
+     "name": "jdk.proxy2",
+     "value": 17
+    },
+    {
+     "name": "runtime/build/libs/runtime-0.1.0-SNAPSHOT.jar",
+     "value": 10
+    },
+    {
+     "name": "org.graalvm.nativeimage.base",
+     "value": 7
+    },
+    {
+     "name": "examples/consumer/shared/build/libs/shared-desktopengine.jar",
+     "value": 4
+    },
+    {
+     "name": "jdk.localedata",
+     "value": 3
+    }
+   ],
+   "total": 16830
+  },
+  "by_top_level_package": {
+   "groups": 39,
+   "other": 297,
+   "top": [
+    {
+     "name": "java.util",
+     "value": 4505
+    },
+    {
+     "name": "com.oracle",
+     "value": 4349
+    },
+    {
+     "name": "java.lang",
+     "value": 1520
+    },
+    {
+     "name": "jdk.internal",
+     "value": 799
+    },
+    {
+     "name": "com.sun",
+     "value": 745
+    },
+    {
+     "name": "sun.util",
+     "value": 672
+    },
+    {
+     "name": "java.time",
+     "value": 617
+    },
+    {
+     "name": "sun.security",
+     "value": 574
+    },
+    {
+     "name": "java.text",
+     "value": 512
+    },
+    {
+     "name": "sun.nio",
+     "value": 370
+    },
+    {
+     "name": "java.nio",
+     "value": 327
+    },
+    {
+     "name": "sun.reflect",
+     "value": 276
+    },
+    {
+     "name": "java.math",
+     "value": 254
+    },
+    {
+     "name": "java.net",
+     "value": 245
+    },
+    {
+     "name": "java.io",
+     "value": 235
+    },
+    {
+     "name": "java.security",
+     "value": 151
+    },
+    {
+     "name": "javax.crypto",
+     "value": 133
+    },
+    {
+     "name": "org.graalvm",
+     "value": 103
+    },
+    {
+     "name": "jdk.graal",
+     "value": 83
+    },
+    {
+     "name": "sun.text",
+     "value": 63
+    }
+   ],
+   "total": 16830
+  },
+  "entry_points": 2171,
+  "methods": 16830
+ },
+ "code_area": {
+  "by_origin": {
+   "groups": 22,
+   "other": 264,
+   "top": [
+    {
+     "name": "java.base",
+     "value": 3960520
+    },
+    {
+     "name": "org.graalvm.nativeimage.runtime",
+     "value": 1006496
+    },
+    {
+     "name": "java.logging",
+     "value": 92196
+    },
+    {
+     "name": "org.graalvm.nativeimage.configure",
+     "value": 31928
+    },
+    {
+     "name": "jdk.proxy3",
+     "value": 30704
+    },
+    {
+     "name": "org.graalvm.nativeimage.guest.staging",
+     "value": 28132
+    },
+    {
+     "name": "org.graalvm.nativeimage.shared",
+     "value": 27296
+    },
+    {
+     "name": "jdk.proxy1",
+     "value": 26216
+    },
+    {
+     "name": "kotlin-stdlib-2.4.21.jar",
+     "value": 25588
+    },
+    {
+     "name": "jdk.graal.compiler",
+     "value": 19284
+    },
+    {
+     "name": "org.graalvm.collections",
+     "value": 16840
+    },
+    {
+     "name": "jdk.proxy4",
+     "value": 15372
+    },
+    {
+     "name": "jdk.internal.vm.ci",
+     "value": 11280
+    },
+    {
+     "name": "org.graalvm.espresso.shared.svm",
+     "value": 10464
+    },
+    {
+     "name": "jdk.proxy2",
+     "value": 7468
+    },
+    {
+     "name": "jdk.graal.compiler.options",
+     "value": 5504
+    },
+    {
+     "name": "runtime/build/libs/runtime-0.1.0-SNAPSHOT.jar",
+     "value": 5260
+    },
+    {
+     "name": "org.graalvm.nativeimage.base",
+     "value": 4624
+    },
+    {
+     "name": "examples/consumer/shared/build/libs/shared-desktopengine.jar",
+     "value": 2764
+    },
+    {
+     "name": "jdk.localedata",
+     "value": 768
+    }
+   ],
+   "total": 5328968
+  },
+  "by_package": {
+   "groups": 190,
+   "other": 1711056,
+   "top": [
+    {
+     "name": "java.base: java.util",
+     "value": 716128
+    },
+    {
+     "name": "java.base: java.lang",
+     "value": 347312
+    },
+    {
+     "name": "java.base: com.sun.crypto.provider",
+     "value": 287784
+    },
+    {
+     "name": "org.graalvm.nativeimage.runtime: com.oracle.svm.core.code",
+     "value": 255264
+    },
+    {
+     "name": "java.base: java.text",
+     "value": 251772
+    },
+    {
+     "name": "java.base: java.util.concurrent",
+     "value": 199512
+    },
+    {
+     "name": "java.base: java.util.stream",
+     "value": 193552
+    },
+    {
+     "name": "java.base: java.util.regex",
+     "value": 179236
+    },
+    {
+     "name": "org.graalvm.nativeimage.runtime: com.oracle.svm.core.genscavenge",
+     "value": 153784
+    },
+    {
+     "name": "java.base: sun.security.provider",
+     "value": 145460
+    },
+    {
+     "name": "java.base: java.math",
+     "value": 136968
+    },
+    {
+     "name": "org.graalvm.nativeimage.runtime: com.oracle.svm.graal.stubs",
+     "value": 115988
+    },
+    {
+     "name": "java.base: java.net",
+     "value": 102948
+    },
+    {
+     "name": "java.logging: java.util.logging",
+     "value": 91392
+    },
+    {
+     "name": "java.base: java.time.format",
+     "value": 88092
+    },
+    {
+     "name": "java.base: sun.util.locale.provider",
+     "value": 79880
+    },
+    {
+     "name": "java.base: java.io",
+     "value": 71748
+    },
+    {
+     "name": "java.base: jdk.internal.icu.impl",
+     "value": 69796
+    },
+    {
+     "name": "java.base: sun.util.calendar",
+     "value": 67188
+    },
+    {
+     "name": "org.graalvm.nativeimage.runtime: com.oracle.svm.core",
+     "value": 64108
+    }
+   ],
+   "total": 5328968
+  }
+ },
+ "dynamic_access": {
+  "apis": {
+   "groups": 8,
+   "other": 0,
+   "top": [
+    {
+     "name": "reflection: java.lang.Class#forName(java.lang.String)",
+     "value": 1
+    },
+    {
+     "name": "reflection: java.lang.Class#getDeclaredConstructor(java.lang.Class[])",
+     "value": 1
+    },
+    {
+     "name": "reflection: java.lang.Class#getMethod(java.lang.String, java.lang.Class[])",
+     "value": 1
+    },
+    {
+     "name": "reflection: java.lang.Class#getMethods()",
+     "value": 1
+    },
+    {
+     "name": "reflection: java.lang.reflect.Array#newInstance(java.lang.Class, int)",
+     "value": 1
+    },
+    {
+     "name": "reflection: java.lang.reflect.Constructor#newInstance(java.lang.Object[])",
+     "value": 1
+    },
+    {
+     "name": "reflection: java.lang.reflect.Method#invoke(java.lang.Object, java.lang.Object[])",
+     "value": 1
+    },
+    {
+     "name": "resource: java.lang.Class#getResourceAsStream(java.lang.String)",
+     "value": 1
+    }
+   ],
+   "total": 8
+  },
+  "entries": {
+   "kotlin-stdlib-2.4.21": {
+    "reflection": 2
+   },
+   "runtime-0.1.0-SNAPSHOT": {
+    "resource": 1
+   },
+   "shared-desktopengine": {
+    "reflection": 5
+   }
+  }
+ },
+ "image_heap": {
+  "bytes": 7403120,
+  "classes": 1098,
+  "objects": 123635,
+  "top": [
+   {
+    "bytes": 3774752,
+    "name": "byte[]",
+    "objects": 42198
+   },
+   {
+    "bytes": 956784,
+    "name": "java.lang.String",
+    "objects": 39866
+   },
+   {
+    "bytes": 497384,
+    "name": "java.lang.Class",
+    "objects": 4074
+   },
+   {
+    "bytes": 456288,
+    "name": "com.oracle.svm.core.hub.DynamicHubCompanion",
+    "objects": 4074
+   },
+   {
+    "bytes": 243632,
+    "name": "java.lang.Object[]",
+    "objects": 1840
+   },
+   {
+    "bytes": 153768,
+    "name": "java.lang.String[]",
+    "objects": 942
+   },
+   {
+    "bytes": 150608,
+    "name": "char[]",
+    "objects": 272
+   },
+   {
+    "bytes": 144448,
+    "name": "java.util.concurrent.ConcurrentHashMap$Node",
+    "objects": 4514
+   },
+   {
+    "bytes": 144416,
+    "name": "java.util.HashMap$Node",
+    "objects": 4513
+   },
+   {
+    "bytes": 139072,
+    "name": "int[]",
+    "objects": 788
+   },
+   {
+    "bytes": 56528,
+    "name": "java.util.HashMap$Node[]",
+    "objects": 490
+   },
+   {
+    "bytes": 39864,
+    "name": "org.graalvm.collections.EconomicMapImpl$CollisionLink",
+    "objects": 1661
+   },
+   {
+    "bytes": 39088,
+    "name": "java.util.concurrent.ConcurrentHashMap$Node[]",
+    "objects": 47
+   },
+   {
+    "bytes": 35352,
+    "name": "com.oracle.svm.espresso.classfile.descriptors.Symbol",
+    "objects": 1473
+   },
+   {
+    "bytes": 33408,
+    "name": "jdk.internal.module.ServicesCatalog$ServiceProvider",
+    "objects": 1392
+   },
+   {
+    "bytes": 25376,
+    "name": "java.lang.reflect.Method",
+    "objects": 244
+   },
+   {
+    "bytes": 23760,
+    "name": "java.util.HashMap",
+    "objects": 495
+   },
+   {
+    "bytes": 22440,
+    "name": "com.oracle.svm.core.hub.ImageDynamicHubMetadata",
+    "objects": 935
+   },
+   {
+    "bytes": 22416,
+    "name": "java.lang.module.ModuleDescriptor$Exports",
+    "objects": 934
+   },
+   {
+    "bytes": 20808,
+    "name": "java.lang.Class[]",
+    "objects": 192
+   }
+  ]
+ },
+ "native_image_options": [
+  "--verbose -H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=<sample-dir>/build-output.json -H:+GenerateBuildArtifactsFile -H:+PrintAnalysisCallTree -H:PrintAnalysisCallTreeType=CSV -H:TrackDynamicAccess=all -H:+BuildOutputCodeBreakdownFile -H:+PrintHeapHistogram -H:-UnlockExperimentalVMOptions",
+  "--verbose -H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=<sample-dir>/build-output.json -H:+GenerateBuildArtifactsFile -H:+PrintAnalysisCallTree -H:PrintAnalysisCallTreeType=TXT -H:-UnlockExperimentalVMOptions"
+ ],
+ "roots": {
+  "kinds": {
+   "JNI": 47,
+   "UNKNOWN": 1150,
+   "bytecode position (as reported)": 86,
+   "caller method (as reported)": 48,
+   "entry point": 166,
+   "named class ClassInitializationFeature (as reported)": 1,
+   "named class DynamicHubInitializer (as reported)": 34,
+   "named class ForeignFunctionsFeature (as reported)": 1,
+   "named class ImplicitExceptionsFeature (as reported)": 51,
+   "named class MethodPointerInvalidHandlerFeature (as reported)": 3,
+   "named class SafepointTailCallFeature (as reported)": 1,
+   "named class StubForeignCallsFeatureBase (as reported)": 160,
+   "other (as reported)": 12,
+   "reflection": 411
+  },
+  "reasons": {
+   "groups": 19,
+   "other": 0,
+   "top": [
+    {
+     "name": "root method",
+     "value": 1150
+    },
+    {
+     "name": "Manual rescan triggered from class com.oracle.svm.hosted.reflect.ReflectionDataBuilder",
+     "value": 411
+    },
+    {
+     "name": "Registered in class com.oracle.svm.hosted.code.CEntryPointCallStubSupport",
+     "value": 166
+    },
+    {
+     "name": "Foreign call stubs, registered in class com.oracle.svm.graal.stubs.StubForeignCallsFeatureBase",
+     "value": 160
+    },
+    {
+     "name": "at <bytecode position>",
+     "value": 86
+    },
+    {
+     "name": "Implicit exception foreign calls, registered in class com.oracle.svm.hosted.snippets.ImplicitExceptionsFeature",
+     "value": 51
+    },
+    {
+     "name": "AnalysisMethod<...>",
+     "value": 48
+    },
+    {
+     "name": "Class initialization, registered in class com.oracle.svm.hosted.analysis.DynamicHubInitializer",
+     "value": 34
+    },
+    {
+     "name": "Registerd in class com.oracle.svm.hosted.jni.JNIAccessFeature",
+     "value": 24
+    },
+    {
+     "name": "JNI constructor, registered in class com.oracle.svm.hosted.jni.JNIAccessFeature",
+     "value": 10
+    },
+    {
+     "name": "system method included unconditionally",
+     "value": 9
+    },
+    {
+     "name": "JNI call wrapper, registered in class com.oracle.svm.hosted.jni.JNIAccessFeature",
+     "value": 6
+    },
+    {
+     "name": "Registered in class com.oracle.svm.hosted.jni.JNIAccessFeature",
+     "value": 6
+    },
+    {
+     "name": "Registered in class com.oracle.svm.hosted.image.MethodPointerInvalidHandlerFeature",
+     "value": 3
+    },
+    {
+     "name": "java.lang.reflect.Method.methodAccessor",
+     "value": 3
+    },
+    {
+     "name": "Class initialization foreign call, registered in class com.oracle.svm.hosted.classinitialization.ClassInitializationFeature",
+     "value": 1
+    },
+    {
+     "name": "JNI method, registered in class com.oracle.svm.hosted.jni.JNIAccessFeature",
+     "value": 1
+    },
+    {
+     "name": "Runtime support, registered in class com.oracle.svm.hosted.foreign.ForeignFunctionsFeature",
+     "value": 1
+    },
+    {
+     "name": "Safepoint tail-call target, registered in class com.oracle.svm.hosted.thread.SafepointTailCallFeature",
+     "value": 1
+    }
+   ],
+   "total": 2171
+  },
+  "roots": 2171
+ },
+ "schema": 1,
+ "source": {
+  "commit": "f316c893facae3fa828498d9fa1cc1d028affeb9",
+  "dirty": false
+ },
+ "workload": "consumer"
+}

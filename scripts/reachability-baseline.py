@@ -76,6 +76,11 @@ WORKLOADS = {
 MODE_FLAGS = {"cold": (["--no-build-cache"], []), "warm": ([], ["--rerun"])}
 CLEANED = ("build", ".gradle", ".kotlin")
 DEFINITIONS = {
+    "environment": "host.os is the kernel name Python reports (Darwin is macOS); host.os_version is the macOS "
+                   "product version, the Linux distribution and kernel, or the Windows build. toolchain values come "
+                   "from the version catalog, the Gradle wrapper, native-image --version, the build output JSON and, "
+                   "for Skiko, the jar name on the image class path. source is the commit the builds ran on; dirty "
+                   "ignores the evidence directory itself.",
     "cold": "Before the build, the directories " + ", ".join(CLEANED) + " of every Gradle build and project the "
             "workload uses are deleted; Gradle runs with --no-daemon and --no-build-cache. The Gradle user home "
             "(wrapper distribution, dependency and transform caches) and the operating system file cache are kept, "

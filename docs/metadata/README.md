@@ -97,6 +97,7 @@ for one host is committed under `baseline/<os>-<arch>/`:
 | `baseline.json` | Environment tuple, definitions, medians, min, max, UNKNOWN items and all raw samples |
 | `baseline.md` | The same as tables |
 
+Current evidence: [`baseline/macos-arm64/baseline.md`](baseline/macos-arm64/baseline.md).
 The numbers are exactly what was measured on that host for that dependency tuple.
 They are not a prediction for another host, version or application, and no saving
 is promised from them.
