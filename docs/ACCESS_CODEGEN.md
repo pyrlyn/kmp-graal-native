@@ -398,11 +398,10 @@ What the numbers say:
   is raised and the generated call fails to compile instead; it never becomes a different call.
 - `@Composable` shapes are refused by name. The processor was not run in a module that applies the
   Compose compiler plugin.
-- Generated metadata is tested by golden files and by resolving every entry against the compiled
-  fixture classes on the JVM. A strict Native Image over the fixture (all 15 kept entries reached
-  through `Class.forName` with run-time names, identical output on JVM and native, and an
-  unregistered method failing as a missing registration) was built once by hand on macOS arm64
-  with GraalVM CE 25.4.4.1.1; that build is not part of the automated tests.
+- The strict Native Image of the fixture (`scripts/access-native-smoke.sh`) is built on the host
+  that runs the script: macOS arm64 locally, Linux x64 in the `Consumer` workflow. `Tag.label()`,
+  a kept method of an annotation class, is called on an instance made in code, not on one read
+  from an annotated element.
 - A reflection entry for a type lets Native Image answer queries such as `getMethod` for all its
   members; only the listed members can be invoked or accessed.
 - Fewer reflection registrations do not imply a smaller image; see [Measured effect](#measured-effect).
@@ -424,3 +423,15 @@ What the numbers say:
   default subsets, nullability, overloads, nested classes, parameterized types, factories, a plain
   Java caller, parity of lookup classes with `java.lang.reflect`, and existence of every metadata
   entry.
+
+```bash
+scripts/access-native-smoke.sh     # needs GRAALVM_HOME; step "Run the access fixture as a strict Native Image ..." of the Consumer workflow
+```
+
+- `access-native-smoke.sh` builds the `fixtureRun` program as a Native Image with
+  `--exact-reachability-metadata`, from no metadata but the generated one, and runs it with
+  `-XX:MissingRegistrationReportingMode=Exit`. The program calls every adapter shape of the static
+  fixture and then reaches every entry of the metadata fixture (11 types; 28 constructors,
+  methods and fields) through `Class.forName` with names from the command line; its output must
+  equal the JVM run line for line. A second run calls a method of a kept type that has no entry
+  of its own and must exit with status 172.

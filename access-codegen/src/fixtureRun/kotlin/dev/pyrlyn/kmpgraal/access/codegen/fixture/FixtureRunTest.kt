@@ -22,6 +22,13 @@ import fixture.Overloads
 import fixture.Product
 import fixture.Square
 import fixture.generated.FixtureAccess
+import fixture.keep.IntSink
+import fixture.keep.Legacy
+import fixture.keep.Level
+import fixture.keep.Limits
+import fixture.keep.Table
+import fixture.keep.Tag
+import fixture.keep.topLevelFlag
 import java.io.File
 import java.lang.reflect.Modifier
 
@@ -30,6 +37,10 @@ import java.lang.reflect.Modifier
  * what the adapters do, that their lookup types are the ones `java.lang.reflect` reports, and
  * that every generated metadata entry names a JVM member that exists. Only this test reflects;
  * the code under test must not.
+ *
+ * The `portable` part reflects on nothing but the members `@KeepReflection` keeps, and prints
+ * what it finds: `scripts/access-native-smoke.sh` builds it as a strict Native Image and requires
+ * the output of the JVM run, line for line.
  */
 private var checks = 0
 private val DEFAULT: Any = ParameterAccess.DEFAULT
@@ -617,7 +628,89 @@ private fun generatedBytecode(classes: File) {
     }
 }
 
-fun main(arguments: Array<String>) {
+// ---- kept reflection, as a strict Native Image has to honour it ------------------------------
+
+private fun show(label: String, value: Any?) {
+    checks++
+    println("$label=$value")
+}
+
+/**
+ * Reaches every member the metadata fixture keeps, the way the code behind such an annotation
+ * would: through names that only exist at run time, so that neither the compiler nor the image
+ * builder can resolve a lookup ahead of time and register it on its own.
+ *
+ * @param prefix `fixture.keep.`, from the command line
+ */
+private fun keptReflection(prefix: String) {
+    fun load(name: String): Class<*> = Class.forName(prefix + name)
+    val legacy = load("Legacy")
+    val part = load("Legacy\$Part")
+    val full = legacy.getDeclaredConstructor(STRING, INT).newInstance("n", 3)
+    show("Legacy()", (legacy.getDeclaredConstructor().newInstance() as Legacy).name.length)
+    show("Legacy.getState", legacy.getMethod("getState").invoke(full))
+    legacy.getMethod("setState", Long::class.java).invoke(full, 9L)
+    show("Legacy.state", legacy.getDeclaredField("state").apply { isAccessible = true }.get(full))
+    show(
+        "Legacy.handle/4",
+        legacy.getMethod("handle", STRING, Array<String>::class.java, IntArray::class.java, part).invoke(full, "e", arrayOf<String>(), intArrayOf(), null),
+    )
+    show("Legacy.handle/2", legacy.getMethod("handle", INT, BOXED_INT).invoke(full, 1, 1))
+    show("Legacy.hook", legacy.getDeclaredMethod("hook", INT).apply { isAccessible = true }.invoke(full, 1))
+    show("Legacy.generic", legacy.getMethod("generic", Number::class.java, List::class.java, Map::class.java).invoke(full, 1, listOf(2), mapOf<String, Int>()))
+    val raw = Legacy.Part()
+    part.getField("raw").setInt(raw, 5)
+    show("Part.raw", raw.raw)
+    show("Hooks.install", load("Legacy\$Hooks").getMethod("install", legacy, List::class.java).invoke(Legacy.Hooks, full, listOf(raw)))
+    show("Listener", load("Legacy\$Listener").name)
+    val hooks = load("LegacyHooks")
+    show("topLevelHook", hooks.getMethod("topLevelHook", Double::class.java, Boolean::class.java).invoke(null, 2.5, true))
+    hooks.getDeclaredField("topLevelFlag").apply { isAccessible = true }.setBoolean(null, true)
+    show("topLevelFlag", topLevelFlag)
+
+    // Table itself is not kept, so it is named in code; its inner class is looked up.
+    val row = load("Table\$Row")
+    val made = row.getDeclaredConstructor(Table::class.java, INT, STRING).newInstance(Table(), 2, null)
+    show("Row.render", row.getMethod("render").invoke(made))
+    val level = load("Level")
+    show("Level.getWeight", level.getMethod("getWeight").invoke(Level.HIGH))
+    show("Level.twice", level.getMethod("twice").invoke(Level.HIGH))
+    show("Tag.label", load("Tag").getMethod("label").invoke(Tag(label = "direct")))
+    val limits = load("Limits")
+    show("Limits.MAX", limits.getField("MAX").get(null))
+    show("Limits.renamed", limits.getMethod("renamed").invoke(Limits))
+    val sink = load("IntSink")
+    val target = IntSink()
+    sink.getMethod("put", INT).invoke(target, 4)
+    show("IntSink.put", target.last)
+    sink.getMethod("setLast", INT).invoke(target, 6)
+    show("IntSink.getLast", sink.getMethod("getLast").invoke(target))
+    val callback: suspend (Int) -> String = { it.toString() }
+    val wide = sink.getMethod(
+        "wide", Function2::class.java, Void::class.java, Map.Entry::class.java, Array<Array<IntArray>>::class.java, Char::class.java,
+    )
+    show("IntSink.wide", wide.invoke(target, callback, null, mapOf("k" to 1).entries.first(), arrayOf(arrayOf(intArrayOf(1))), 'a'))
+    val parts = load("LegacyParts")
+    parts.getMethod("setPartState", INT).invoke(null, 5)
+    show("partState", parts.getMethod("getPartState").invoke(null))
+    show("partEntry", parts.getMethod("partEntry", INT).invoke(null, 1))
+    show("PART_LIMIT", parts.getField("PART_LIMIT").get(null))
+}
+
+/**
+ * The counterpart: a member of a kept type that has no entry of its own. The JVM calls it; a
+ * strict Native Image has to end the run as a missing registration instead.
+ */
+private fun unregistered(prefix: String, method: String) {
+    val legacy = Class.forName(prefix + "Legacy")
+    // A kept type answers queries for all its members; calling one needs that member's entry.
+    val found = legacy.getMethod(method)
+    println("found=${found.name}")
+    println("invoked=${found.invoke(legacy.getDeclaredConstructor().newInstance())}")
+}
+
+/** Everything that has to behave alike on the JVM and in a strict Native Image. */
+private fun portable(keepPrefix: String) {
     registry()
     defaults()
     nullables()
@@ -629,9 +722,28 @@ fun main(arguments: Array<String>) {
     rivals()
     names()
     overrides()
-    reflectionParity()
     javaCaller()
-    metadata()
-    generatedBytecode(File(arguments[0]))
-    println("PASS: $checks generated adapter and metadata checks")
+    println("adapters=$checks")
+    keptReflection(keepPrefix)
+}
+
+/**
+ * `all <classes directory>` is the test; `portable <keep package prefix>` and
+ * `unregistered <keep package prefix> <method>` are the two runs of the Native Image smoke.
+ */
+fun main(arguments: Array<String>) {
+    when (arguments[0]) {
+        "portable" -> {
+            portable(arguments[1])
+            println("PASS: $checks portable adapter and kept reflection checks")
+        }
+        "unregistered" -> unregistered(arguments[1], arguments[2])
+        else -> {
+            portable("fixture.keep.")
+            reflectionParity()
+            metadata()
+            generatedBytecode(File(arguments[1]))
+            println("PASS: $checks generated adapter and metadata checks")
+        }
+    }
 }

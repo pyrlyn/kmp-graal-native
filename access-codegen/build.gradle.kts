@@ -83,7 +83,23 @@ val fixtureRun = tasks.register<JavaExec>("fixtureRun") {
     mustRunAfter(codegenTest)
     classpath = fixtureRunSources.runtimeClasspath
     mainClass.set("dev.pyrlyn.kmpgraal.access.codegen.fixture.FixtureRunTestKt")
-    args(fixtureRunSources.kotlin.classesDirectory.get().asFile.absolutePath)
+    args("all", fixtureRunSources.kotlin.classesDirectory.get().asFile.absolutePath)
+}
+// What scripts/access-native-smoke.sh builds on: the lines a strict Native Image of the same
+// program has to print, and the class path to build that image from.
+tasks.register<JavaExec>("fixtureNativeInputs") {
+    dependsOn(fixtureRunSources.classesTaskName)
+    classpath = fixtureRunSources.runtimeClasspath
+    mainClass.set("dev.pyrlyn.kmpgraal.access.codegen.fixture.FixtureRunTestKt")
+    args("portable", "fixture.keep.")
+    val directory = layout.buildDirectory.dir("fixtureNative")
+    val runtimeClasspath = fixtureRunSources.runtimeClasspath
+    outputs.dir(directory).withPropertyName("directory")
+    doFirst {
+        val target = directory.get().asFile.apply { mkdirs() }
+        target.resolve("classpath.txt").writeText(runtimeClasspath.asPath)
+        standardOutput = target.resolve("jvm.txt").outputStream()
+    }
 }
 tasks.named(fixtureRunSources.getCompileTaskName("kotlin")) { mustRunAfter(codegenTest) }
 tasks.check { dependsOn(codegenTest, fixtureRun) }

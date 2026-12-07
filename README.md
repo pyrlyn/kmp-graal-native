@@ -171,6 +171,10 @@ All tests are plain `main()`-style Java checks (no test framework dependency) an
 ./sample/gradlew -p access-codegen check    # codegenTest (generator golden files, diagnostics) + fixtureRun (compiled golden output)
 ```
 
+`scripts/access-native-smoke.sh` (needs `GRAALVM_HOME`) goes beyond `check`: it builds the
+generator's runtime fixture as a strict Native Image and requires the output of the JVM run, plus
+exit status 172 for a member without a metadata entry.
+
 `access-codegen` is the one module with a test-only dependency: `symbol-processing-aa-embeddable`,
 KSP's own programmatic entry point, so the processor runs in-process instead of in a nested Gradle
 build. The tests themselves are still plain `main()` programs.
