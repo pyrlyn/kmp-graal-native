@@ -1,9 +1,15 @@
 package dev.pyrlyn.kmpgraal.access.codegen
 
 import com.google.devtools.ksp.impl.KotlinSymbolProcessing
+import com.google.devtools.ksp.processing.Dependencies
 import com.google.devtools.ksp.processing.KSPJvmConfig
 import com.google.devtools.ksp.processing.KSPLogger
+import com.google.devtools.ksp.processing.Resolver
+import com.google.devtools.ksp.processing.SymbolProcessor
+import com.google.devtools.ksp.processing.SymbolProcessorEnvironment
+import com.google.devtools.ksp.processing.SymbolProcessorProvider
 import com.google.devtools.ksp.symbol.FileLocation
+import com.google.devtools.ksp.symbol.KSAnnotated
 import com.google.devtools.ksp.symbol.KSNode
 import java.io.File
 import java.util.Properties
@@ -14,7 +20,8 @@ import kotlin.system.exitProcess
  * `input` sources: `expected/` holds the committed golden output, byte for byte, or
  * `diagnostics.txt` the exact compile-time diagnostics of a run that must generate nothing.
  * Refresh both with `-PupdateGolden=true` and review the diff; a new refused fixture starts with an
- * empty `diagnostics.txt`.
+ * empty `diagnostics.txt`. Sources under `generates/` are not inputs: a second processor emits
+ * them in the first round, so the processor under test meets them in the second.
  */
 private class Run(val exit: KotlinSymbolProcessing.ExitCode, val diagnostics: List<String>, val outputs: Map<String, ByteArray>)
 
@@ -39,11 +46,36 @@ private fun options(fixture: File): Map<String, String> {
     return Properties().apply { file.inputStream().use(::load) }.entries.associate { it.key.toString() to it.value.toString() }
 }
 
+/** Stands in for another annotation processor: emits the files of [directory] in the first round. */
+private class FixedSources(private val directory: File) : SymbolProcessorProvider {
+    override fun create(environment: SymbolProcessorEnvironment): SymbolProcessor = object : SymbolProcessor {
+        private var emitted = false
+
+        override fun process(resolver: Resolver): List<KSAnnotated> {
+            if (emitted) return emptyList()
+            emitted = true
+            for (file in directory.walkTopDown().filter { it.isFile }.sortedBy { it.path }) {
+                val packageName = file.parentFile.relativeTo(directory).invariantSeparatorsPath.replace('/', '.')
+                environment.codeGenerator.createNewFile(Dependencies(false), packageName, file.nameWithoutExtension, file.extension)
+                    .use { it.write(file.readBytes()) }
+            }
+            return emptyList()
+        }
+    }
+}
+
 /**
  * @param sources source root; passing a copy at another path proves outputs carry no path
  * @param modified null for a full run, else the files changed since the previous incremental run
+ * @param generates sources a second processor emits in the first round, if the directory exists
  */
-private fun ksp(sources: File, options: Map<String, String>, directory: File, modified: List<File>? = null): Run {
+private fun ksp(
+    sources: File,
+    options: Map<String, String>,
+    directory: File,
+    modified: List<File>? = null,
+    generates: File? = null,
+): Run {
     val out = directory.resolve("out")
     // An incremental run keeps its previous outputs and caches; a full run starts clean.
     if (modified == null) directory.deleteRecursively()
@@ -79,7 +111,8 @@ private fun ksp(sources: File, options: Map<String, String>, directory: File, mo
         override fun error(message: String, symbol: KSNode?) = record("error", message, symbol)
         override fun exception(e: Throwable) = throw e
     }
-    val exit = KotlinSymbolProcessing(config, listOf(AccessCodegenProvider()), logger).execute()
+    val providers = listOfNotNull(AccessCodegenProvider(), generates?.takeIf { it.isDirectory }?.let(::FixedSources))
+    val exit = KotlinSymbolProcessing(config, providers, logger).execute()
     val outputs = out.resolve("kotlin").tree().mapKeys { "kotlin/${it.key}" } +
         out.resolve("resources").tree().mapKeys { "resources/${it.key}" }
     check(out.resolve("java").tree().isEmpty() && out.resolve("classes").tree().isEmpty()) { "Unexpected Java or class output" }
@@ -133,7 +166,8 @@ private fun golden(fixture: File) {
 
 private fun refused(fixture: File) {
     val expectedFile = fixture.resolve("diagnostics.txt")
-    val run = ksp(fixture.resolve("input"), options(fixture), work.resolve(fixture.name))
+    val generates = fixture.resolve("generates")
+    val run = ksp(fixture.resolve("input"), options(fixture), work.resolve(fixture.name), generates = generates)
     // These sources are invalid Kotlin on purpose, and KSP also relays errors of its compiler
     // frontend; their wording belongs to Kotlin, the expectation covers the processor's own.
     val actual = run.diagnostics.filter { "access-codegen" in it }.joinToString("") { "$it\n" }
@@ -141,7 +175,9 @@ private fun refused(fixture: File) {
     check(run.exit == KotlinSymbolProcessing.ExitCode.PROCESSING_ERROR) { "${fixture.name}: expected a processing error, got ${run.exit}" }
     check(expectedFile.readText() == actual) { "${fixture.name}: diagnostics differ\n--- expected\n${expectedFile.readText()}\n--- actual\n$actual" }
     // A refusal is all or nothing: the reflection path the sources already use stays untouched.
-    check(run.outputs.isEmpty()) { "${fixture.name}: generated ${run.outputs.keys} despite diagnostics" }
+    // A declaration another processor generates is only seen after round one wrote its outputs;
+    // there the error alone has to stop the build.
+    if (!generates.isDirectory) check(run.outputs.isEmpty()) { "${fixture.name}: generated ${run.outputs.keys} despite diagnostics" }
     check(run.diagnostics.all { it.startsWith("error: ") }) { "${fixture.name}: a refusal must be an error" }
 }
 
@@ -195,7 +231,7 @@ private fun runAll() {
             goldenFixtures++
         }
     }
-    check(goldenFixtures >= 2 && refusedFixtures >= 3) { "Fixture set is incomplete: $goldenFixtures golden, $refusedFixtures refused" }
+    check(goldenFixtures >= 2 && refusedFixtures >= 4) { "Fixture set is incomplete: $goldenFixtures golden, $refusedFixtures refused" }
     incremental(fixtures.resolve("static"))
     everyReasonIsExercised()
     println("PASS: $checks generator checks, $goldenFixtures golden and $refusedFixtures refused fixtures")

@@ -67,6 +67,19 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
         )
     }
 
+    /** For rounds after the first, in which every annotated declaration is one that came too late. */
+    fun refuseGeneratedSources() {
+        for (annotation in listOf(STATIC_ACCESS, ACCESS_FACTORY, ACCESS_EXCLUDE, KEEP_REFLECTION)) {
+            for (symbol in annotated(annotation)) {
+                val at = position(symbol)
+                diagnostics.error(
+                    Reason.GENERATED_SOURCE, at, describe(at),
+                    "@${annotation.substringAfterLast('.')} is on a declaration that another processor generated after access-codegen had run",
+                )
+            }
+        }
+    }
+
     /** In depth: KSP otherwise leaves out local declarations, and an annotated one would be skipped silently. */
     private fun annotated(annotation: String): List<KSAnnotated> =
         resolver.getSymbolsWithAnnotation(annotation, inDepth = true).toList()
@@ -389,8 +402,7 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
         symbol.annotations.filter { it.isNamed(KEEP_REFLECTION) }.mapNotNull { keepRule(symbol, it) }.toList()
 
     private fun keepRule(symbol: KSAnnotated, annotation: KSAnnotation): KeepRule? {
-        // An accessor has no source position of its own.
-        val at: KSNode = if (symbol is KSPropertyAccessor) symbol.receiver else symbol
+        val at = position(symbol)
         val subject = describe(at)
         val file = at.containingFile
         fun refuse(reason: String, problem: String): KeepRule? {
@@ -538,6 +550,9 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
     }
 
     // ---- shared helpers ---------------------------------------------------------------------
+
+    /** Where to report: an accessor has no source position of its own. */
+    private fun position(symbol: KSAnnotated): KSNode = if (symbol is KSPropertyAccessor) symbol.receiver else symbol
 
     private fun KSAnnotated.annotation(name: String): KSAnnotation = annotations.first { it.isNamed(name) }
 

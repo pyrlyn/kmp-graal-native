@@ -1,0 +1,4 @@
+error: Late.kt:8: access-codegen [generated-source] later.Late: @StaticAccess is on a declaration that another processor generated after access-codegen had run
+error: Late.kt:10: access-codegen [generated-source] later.Late.name: @KeepReflection is on a declaration that another processor generated after access-codegen had run
+error: Late.kt:14: access-codegen [generated-source] later.late: @AccessFactory is on a declaration that another processor generated after access-codegen had run
+error: access-codegen: 3 problem(s), the registry and the metadata were written before these declarations existed and lack them. Annotate hand-written sources only.

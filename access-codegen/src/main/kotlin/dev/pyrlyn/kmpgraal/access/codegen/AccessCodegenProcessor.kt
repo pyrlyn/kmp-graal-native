@@ -22,13 +22,22 @@ private val QUALIFIED_CLASS_NAME = Regex("[A-Za-z_][A-Za-z0-9_]*(\\.[A-Za-z_][A-
 private val METADATA_PATH_SEGMENT = Regex("[A-Za-z0-9][A-Za-z0-9._-]*")
 
 internal class AccessCodegenProcessor(private val environment: SymbolProcessorEnvironment) : SymbolProcessor {
-    // Generated files carry none of the annotations, so later rounds have nothing to add.
     private var processed = false
 
     override fun process(resolver: Resolver): List<KSAnnotated> {
-        if (processed) return emptyList()
-        processed = true
         val diagnostics = Diagnostics(environment.logger)
+        if (processed) {
+            // KSP now shows the files generated in the previous round only. Its own carry none of
+            // the annotations; another processor's may, and the registry and the metadata are
+            // aggregates that were written in round one and cannot be written again.
+            Analyzer(resolver, diagnostics).refuseGeneratedSources()
+            diagnostics.flush(
+                "the registry and the metadata were written before these declarations existed and lack them. " +
+                    "Annotate hand-written sources only.",
+            )
+            return emptyList()
+        }
+        processed = true
         val analysis = Analyzer(resolver, diagnostics).analyze()
         val registry = registryOption(analysis, diagnostics)
         val metadataDirectory = metadataDirectory(analysis, diagnostics)

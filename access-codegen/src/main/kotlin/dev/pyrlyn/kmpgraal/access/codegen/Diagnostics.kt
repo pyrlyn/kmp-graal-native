@@ -34,6 +34,7 @@ internal object Reason {
     const val KEEP_RATIONALE = "keep-rationale"
     const val MANGLED_JVM_NAME = "mangled-jvm-name"
     const val AMBIGUOUS_JVM_MEMBER = "ambiguous-jvm-member"
+    const val GENERATED_SOURCE = "generated-source"
 }
 
 /**
@@ -53,17 +54,22 @@ internal class Diagnostics(private val logger: KSPLogger) {
         )
     }
 
-    /** Reports everything collected; true when generation must not happen. */
-    fun flush(): Boolean {
+    /**
+     * Reports everything collected; true when generation must not happen.
+     *
+     * @param outcome what the errors mean for the outputs, closing the summary line
+     */
+    fun flush(outcome: String = NOTHING_GENERATED): Boolean {
         if (entries.isEmpty()) return false
         val ordered = entries.sortedWith(compareBy<Entry>({ it.file }, { it.line }, { it.text }))
             .distinctBy { Triple(it.file, it.line, it.text) }
         for (entry in ordered) logger.error(entry.text, entry.symbol)
-        logger.error(
-            "access-codegen: ${ordered.size} problem(s), nothing was generated. " +
-                "Remove the annotation, or exclude the member with @AccessExclude, to leave it on its current path.",
-            null,
-        )
+        logger.error("access-codegen: ${ordered.size} problem(s), $outcome", null)
         return true
+    }
+
+    private companion object {
+        const val NOTHING_GENERATED =
+            "nothing was generated. Remove the annotation, or exclude the member with @AccessExclude, to leave it on its current path."
     }
 }
