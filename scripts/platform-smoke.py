@@ -28,6 +28,8 @@ DYNAMIC = "sample_ChatAppWithScaffold.png"
 NATIVE_WINDOW_XFAIL_ENV = "NATIVE_WINDOW_XFAIL"
 NATIVE_WINDOW_XFAIL_UPSTREAM = "oracle-graal-13994"
 NATIVE_WINDOW_TIMEOUT_MESSAGE = "native-window: window process timed out"
+REACHABILITY_MODE_ENV = "REACHABILITY_MODE"
+REACHABILITY_MODES = ("compatibility", "audit", "optimized")
 
 
 def run(args, *, cwd=ROOT, timeout=1800, capture=False):
@@ -162,6 +164,20 @@ def prepare_java_home(directory, system):
     return directory
 
 
+def applied_contracts(report, mode):
+    """Contracts the hosted Feature applied; a mode that did not do what it names is an error.
+
+    Without this an optimized run whose profile silently fell back would pass as proof of the profile."""
+    contracts = report.get("contracts", [])
+    applied = sorted(entry["id"] for entry in contracts if entry["applied"])
+    if mode == "optimized" and (not applied or len(applied) != len(contracts)):
+        raise RuntimeError(f"optimized mode, but the Feature applied {applied} of {len(contracts)} contracts: "
+                           + "; ".join(problem for entry in contracts for problem in entry["problems"]))
+    if mode != "optimized" and contracts:
+        raise RuntimeError(f"{mode} mode must not hand contracts to the Feature, found {len(contracts)}")
+    return applied
+
+
 def inventory(directory):
     return {p.name for p in directory.iterdir() if p.is_file() and p.suffix == ".png"}
 
@@ -169,6 +185,8 @@ def inventory(directory):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--display", choices=("hosted-desktop", "virtual-xvfb"), required=True)
+    parser.add_argument("--reachability-mode", choices=REACHABILITY_MODES,
+                        default=os.environ.get(REACHABILITY_MODE_ENV) or "compatibility")
     args = parser.parse_args()
     graal = Path(os.environ["GRAALVM_HOME"])
     java = graal / "bin" / ("java.exe" if WINDOWS else "java")
@@ -205,10 +223,15 @@ def main():
     print("TRACE counts:", {key: len(value) for key, value in metadata.items()}, flush=True)
     jvm_start = window([*launcher, "window-smoke"], "jvm-window")
 
+    feature_report = directory / "feature-report.json"
+    inherited = os.environ.get("NATIVE_IMAGE_OPTIONS", "")
+    os.environ["NATIVE_IMAGE_OPTIONS"] = f"{inherited} -Ddev.pyrlyn.kmpgraal.report={feature_report}".strip()
     begin = time.perf_counter()
     gradle(":nativeImage:nativeCompile", "-PniOpt=default", "-PstrictMetadata=true",
-           f"-PexperimentMetadataDir={trace}")
+           f"-PexperimentMetadataDir={trace}", f"-PreachabilityMode={args.reachability_mode}")
     build_seconds = time.perf_counter() - begin
+    contracts = applied_contracts(json.loads(feature_report.read_text(encoding="utf-8")), args.reachability_mode)
+    print(f"REACHABILITY {args.reachability_mode} contracts applied: {contracts}", flush=True)
     relocated = directory / "relocated"
     shutil.copytree(NATIVE / "build/native/nativeCompile", relocated)
     binary = relocated / ("chat-native-Odefault.exe" if WINDOWS else "chat-native-Odefault")
@@ -232,7 +255,7 @@ def main():
     files = [p for p in relocated.rglob("*") if p.is_file()]
     metrics = {
         "host": platform.system(), "machine": platform.machine(), "display": args.display,
-        "render_api": render_api,
+        "render_api": render_api, "reachability_mode": args.reachability_mode, "contracts_applied": contracts,
         "native_compile_wall_s": round(build_seconds, 3), "executable_bytes": binary.stat().st_size,
         "distribution_bytes": sum(p.stat().st_size for p in files),
         "distribution_file_count": len(files),

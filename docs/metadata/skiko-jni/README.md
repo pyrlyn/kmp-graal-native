@@ -35,6 +35,56 @@ classes, with 54 methods and 33 fields); 11 are outside them (see
 [Types outside the Skiko packages](#types-outside-the-skiko-packages)).
 `unresolved` is empty.
 
+## Applied in an image (macOS arm64)
+
+The plan task applies the profile in `optimized` mode
+([registration plan](../../REGISTRATION_PLAN.md)). The Compose chat sample was
+built both ways from the same commit, strict metadata in both
+(`--exact-reachability-metadata`, run with
+`-XX:MissingRegistrationReportingMode=Exit`), three cold and three warm builds
+per mode, five runs per build. Medians of the cold builds:
+
+| | compatibility | optimized | Delta |
+|---|---:|---:|---:|
+| JNI types | 831 | 169 | -662 |
+| JNI methods | 6,496 | 147 | -6,349 |
+| JNI fields | 2,026 | 186 | -1,840 |
+| Reachable methods | 76,106 | 69,987 | -6,119 |
+| Compilation units | 48,705 | 41,360 | -7,345 |
+| Code area, bytes | 25,557,936 | 23,279,904 | -2,278,032 |
+| Image heap, bytes | 76,021,760 | 73,859,072 | -2,162,688 |
+| Executable, bytes | 102,650,584 | 98,163,512 | -4,487,072 |
+| `native-image` total time, s | 43.598 | 39.413 | -4.185 |
+| Builder peak RSS, bytes | 3,667,427,328 | 3,510,009,856 | -157,417,472 |
+| Run wall time, s | 1.328 | 1.338 | +0.010 |
+
+Every metric, the warm builds and the spread are in
+[`measurements/macos-arm64/compare.md`](measurements/macos-arm64/compare.md);
+the raw samples are next to it. These are numbers of one host and one
+application, not a promise for another.
+
+- The JNI counts that remain are larger than the profile because the JDK's own
+  natives and the trace metadata register JNI access too; the plan does not
+  touch them.
+- Reflection is unchanged by design. The number of reflection methods moves by
+  a few between builds of the same mode (1,621 to 1,633 in the six
+  compatibility builds), so its delta is noise.
+- Both images render the same 15 screenshots in `NI_STRICT=1
+  scripts/render-smoke.sh`; the optimized one with
+  `ORG_GRADLE_PROJECT_reachabilityMode=optimized`. That is an offscreen check,
+  not a window.
+- The comparison lists side B as dirty: the only path not committed when the
+  optimized series started was the directory with the compatibility samples
+  written just before. Both series are builds of commit `432ec3f`.
+
+```bash
+python3 scripts/reachability-baseline.py measure --workload compose-offscreen \
+    --out docs/metadata/skiko-jni/measurements/macos-arm64/compatibility
+python3 scripts/reachability-baseline.py measure --workload compose-offscreen \
+    --gradle-property reachabilityMode=optimized \
+    --out docs/metadata/skiko-jni/measurements/macos-arm64/optimized
+```
+
 ## Two categories that must not be mixed
 
 **Java to native.** A Java `native` declaration is bound to a C function. The
@@ -333,8 +383,11 @@ registration for that type or package.
   `:352-371`).
 - Skia, ICU and HarfBuzz sources were not scanned; they are covered by the
   library scan only.
-- No native image was built or run with this profile here. Wiring it into
-  `RegistrationPolicy` and proving it at run time is separate work.
+- At run time the profile was exercised by the strict offscreen render on
+  macOS arm64 only (see [Applied in an image](#applied-in-an-image-macos-arm64)).
+  `MetalRedrawer.onOcclusionStateChanged` and `CAccessible`, which only a
+  window uses, and every Linux and Windows entry are source-derived and were
+  not executed in a native image.
 - JDK-side entries were checked on macOS only. All of them except
   `sun.lwawt.macosx.CAccessible` are `java.base` classes present on every
   platform; a profile with a Linux- or Windows-only JDK class would report it
