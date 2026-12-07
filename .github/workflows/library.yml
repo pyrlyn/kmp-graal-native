@@ -66,3 +66,34 @@ jobs:
         env:
           NI_STRICT: '1'
         run: scripts/render-smoke.sh
+
+  # Additional profile/OS coverage for size measurement. The existing sample-render
+  # job (macOS, default profile, strict metadata) is unchanged.
+  sample-native-profile:
+    name: sample-native (${{ matrix.os }}, ${{ matrix.profile }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+        profile: [default, release]
+        exclude:
+          - os: macos-15
+            profile: default
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Fetch exact baseline GraalVM CE on ephemeral runner
+        uses: ./.github/actions/setup-graalvm
+      - name: Build the selected Native Image profile
+        env:
+          NI_PROFILE: ${{ matrix.profile }}
+          NI_OPT: default
+          # Pre-existing on Linux: the chat sample's offscreen render fails with
+          # NoClassDefFoundError: java/awt/GraphicsEnvironment (also on the default profile).
+          NI_SKIP_RENDER: ${{ runner.os == 'Linux' && '1' || '0' }}
+        run: scripts/render-smoke.sh

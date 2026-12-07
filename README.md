@@ -64,6 +64,7 @@ kmpGraalNative {
     mainClass.set("example.MainKt")
     imageName.set("my-native-app")
     optimization.set("1")           // default, 0, 1, 2, or 3
+    // profile.set("release")         // optional: -Os and other safe size flags
     // featureClass.set("example.AppFeature") // optional app-owned Feature subclass
 }
 ```
@@ -75,6 +76,12 @@ Run:
 GRAALVM_HOME=/path/to/pinned/graalvm ./gradlew :launcher:nativeCompile
 ./launcher/build/native/nativeCompile/my-native-app
 ```
+
+The plugin's default profile leaves Native Image flags unchanged. Set
+`kmpGraalNative.profile` to `release`, or pass `-PkmpGraalNativeProfile=release`,
+to apply the size-oriented flags (`-Os`, no debug info, default locales/charsets,
+serial GC) and to run the post-build release verifier. The sample module uses
+`-PniProfile=release` for the same profile.
 
 Set neither `targetProject` nor `jvmTarget` for an ordinary Java/JVM launcher that
 contains its own application sources; `composeFeature.set(false)` disables the hosted
