@@ -450,6 +450,7 @@ private fun jvmClass(name: String): Class<*> = when {
     name.endsWith("[]") -> jvmClass(name.removeSuffix("[]")).arrayType()
     else -> when (name) {
         "boolean" -> Boolean::class.java
+        "char" -> Char::class.java
         "int" -> Int::class.java
         "long" -> Long::class.java
         "double" -> Double::class.java
@@ -464,8 +465,9 @@ private fun metadata() {
     val entries = metadata.getValue("reflection") as List<Map<String, Any?>>
     eq(
         listOf(
-            "fixture.keep.Legacy", "fixture.keep.Legacy\$Hooks", "fixture.keep.Legacy\$Listener",
-            "fixture.keep.Legacy\$Part", "fixture.keep.LegacyHooks",
+            "fixture.keep.IntSink", "fixture.keep.Legacy", "fixture.keep.Legacy\$Hooks", "fixture.keep.Legacy\$Listener",
+            "fixture.keep.Legacy\$Part", "fixture.keep.LegacyHooks", "fixture.keep.LegacyParts", "fixture.keep.Level",
+            "fixture.keep.Limits", "fixture.keep.Table\$Row", "fixture.keep.Tag",
         ),
         entries.map { it.getValue("type") },
     )
@@ -498,12 +500,12 @@ private fun metadata() {
     eq("generated", provenance["owner"])
     eq("access-codegen 1", provenance["generator"])
     val rules = provenance.getValue("rules") as List<Map<String, Any?>>
-    eq(15, rules.size)
+    eq(28, rules.size)
     val explained = HashSet<String>()
     for (rule in rules) {
         eq(listOf("type", "member", "access", "rationale", "source"), rule.keys.toList())
         eq(true, (rule.getValue("rationale") as String).isNotBlank())
-        eq(true, rule["source"] in setOf("Legacy.kt", "Hooks.kt"))
+        eq(true, rule["source"] in setOf("Legacy.kt", "Hooks.kt", "Owners.kt", "Parts.kt"))
         explained += "${rule["type"]}|${rule["access"]}|${rule["member"]}"
         // A member rule also accounts for the type entry that carries it.
         explained += "${rule["type"]}|type|null"
@@ -516,6 +518,12 @@ private fun metadata() {
     eq(true, "fixture.keep.Legacy|invoke|generic(java.lang.Number,java.util.List,java.util.Map)" in registered)
     eq(true, "fixture.keep.Legacy|invoke|setState(long)" in registered)
     eq(true, "fixture.keep.LegacyHooks|field|topLevelFlag" in registered)
+    // Shapes whose JVM member is not the Kotlin signature KSP derives its descriptor from.
+    eq(true, "fixture.keep.Table\$Row|invoke|<init>(fixture.keep.Table,int,java.lang.String)" in registered)
+    eq(true, "fixture.keep.IntSink|invoke|put(int)" in registered)
+    eq(true, "fixture.keep.Limits|invoke|renamed()" in registered)
+    eq(true, "fixture.keep.Tag|invoke|label()" in registered)
+    eq(true, "fixture.keep.LegacyParts|field|PART_LIMIT" in registered)
 }
 
 /**

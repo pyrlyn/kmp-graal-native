@@ -1,6 +1,13 @@
 {
   "reflection": [
     {
+      "type": "fixture.keep.IntSink",
+      "methods": [
+        { "name": "put", "parameterTypes": ["int"] },
+        { "name": "wide", "parameterTypes": ["kotlin.jvm.functions.Function2", "java.lang.Void", "java.util.Map$Entry", "int[][][]", "char"] }
+      ]
+    },
+    {
       "type": "fixture.keep.Legacy",
       "methods": [
         { "name": "<init>", "parameterTypes": [] },
@@ -38,6 +45,46 @@
       ],
       "fields": [
         { "name": "topLevelFlag" }
+      ]
+    },
+    {
+      "type": "fixture.keep.LegacyParts",
+      "methods": [
+        { "name": "getPartState", "parameterTypes": [] },
+        { "name": "partEntry", "parameterTypes": ["int"] },
+        { "name": "setPartState", "parameterTypes": ["int"] }
+      ],
+      "fields": [
+        { "name": "PART_LIMIT" }
+      ]
+    },
+    {
+      "type": "fixture.keep.Level",
+      "methods": [
+        { "name": "getWeight", "parameterTypes": [] },
+        { "name": "twice", "parameterTypes": [] }
+      ]
+    },
+    {
+      "type": "fixture.keep.Limits",
+      "methods": [
+        { "name": "renamed", "parameterTypes": [] }
+      ],
+      "fields": [
+        { "name": "MAX" }
+      ]
+    },
+    {
+      "type": "fixture.keep.Table$Row",
+      "methods": [
+        { "name": "<init>", "parameterTypes": ["fixture.keep.Table", "int", "java.lang.String"] },
+        { "name": "render", "parameterTypes": [] }
+      ]
+    },
+    {
+      "type": "fixture.keep.Tag",
+      "methods": [
+        { "name": "label", "parameterTypes": [] }
       ]
     }
   ]

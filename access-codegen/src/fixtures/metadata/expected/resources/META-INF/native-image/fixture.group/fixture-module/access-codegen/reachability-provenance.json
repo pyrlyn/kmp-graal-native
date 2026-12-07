@@ -4,6 +4,20 @@
   "generator": "access-codegen 1",
   "rules": [
     {
+      "type": "fixture.keep.IntSink",
+      "member": "put(int)",
+      "access": "invoke",
+      "rationale": "The typed override, not its bridge",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.IntSink",
+      "member": "wide(kotlin.jvm.functions.Function2,java.lang.Void,java.util.Map$Entry,int[][][],char)",
+      "access": "invoke",
+      "rationale": "Parameter types KSP has to erase",
+      "source": "Owners.kt"
+    },
+    {
       "type": "fixture.keep.Legacy",
       "member": null,
       "access": "type",
@@ -107,6 +121,83 @@
       "access": "field",
       "rationale": "Static field toggled by a debugger script",
       "source": "Hooks.kt"
+    },
+    {
+      "type": "fixture.keep.LegacyParts",
+      "member": "getPartState()",
+      "access": "invoke",
+      "rationale": "Read through the facade",
+      "source": "Parts.kt"
+    },
+    {
+      "type": "fixture.keep.LegacyParts",
+      "member": "partEntry(int)",
+      "access": "invoke",
+      "rationale": "Called through the facade by a script",
+      "source": "Parts.kt"
+    },
+    {
+      "type": "fixture.keep.LegacyParts",
+      "member": "setPartState(int)",
+      "access": "invoke",
+      "rationale": "Written through the facade",
+      "source": "Parts.kt"
+    },
+    {
+      "type": "fixture.keep.LegacyParts",
+      "member": "PART_LIMIT",
+      "access": "field",
+      "rationale": "Constant kept on the facade",
+      "source": "Parts.kt"
+    },
+    {
+      "type": "fixture.keep.Level",
+      "member": "getWeight()",
+      "access": "invoke",
+      "rationale": "Read by the rules engine",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.Level",
+      "member": "twice()",
+      "access": "invoke",
+      "rationale": "Called by name from a rules file",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.Limits",
+      "member": "renamed()",
+      "access": "invoke",
+      "rationale": "Renamed entry point",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.Limits",
+      "member": "MAX",
+      "access": "field",
+      "rationale": "Constant read by a template",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.Table$Row",
+      "member": "<init>(fixture.keep.Table,int,java.lang.String)",
+      "access": "invoke",
+      "rationale": "Rows are created by the legacy grid",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.Table$Row",
+      "member": "render()",
+      "access": "invoke",
+      "rationale": "Rendered by name",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.Tag",
+      "member": "label()",
+      "access": "invoke",
+      "rationale": "Read through the annotation proxy",
+      "source": "Owners.kt"
     }
   ]
 }

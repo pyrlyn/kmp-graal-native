@@ -39,7 +39,7 @@ error: Keep.kt:22: access-codegen [mangled-jvm-name] unsupported.KeepShapes.byId
 error: Keep.kt:25: access-codegen [extension-receiver] unsupported.KeepShapes.extended: the receiver is a hidden JVM parameter
 error: Keep.kt:28: access-codegen [type-parameters] unsupported.KeepShapes.reified: a reified function has no JVM method that reflection can call
 error: Keep.kt:32: access-codegen [ambiguous-jvm-member] unsupported.KeepShapes.overloaded: @JvmStatic and @JvmOverloads compile to several JVM methods; an exact entry names one
-error: Keep.kt:35: access-codegen [keep-target] unsupported.KeepShapes.secret: a private property may compile to a bare field without accessors; use @field:KeepReflection
+error: Keep.kt:35: access-codegen [keep-target] unsupported.KeepShapes.secret: a private accessor may compile to bare field access without a method; use @field:KeepReflection
 error: Keep.kt:38: access-codegen [mangled-jvm-name] unsupported.KeepShapes.moduleProperty: the JVM name of an internal accessor contains the module name
 error: Keep.kt:41: access-codegen [keep-target] unsupported.KeepShapes.computed: the property has no backing field
 error: Keep.kt:43: access-codegen [keep-target] parameter value: @KeepReflection applies to a class, constructor, function, property accessor or backing field
@@ -49,7 +49,22 @@ error: Keep.kt:55: access-codegen [context-parameters] unsupported.KeepShapes.co
 error: Keep.kt:59: access-codegen [composable] unsupported.KeepShapes.Painted: the Compose compiler changes the signature of a @Composable function
 error: Keep.kt:63: access-codegen [context-parameters] unsupported.KeepShapes.contextualProperty: context parameters are hidden JVM parameters
 error: Keep.kt:68: access-codegen [ambiguous-jvm-member] unsupported.KeepShapes.Companion.static: @JvmStatic and @JvmOverloads compile to several JVM methods; an exact entry names one
-error: Keep.kt:71: access-codegen [keep-target] unsupported.KeepShapes.Companion.shared: the backing field of a companion-object property belongs to the enclosing class; keep it there
+error: Keep.kt:71: access-codegen [keep-target] unsupported.KeepShapes.Companion.shared: the backing field of a companion-object property is declared in the enclosing class or in the companion, depending on both; keep the accessor or the type
+error: KeepOwners.kt:8: access-codegen [mangled-jvm-name] unsupported.KeepOuter.KeepInner constructor: a value class in the signature mangles the JVM name
+error: KeepOwners.kt:12: access-codegen [jvm-signature] unsupported.KeepLevel constructor: the JVM constructor of an enum also takes the entry name and ordinal, and reflection refuses to call it
+error: KeepOwners.kt:14: access-codegen [keep-target] unsupported.KeepLevel.LOW: an enum entry is a field of its enum class and has a class of its own only with a body; keep the enum class
+error: KeepOwners.kt:19: access-codegen [mangled-jvm-name] unsupported.KeepToken constructor: a value class in the signature mangles the JVM name
+error: KeepOwners.kt:21: access-codegen [mangled-jvm-name] unsupported.KeepToken.raw: a value class is replaced by its underlying value on the JVM, and its members compile to static methods with mangled names
+error: KeepOwners.kt:24: access-codegen [mangled-jvm-name] unsupported.KeepToken.next: a value class is replaced by its underlying value on the JVM, and its members compile to static methods with mangled names
+error: KeepOwners.kt:27: access-codegen [mangled-jvm-name] unsupported.KeepToken.doubled: a value class is replaced by its underlying value on the JVM, and its members compile to static methods with mangled names
+error: KeepOwners.kt:30: access-codegen [keep-target] unsupported.KeepMarker constructor: an annotation class compiles to an interface without a constructor
+error: KeepOwners.kt:34: access-codegen [keep-target] unsupported.KeepConstants.LIMIT: a const val or @JvmField property is a bare field without accessor methods; use @field:KeepReflection
+error: KeepOwners.kt:38: access-codegen [keep-target] unsupported.KeepConstants.exposed: a const val or @JvmField property is a bare field without accessor methods; use @field:KeepReflection
+error: KeepOwners.kt:43: access-codegen [keep-target] unsupported.KeepSetters.privateSet: a private accessor may compile to bare field access without a method; use @field:KeepReflection
+error: KeepOwners.kt:47: access-codegen [mangled-jvm-name] unsupported.KeepSetters.internalSet: the JVM name of an internal accessor contains the module name
+error: KeepOwners.kt:51: access-codegen [jvm-signature] unsupported.KeepSetters.unit: KSP reports no exact JVM owner, name and signature
+error: KeepParts.kt:9: access-codegen [mangled-jvm-name] unsupported.partField: the backing field of a property in a @JvmMultifileClass file lives in a compiler-named part class
+error: KeepParts.kt:12: access-codegen [mangled-jvm-name] unsupported.partPrivate: a private function of a @JvmMultifileClass file lives under a mangled name in a compiler-named part class
 error: Lookup.kt:7: access-codegen [ambiguous-overload] unsupported.ErasureClash: functions pick(java.util.List) differ only by @JvmName and cannot be looked up exactly
 error: NotCallable.kt:11: access-codegen [not-callable] unsupported.NotCallable.hidden: it is deprecated with level HIDDEN and cannot be called
 error: NotCallable.kt:14: access-codegen [not-callable] unsupported.NotCallable.removed: it is deprecated with level ERROR and cannot be called
@@ -85,4 +100,4 @@ error: Visibility.kt:10: access-codegen [not-public] unsupported.InternalClass: 
 error: Visibility.kt:14: access-codegen [not-public] unsupported.PrivateOuter.NestedInPrivate: the class or an enclosing class is not public; an adapter would widen its visibility
 error: Visibility.kt:18: access-codegen [not-public] unsupported.privateFactory: the function or an enclosing declaration is not public; an adapter would widen its visibility
 error: Visibility.kt:21: access-codegen [not-public] unsupported.internalFactory: the function or an enclosing declaration is not public; an adapter would widen its visibility
-error: access-codegen: 87 problem(s), nothing was generated. Remove the annotation, or exclude the member with @AccessExclude, to leave it on its current path.
+error: access-codegen: 102 problem(s), nothing was generated. Remove the annotation, or exclude the member with @AccessExclude, to leave it on its current path.

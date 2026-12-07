@@ -190,7 +190,7 @@ left exactly as it was. Resolve a refusal by removing the annotation, or by putt
 | `context-parameters` | Functions and properties with context parameters. KSP 2.3.15 reports none for source declarations, so the `context(...)` modifier is read from the declaration header in the source text. |
 | `composable` | `@Composable` functions and accessors: the Compose compiler rewrites their signature. |
 | `unsupported-type` | Unresolved types, platform types (`String!`), suspend function types, types carrying an annotation (`@Composable () -> Unit`), generic type aliases. |
-| `jvm-signature` | A type whose JVM class cannot be written as a class constant: `Nothing`, arrays of a parameterized type (`Array<List<String>>`), `Array<in T>`. Also any callable whose JVM parameter count differs from its Kotlin one. |
+| `jvm-signature` | A type whose JVM class cannot be written as a class constant: `Nothing`, arrays of a parameterized type (`Array<List<String>>`), `Array<in T>`. For `@KeepReflection` also an enum constructor (the JVM one takes the entry name and ordinal) and a parameter KSP reports no JVM class for, such as `Unit`. |
 | `too-many-defaults` | More than 6 parameters with default values. |
 | `ambiguous-default` | Leaving out defaults could resolve to another overload, e.g. `f(a: String)` next to `f(a: String, b: Int = 0)`. No source call pins the second one. Checked by parameter names, so it errs towards refusing. |
 | `ambiguous-overload` | Two functions with one Kotlin name and one erasure, told apart only by `@JvmName`. |
@@ -207,9 +207,9 @@ Additionally for `@KeepReflection`:
 
 | Reason | Refused shape |
 |---|---|
-| `keep-target` | A property without `@get:`, `@set:` or `@field:` (it is up to three JVM members); `@field:` without a backing field or on a companion-object property (the field belongs to the enclosing class); an accessor of a private property; a parameter. |
+| `keep-target` | A property without `@get:`, `@set:` or `@field:` (it is up to three JVM members); `@field:` without a backing field or on a companion-object property (the class holding the field depends on the enclosing declaration); a private accessor, including `private set`; an accessor of a `const val` or `@JvmField` property (there is none); an enum entry (it is a field, keep the enum class); the constructor of an annotation class (an interface has none); a parameter. |
 | `keep-rationale` | Blank rationale. |
-| `mangled-jvm-name` | Internal functions and accessors (the JVM name contains the module name) and signatures with value classes. |
+| `mangled-jvm-name` | Internal functions and accessors, including `internal set` (the JVM name contains the module name); signatures with value classes; every member of a value class; in a `@JvmMultifileClass` file, private functions and backing fields other than `const` (they live in a compiler-named part class). |
 | `ambiguous-jvm-member` | `@JvmStatic` and `@JvmOverloads`: several JVM methods for one declaration. |
 | `vararg`, `suspend`, `extension-receiver`, `context-parameters`, `composable`, `type-parameters` (reified only), `local-declaration` | KSP does not report an exact JVM signature for these. |
 
@@ -252,6 +252,14 @@ written. A member rule implies the entry for its type.
   ]
 }
 ```
+
+KSP derives a JVM descriptor from the Kotlin parameter list alone, so it is only right where the
+JVM method takes exactly those parameters. The processor adds the one hidden parameter the source
+states, the enclosing instance of an inner-class constructor
+(`Table$Row.<init>(Table, int)`), and refuses every other shape whose JVM owner, name or
+parameters differ (tables above). Native Image ignores an entry for a member that does not exist,
+so a wrong descriptor would silently unregister the member; `fixtureRun` therefore resolves every
+generated entry against the compiled fixture classes.
 
 `member` is `name(parameterTypes)` for a method or constructor, the bare field name for a field,
 and `null` for a type rule; `access` is `type`, `invoke` or `field`; `source` is a file name, never

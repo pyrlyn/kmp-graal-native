@@ -34,6 +34,8 @@ private const val ACCESS_EXCLUDE = "$ACCESS_PACKAGE.AccessExclude"
 private const val ACCESS_FACTORY = "$ACCESS_PACKAGE.AccessFactory"
 private const val KEEP_REFLECTION = "$ACCESS_PACKAGE.KeepReflection"
 private const val COMPOSABLE = "androidx.compose.runtime.Composable"
+private const val VALUE_CLASS_MEMBER =
+    "a value class is replaced by its underlying value on the JVM, and its members compile to static methods with mangled names"
 
 /**
  * Reads the annotated declarations of one compilation into the generator model. Every declaration
@@ -96,9 +98,7 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
             refuse(Reason.DEFAULT_PACKAGE, "the class is in the root package, which generated code in a named package cannot reference")
         }
         if (Modifier.INNER in symbol.modifiers) refuse(Reason.INNER_CLASS, "an inner class needs an instance of its outer class")
-        if (Modifier.VALUE in symbol.modifiers || Modifier.INLINE in symbol.modifiers) {
-            refuse(Reason.VALUE_CLASS, "a value class is replaced by its underlying type in JVM signatures")
-        }
+        if (symbol.isValueClass()) refuse(Reason.VALUE_CLASS, "a value class is replaced by its underlying type in JVM signatures")
         if (symbol.typeParameters.isNotEmpty()) {
             refuse(Reason.TYPE_PARAMETERS, "a generic class has no single exact typed call; expose a non-generic @AccessFactory function instead")
         }
@@ -178,8 +178,10 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
         function.notCallableReason()?.let { refuse(Reason.NOT_CALLABLE, it) }
 
         val descriptors = resolver.mapToJvmSignature(function)?.let(JvmDescriptors::parameters)
+        // KSP builds the descriptor from the Kotlin parameter list alone, so the sizes agree today
+        // whatever the JVM method takes; the hidden-parameter shapes are the refusals above. The
+        // comparison only guards the indexing below against a KSP that starts to report them.
         if (descriptors == null || descriptors.size != function.parameters.size) {
-            // Also the case for any shape whose JVM method takes hidden parameters.
             if (supported) refuse(Reason.JVM_SIGNATURE, "KSP reports no JVM signature with one parameter per Kotlin parameter")
             return null
         }
@@ -358,9 +360,14 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
         val rationale = (annotation.argument("rationale") as? String).orEmpty()
         if (rationale.isBlank()) return refuse(Reason.KEEP_RATIONALE, "@KeepReflection needs a non-blank rationale; it is the provenance of the metadata entry")
         return when (symbol) {
-            is KSClassDeclaration ->
-                if (symbol.isLocal()) refuse(Reason.LOCAL_DECLARATION, "a local class has no stable binary name")
-                else KeepRule(symbol.binaryName(), KeepAccess.TYPE, null, null, rationale, file)
+            is KSClassDeclaration -> when {
+                symbol.isLocal() -> refuse(Reason.LOCAL_DECLARATION, "a local class has no stable binary name")
+                symbol.classKind == ClassKind.ENUM_ENTRY -> refuse(
+                    Reason.KEEP_TARGET,
+                    "an enum entry is a field of its enum class and has a class of its own only with a body; keep the enum class",
+                )
+                else -> KeepRule(symbol.binaryName(), KeepAccess.TYPE, null, null, rationale, file)
+            }
             is KSFunctionDeclaration -> keepFunction(symbol, subject, rationale, file)
             is KSPropertyAccessor -> keepAccessor(symbol, subject, rationale, file)
             is KSPropertyDeclaration -> when (annotation.useSiteTarget) {
@@ -399,6 +406,24 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
         if (signatureTypes.any { it.isValueClass() }) {
             return refuse(Reason.MANGLED_JVM_NAME, "a value class in the signature mangles the JVM name")
         }
+        // KSP builds the descriptor from the Kotlin parameter list alone. Every shape whose JVM
+        // method has another owner, name or parameter list must therefore be told apart here: an
+        // entry for a member that does not exist is ignored by Native Image without a word.
+        val declaring = function.parentDeclaration as? KSClassDeclaration
+        if (declaring?.isValueClass() == true) return refuse(Reason.MANGLED_JVM_NAME, VALUE_CLASS_MEMBER)
+        if (declaring == null && function.getVisibility() == Visibility.PRIVATE && file.isMultifilePart()) {
+            return refuse(Reason.MANGLED_JVM_NAME, "a private function of a @JvmMultifileClass file lives under a mangled name in a compiler-named part class")
+        }
+        val hidden = when {
+            !function.isConstructor() || declaring == null -> emptyList()
+            declaring.classKind == ClassKind.ANNOTATION_CLASS ->
+                return refuse(Reason.KEEP_TARGET, "an annotation class compiles to an interface without a constructor")
+            declaring.classKind == ClassKind.ENUM_CLASS ->
+                return refuse(Reason.JVM_SIGNATURE, "the JVM constructor of an enum also takes the entry name and ordinal, and reflection refuses to call it")
+            // The one hidden parameter with a type the source states: the enclosing instance.
+            Modifier.INNER in declaring.modifiers -> listOf((declaring.parentDeclaration as KSClassDeclaration).binaryName())
+            else -> emptyList()
+        }
         val owner = resolver.getOwnerJvmClassName(function)
         val name = if (function.isConstructor()) "<init>" else resolver.getJvmName(function)
         val parameterTypes = resolver.mapToJvmSignature(function)?.let(JvmDescriptors::parameters)
@@ -406,8 +431,10 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
         if (owner == null || name == null || parameterTypes == null || parameterTypes.size != function.parameters.size || parameterTypes.any { it == null }) {
             return refuse(Reason.JVM_SIGNATURE, "KSP reports no exact JVM owner, name and signature")
         }
-        return KeepRule(owner, KeepAccess.INVOKE, name, parameterTypes.filterNotNull(), rationale, file)
+        return KeepRule(owner, KeepAccess.INVOKE, name, hidden + parameterTypes.filterNotNull(), rationale, file)
     }
+
+    private fun KSFile.isMultifilePart(): Boolean = annotations.any { it.isNamed("kotlin.jvm.JvmMultifileClass") }
 
     private fun keepAccessor(accessor: KSPropertyAccessor, subject: String, rationale: String, file: KSFile): KeepRule? {
         val property = accessor.receiver
@@ -418,14 +445,21 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
         if (property.isLocalMember()) return refuse(Reason.LOCAL_DECLARATION, "a local property has no JVM accessor")
         if (property.extensionReceiver != null) return refuse(Reason.EXTENSION_RECEIVER, "the receiver is a hidden JVM parameter")
         if (property.hasContextParameters()) return refuse(Reason.CONTEXT_PARAMETERS, "context parameters are hidden JVM parameters")
-        when (property.getVisibility()) {
-            Visibility.INTERNAL -> return refuse(Reason.MANGLED_JVM_NAME, "the JVM name of an internal accessor contains the module name")
-            Visibility.PRIVATE -> return refuse(Reason.KEEP_TARGET, "a private property may compile to a bare field without accessors; use @field:KeepReflection")
-            else -> Unit
+        if (property.parentDeclaration?.isValueClass() == true) return refuse(Reason.MANGLED_JVM_NAME, VALUE_CLASS_MEMBER)
+        // The accessor's own modifier narrows the property's: `var x = 0; private set` has no setter method.
+        val declared = property.getVisibility()
+        if (declared == Visibility.PRIVATE || Modifier.PRIVATE in accessor.modifiers) {
+            return refuse(Reason.KEEP_TARGET, "a private accessor may compile to bare field access without a method; use @field:KeepReflection")
+        }
+        if (declared == Visibility.INTERNAL || Modifier.INTERNAL in accessor.modifiers) {
+            return refuse(Reason.MANGLED_JVM_NAME, "the JVM name of an internal accessor contains the module name")
         }
         val jvmAnnotations = (property.annotations + accessor.annotations).mapNotNull { it.qualifiedName() }.toSet()
         if ("kotlin.jvm.JvmStatic" in jvmAnnotations) {
             return refuse(Reason.AMBIGUOUS_JVM_MEMBER, "@JvmStatic compiles to several JVM methods; an exact entry names one")
+        }
+        if (Modifier.CONST in property.modifiers || "kotlin.jvm.JvmField" in jvmAnnotations) {
+            return refuse(Reason.KEEP_TARGET, "a const val or @JvmField property is a bare field without accessor methods; use @field:KeepReflection")
         }
         if (accessor.annotations.any { it.isNamed(COMPOSABLE) }) return refuse(Reason.COMPOSABLE, "the Compose compiler changes the signature of a @Composable accessor")
         if (property.type.resolve().isValueClass()) return refuse(Reason.MANGLED_JVM_NAME, "a value class property type mangles the JVM accessor name")
@@ -444,8 +478,16 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
         }
         if (property.isLocalMember()) return refuse(Reason.LOCAL_DECLARATION, "a local property has no JVM field")
         if (!property.hasBackingField) return refuse(Reason.KEEP_TARGET, "the property has no backing field")
-        if ((property.parentDeclaration as? KSClassDeclaration)?.isCompanionObject == true) {
-            return refuse(Reason.KEEP_TARGET, "the backing field of a companion-object property belongs to the enclosing class; keep it there")
+        val declaring = property.parentDeclaration as? KSClassDeclaration
+        if (declaring?.isCompanionObject == true) {
+            return refuse(
+                Reason.KEEP_TARGET,
+                "the backing field of a companion-object property is declared in the enclosing class or in the companion, depending on both; keep the accessor or the type",
+            )
+        }
+        if (declaring?.isValueClass() == true) return refuse(Reason.MANGLED_JVM_NAME, VALUE_CLASS_MEMBER)
+        if (declaring == null && Modifier.CONST !in property.modifiers && file.isMultifilePart()) {
+            return refuse(Reason.MANGLED_JVM_NAME, "the backing field of a property in a @JvmMultifileClass file lives in a compiler-named part class")
         }
         val owner = resolver.getOwnerJvmClassName(property)
             ?: return refuse(Reason.JVM_SIGNATURE, "KSP reports no JVM owner for the field")
@@ -484,8 +526,10 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
             val alias = current.declaration as? KSTypeAlias ?: break
             current = alias.type.resolve()
         }
-        return Modifier.VALUE in current.declaration.modifiers || Modifier.INLINE in current.declaration.modifiers
+        return current.declaration.isValueClass()
     }
+
+    private fun KSDeclaration.isValueClass(): Boolean = Modifier.VALUE in modifiers || Modifier.INLINE in modifiers
 
     /** Why generated code could not call the declaration, although it is public. */
     private fun KSAnnotated.notCallableReason(): String? {
@@ -503,6 +547,7 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
     }
 
     private fun describe(node: KSNode): String = when (node) {
+        is KSFunctionDeclaration if node.isConstructor() && node.parentDeclaration != null -> describe(node.parentDeclaration!!) + " constructor"
         is KSDeclaration -> node.qualifiedName?.asString() ?: node.simpleName.asString()
         is KSPropertyAccessor -> describe(node.receiver) + if (node is KSPropertyGetter) " getter" else " setter"
         is KSValueParameter -> "parameter ${node.name?.asString() ?: node}"
