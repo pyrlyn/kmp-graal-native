@@ -83,7 +83,12 @@ val reachabilityTest = tasks.register<JavaExec>("reachabilityTest") {
     classpath = pluginTestSources.runtimeClasspath
     mainClass.set("dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityInventoryTest")
 }
-tasks.check { dependsOn(pluginTest, reachabilityTest) }
+val planTest = tasks.register<JavaExec>("planTest") {
+    dependsOn(pluginTestSources.classesTaskName)
+    classpath = pluginTestSources.runtimeClasspath
+    mainClass.set("dev.pyrlyn.kmpgraal.gradle.reachability.RegistrationPlanTest")
+}
+tasks.check { dependsOn(pluginTest, reachabilityTest, planTest) }
 gradlePlugin {
     plugins {
         create("kmpGraalNative") {

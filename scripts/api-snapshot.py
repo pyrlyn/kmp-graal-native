@@ -21,7 +21,9 @@ CLASSES = {
     "plugin": [
         "dev.pyrlyn.kmpgraal.gradle.KmpGraalNativeExtension",
         "dev.pyrlyn.kmpgraal.gradle.KmpGraalNativePlugin",
+        "dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityExtension",
         "dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityInventoryTask",
+        "dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityPlanTask",
         "dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityTasks",
     ],
 }
