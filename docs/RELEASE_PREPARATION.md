@@ -13,6 +13,8 @@ The upstream-blocked native GUI milestone #6 / PR #13 remains open.
 | Gradle implementation | io.github.pyrlyn:kmp-graal-native-gradle-plugin:0.1.0-SNAPSHOT |
 | Gradle marker (POM) | dev.pyrlyn.kmp-graal-native:dev.pyrlyn.kmp-graal-native.gradle.plugin:0.1.0-SNAPSHOT |
 | Host-specific candidate | io.github.pyrlyn:compose-macos-arm64-metadata:0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2 |
+| Access annotations and contracts | io.github.pyrlyn:access-api:0.1.0-SNAPSHOT |
+| Optional KSP processor | io.github.pyrlyn:access-codegen:0.1.0-SNAPSHOT |
 
 Versions are existing development coordinates, not a selected release version.
 The Java package/API namespace and Gradle plugin ID are existing consumer
@@ -26,7 +28,9 @@ not silently rename packages or plugin IDs.
 The metadata jar is still explicitly opt-in and tied to the exact host/version
 tuple. No artifact embeds the entire Graal SDK or copied sample material.
 The Feature and runtime have no transitive runtime SDK dependency. The plugin marker
-depends on its implementation, which depends on Native Build Tools.
+depends on its implementation, which depends on Native Build Tools. `access-api` has no
+dependency; `access-codegen` is build-time only and depends on exactly `kotlin-stdlib` and
+`symbol-processing-api`.
 
 ```bash
 # Staging only (JVM consumer)
@@ -51,9 +55,10 @@ is configured. Staging output is not a release distribution.
 
 `docs/API_PUBLIC.txt` records public/protected class declarations, method and
 field descriptors from the merged GNI05 baseline `624ea775` using Java 21 javap.
-The build gate checks all eight documented API classes, including the
-protected Feature constructor, policy enum, runtime lifecycle, and Gradle
-extension/entrypoint. It intentionally fails for any signature change; additive
+The build gate checks all twenty documented API classes, including the
+protected Feature constructor, policy enum, runtime lifecycle, Gradle
+extension/entrypoint, and (added with GNI10) the access annotations, registry
+contracts and the KSP processor provider. It intentionally fails for any signature change; additive
 changes require explicit review of source and binary compatibility before
 refreshing the baseline. It is a descriptor-level gate, not a proof of
 behavioral compatibility or downstream Kotlin exhaustive-switch safety.
@@ -70,8 +75,8 @@ timestamps.
 
 The project license is the Apache License, Version 2.0. Root `LICENSE` and
 `NOTICE` are added in companion pull requests in this batch. Published module
-POMs (`compose-feature`, `runtime`, the Gradle plugin and its marker, and
-`compose-macos-arm64-metadata`) declare:
+POMs (`compose-feature`, `runtime`, the Gradle plugin and its marker,
+`compose-macos-arm64-metadata`, `access-api` and `access-codegen`) declare:
 
 - name: The Apache License, Version 2.0
 - url: https://www.apache.org/licenses/LICENSE-2.0.txt
@@ -93,6 +98,7 @@ Initial exact direct artifact audit, from their Maven POM declarations:
 | org.graalvm.sdk:word | 25.4.4.1.1 | UPL-1.0 | [POM](https://repo.maven.apache.org/maven2/org/graalvm/sdk/word/25.4.4.1.1/word-25.4.4.1.1.pom) |
 | org.graalvm.buildtools:native-gradle-plugin | 1.1.17 | UPL-1.0 | [POM](https://repo.maven.apache.org/maven2/org/graalvm/buildtools/native-gradle-plugin/1.1.17/native-gradle-plugin-1.1.17.pom) |
 | org.jetbrains.kotlin:kotlin-stdlib | 2.4.21 | Apache-2.0 | [POM](https://repo.maven.apache.org/maven2/org/jetbrains/kotlin/kotlin-stdlib/2.4.21/kotlin-stdlib-2.4.21.pom) |
+| com.google.devtools.ksp:symbol-processing-api | 2.3.15 | Apache-2.0 | [POM](https://repo.maven.apache.org/maven2/com/google/devtools/ksp/symbol-processing-api/2.3.15/symbol-processing-api-2.3.15.pom) |
 | org.jetbrains.compose.desktop:desktop-jvm-macos-arm64 | 1.12.2 | Apache-2.0 | [POM](https://repo.maven.apache.org/maven2/org/jetbrains/compose/desktop/desktop-jvm-macos-arm64/1.12.2/desktop-jvm-macos-arm64-1.12.2.pom) |
 | org.jetbrains.skiko:skiko-awt | 0.150.2 | Apache-2.0 | [POM](https://repo.maven.apache.org/maven2/org/jetbrains/skiko/skiko-awt/0.150.2/skiko-awt-0.150.2.pom) |
 

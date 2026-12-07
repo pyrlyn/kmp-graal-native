@@ -10,6 +10,8 @@ ROOT = Path(__file__).resolve().parents[1]
 GROUP = "io.github.pyrlyn"
 VERSION = "0.1.0-SNAPSHOT"
 METADATA_VERSION = "0.1.0-macos-arm64-graal25.4.4.1.1-compose1.12.2"
+KOTLIN_VERSION = "2.4.21"
+KSP_VERSION = "2.3.15"
 PLUGIN_ID = "dev.pyrlyn.kmp-graal-native"
 SHARED_VERSION_CATALOG = ROOT / "gradle/libs.versions.toml"
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
@@ -95,13 +97,13 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "staged-kmp-consumer"
-include(":shared", ":launcher", ":plain")
+include(":shared", ":launcher", ":launcher-static", ":plain")
 '''
     catalog = SHARED_VERSION_CATALOG.as_posix().replace("\\", "\\\\").replace('"', '\\"')
     require(settings.count("SHARED_VERSION_CATALOG") == 1, "Unexpected catalog placeholder count")
     (directory / "settings.gradle.kts").write_text(
         settings.replace("SHARED_VERSION_CATALOG", f'"{catalog}"'), encoding="utf-8")
-    for module in ("launcher", "plain"):
+    for module in ("launcher", "launcher-static", "plain"):
         path = directory / module / "build.gradle.kts"
         source = path.read_text(encoding="utf-8")
         old = 'id("dev.pyrlyn.kmp-graal-native")'
@@ -120,6 +122,8 @@ def main():
     metadata_deps, metadata = inspect_coordinate(repo, GROUP, "compose-macos-arm64-metadata", METADATA_VERSION, "jar")
     plugin_deps, plugin = inspect_coordinate(repo, GROUP, "kmp-graal-native-gradle-plugin", VERSION, "jar")
     marker_deps, _ = inspect_coordinate(repo, PLUGIN_ID, PLUGIN_ID + ".gradle.plugin", VERSION, "pom")
+    access_deps, access = inspect_coordinate(repo, GROUP, "access-api", VERSION, "jar")
+    codegen_deps, codegen = inspect_coordinate(repo, GROUP, "access-codegen", VERSION, "jar")
     require(not feature_deps and not runtime_deps and not metadata_deps, "Unexpected library runtime dependency")
     require(("org.graalvm.buildtools", "native-gradle-plugin", "1.1.17") in plugin_deps,
             "Native Build Tools plugin dependency missing")
@@ -134,8 +138,21 @@ def main():
     require(not any(e.endswith(".class") or "original-macos-arm64-trace" in e for e in metadata),
             "Compiled classes or historical evidence leaked into metadata jar")
     require(f"META-INF/gradle-plugins/{PLUGIN_ID}.properties" in plugin, "Plugin descriptor missing")
+    # The annotation/contract artifact is what applications ship; it must stay dependency-free.
+    require(not access_deps, "Unexpected access-api runtime dependency")
+    require("dev/pyrlyn/kmpgraal/access/AccessRegistry.class" in access, "Access API missing")
+    require(not any(e.startswith("META-INF/native-image/") for e in access), "Metadata leaked into access-api")
+    # The processor is build-time only: exactly the Kotlin stdlib and the KSP API, nothing bundled.
+    require(codegen_deps == {("org.jetbrains.kotlin", "kotlin-stdlib", KOTLIN_VERSION),
+                             ("com.google.devtools.ksp", "symbol-processing-api", KSP_VERSION)},
+            f"Unexpected access-codegen dependencies: {sorted(codegen_deps)}")
+    require("META-INF/services/com.google.devtools.ksp.processing.SymbolProcessorProvider" in codegen,
+            "KSP service registration missing")
+    require("dev/pyrlyn/kmpgraal/access/codegen/AccessCodegenProvider.class" in codegen, "Processor missing")
+    require(not any(e.startswith(("fixture/", "unsupported/", "com/google/", "kotlin/")) for e in codegen),
+            "Test fixtures or bundled dependencies leaked into access-codegen")
     prepare_consumer(args.consumer)
-    print("PASS: four staged binary coordinates and plugin marker, isolated non-composite consumer prepared")
+    print("PASS: six staged binary coordinates and plugin marker, isolated non-composite consumer prepared")
 
 
 if __name__ == "__main__":

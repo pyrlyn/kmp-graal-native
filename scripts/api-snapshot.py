@@ -22,6 +22,23 @@ CLASSES = {
         "dev.pyrlyn.kmpgraal.gradle.KmpGraalNativeExtension",
         "dev.pyrlyn.kmpgraal.gradle.KmpGraalNativePlugin",
     ],
+    "access": [
+        "dev.pyrlyn.kmpgraal.access.AccessExclude",
+        "dev.pyrlyn.kmpgraal.access.AccessFactory",
+        "dev.pyrlyn.kmpgraal.access.AccessRegistry",
+        "dev.pyrlyn.kmpgraal.access.ConstructorAccess",
+        "dev.pyrlyn.kmpgraal.access.FactoryAccess",
+        "dev.pyrlyn.kmpgraal.access.FunctionAccess",
+        "dev.pyrlyn.kmpgraal.access.KeepReflection",
+        "dev.pyrlyn.kmpgraal.access.ParameterAccess",
+        "dev.pyrlyn.kmpgraal.access.PropertyAccess",
+        "dev.pyrlyn.kmpgraal.access.StaticAccess",
+        "dev.pyrlyn.kmpgraal.access.TypeAccess",
+    ],
+    # The processor is loaded by KSP as a service; its provider is the only class users name.
+    "codegen": [
+        "dev.pyrlyn.kmpgraal.access.codegen.AccessCodegenProvider",
+    ],
 }
 
 
@@ -57,7 +74,8 @@ def main():
         print("".join(difflib.unified_diff(expected.splitlines(True), actual.splitlines(True),
                   "committed API", "built API")), end="")
         raise SystemExit("Public/protected API signature change requires explicit compatibility review")
-    print("PASS: 8 public/protected JVM API classes match committed descriptor baseline")
+    count = sum(len(classes) for classes in CLASSES.values())
+    print(f"PASS: {count} public/protected JVM API classes match committed descriptor baseline")
 
 
 if __name__ == "__main__":
