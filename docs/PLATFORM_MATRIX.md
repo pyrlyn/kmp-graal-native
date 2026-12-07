@@ -113,3 +113,20 @@ launched Darwin child on timeout, then terminates it and retains the failure.
 Offscreen metrics are recorded before the window gate so partial native render
 evidence is not lost. No skip, forced successful exit, or default GUI support
 claim; the macOS native window remains blocked pending evidence.
+
+## Reachability modes on the matrix (GNI09, GNI13)
+
+Every host of the matrix runs twice, in `compatibility` and in `optimized` mode
+(`REACHABILITY_MODE`, see [NATIVE_IMAGE_OPTIMIZATION.md](NATIVE_IMAGE_OPTIMIZATION.md)). An
+optimized run reads the report of the hosted Feature and fails when a contract fell back, so
+it cannot pass as proof of a profile that was not applied. Gates and markers are the same in
+both modes.
+
+Run [47898988148](https://github.com/pyrlyn/kmp-graal-native/actions/runs/47898988148) at
+`e07d3dc`, with the `skiko-jni` profile applied in the optimized jobs: Linux x64, Linux ARM64
+and Windows x64 passed the full gate in both modes, including WINDOW_SHOWN and normal disposal
+of the native window; macOS ARM64 passed the offscreen gate in both modes and its native
+window hung in both, as before. The numbers of that run are in
+[metadata/rollout](metadata/rollout/README.md). The `skiko-resources` profile exists for macOS
+ARM64 only, so on the other hosts an optimized image embeds the same resources as a
+compatible one.

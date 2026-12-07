@@ -102,6 +102,12 @@ exact contract could replace, and `optimized` applies them; the default `compati
 nothing. `-PkmpGraalNative.reachability.mode=compatibility|audit|optimized` overrides the build
 script from the command line. See [registration plan and exact contracts](docs/REGISTRATION_PLAN.md).
 
+Start with [Native Image optimization](docs/NATIVE_IMAGE_OPTIMIZATION.md): how to adopt and
+leave `optimized` mode, what happens when a profile does not match, which combinations are
+tested, and what was measured. For the Compose chat sample on macOS arm64 the executable went
+from 102,650,584 to 75,773,240 bytes; a plain JVM application and a KMP consumer without
+Compose are unchanged, and no application starts or runs faster.
+
 ## Optional runtime / C interop
 
 See [runtime API and native interop](docs/RUNTIME_INTEROP.md) for the
