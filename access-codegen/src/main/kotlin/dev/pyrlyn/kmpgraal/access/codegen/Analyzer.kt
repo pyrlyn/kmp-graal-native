@@ -34,6 +34,7 @@ private const val STATIC_ACCESS = "$ACCESS_PACKAGE.StaticAccess"
 private const val ACCESS_EXCLUDE = "$ACCESS_PACKAGE.AccessExclude"
 private const val ACCESS_FACTORY = "$ACCESS_PACKAGE.AccessFactory"
 private const val KEEP_REFLECTION = "$ACCESS_PACKAGE.KeepReflection"
+private val ANNOTATIONS = listOf(STATIC_ACCESS, ACCESS_FACTORY, ACCESS_EXCLUDE, KEEP_REFLECTION)
 private const val COMPOSABLE = "androidx.compose.runtime.Composable"
 private const val VALUE_CLASS_MEMBER =
     "a value class is replaced by its underlying value on the JVM, and its members compile to static methods with mangled names"
@@ -45,7 +46,7 @@ private const val VALUE_CLASS_MEMBER =
 @OptIn(KspExperimental::class)
 internal class Analyzer(private val resolver: Resolver, private val diagnostics: Diagnostics) {
     private val types = TypeMapper(diagnostics)
-    private val headers = SourceHeaders()
+    private val text = SourceText()
 
     fun analyze(): Analysis {
         val typeModels = annotated(STATIC_ACCESS).mapNotNull(::staticAccess)
@@ -60,6 +61,7 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
         }
         val keepRules = annotated(KEEP_REFLECTION).flatMap(::keepRules)
         reportDuplicates(typeModels, factories)
+        for (annotation in ANNOTATIONS) reportInvisibleUses(annotation)
         return Analysis(
             typeModels.sortedBy { it.key },
             factories.sortedWith(compareBy({ it.key }, { it.callable.signature })),
@@ -69,12 +71,38 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
 
     /** For rounds after the first, in which every annotated declaration is one that came too late. */
     fun refuseGeneratedSources() {
-        for (annotation in listOf(STATIC_ACCESS, ACCESS_FACTORY, ACCESS_EXCLUDE, KEEP_REFLECTION)) {
+        for (annotation in ANNOTATIONS) {
             for (symbol in annotated(annotation)) {
                 val at = position(symbol)
                 diagnostics.error(
                     Reason.GENERATED_SOURCE, at, describe(at),
                     "@${annotation.substringAfterLast('.')} is on a declaration that another processor generated after access-codegen had run",
+                )
+            }
+        }
+    }
+
+    /**
+     * KSP shows no declaration inside the body of an enum entry or of an anonymous object, in
+     * depth or not. An annotation there would be dropped without a word, so a file must not use
+     * an annotation more often than KSP reports it there. Counted by file: KSP places a use-site
+     * annotation such as `@get:` on the line of its property, not on its own.
+     */
+    private fun reportInvisibleUses(annotation: String) {
+        val simpleName = annotation.substringAfterLast('.')
+        val seen = HashMap<String, Int>()
+        for (symbol in annotated(annotation)) {
+            val file = position(symbol).containingFile ?: continue
+            seen.merge(file.filePath, symbol.annotations.count { it.isNamed(annotation) }, Int::plus)
+        }
+        for (file in resolver.getAllFiles().filter { it.origin == Origin.KOTLIN }) {
+            val written = text.annotationUses(file.filePath, simpleName)
+            val missing = written - (seen[file.filePath] ?: 0)
+            if (missing > 0) {
+                diagnostics.error(
+                    Reason.INVISIBLE_ANNOTATION, file, file.fileName,
+                    "$missing of the $written uses of @$simpleName are in places KSP does not show to processors, " +
+                        "such as the body of an enum entry or of an anonymous object; move those declarations to a named class",
                 )
             }
         }
@@ -591,10 +619,10 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
         generateSequence(parentDeclaration) { it.parentDeclaration }.any { it !is KSClassDeclaration }
 
     private fun KSFunctionDeclaration.hasContextParameters(): Boolean =
-        contextParameters.isNotEmpty() || headers.hasContextModifier(this)
+        contextParameters.isNotEmpty() || text.hasContextModifier(this)
 
     private fun KSPropertyDeclaration.hasContextParameters(): Boolean =
-        contextParameters.isNotEmpty() || headers.hasContextModifier(this)
+        contextParameters.isNotEmpty() || text.hasContextModifier(this)
 
     private fun KSDeclaration.isEffectivelyPublic(): Boolean =
         generateSequence(this) { it.parentDeclaration }.all { it.getVisibility() == Visibility.PUBLIC }

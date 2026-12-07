@@ -191,6 +191,7 @@ left exactly as it was. Resolve a refusal by removing the annotation, or by putt
 | `not-public` | Class, enclosing class or factory function that is `private`, `internal` or `protected`. An adapter would widen its visibility. |
 | `inner-class` | `inner class`: needs an instance of the outer class. |
 | `local-declaration` | Local classes and functions. The processor asks KSP for annotated symbols in depth, so an annotation inside a function body is reported, not skipped. |
+| `invisible-annotation` | An annotation inside the body of an enum entry or of an anonymous object. KSP shows no declaration there to a processor, in depth or not, so the use is found by counting: a file must not use an annotation more often than KSP reports it for that file. |
 | `type-parameters` | Generic classes, generic functions (including `reified`), generic properties. Use a non-generic `@AccessFactory` for one instantiation. |
 | `value-class` | A value class as annotated type, or as a parameter, property or return type (also `UInt`, `Result`, `Duration`). The JVM method takes and returns the underlying value, and the method of a class has a mangled name. |
 | `vararg` | `vararg` parameters: a call spreads a copy of the array, and KSP does not report the JVM array type. |
@@ -384,6 +385,10 @@ What the numbers say:
   and annotated declarations it generates are refused (`generated-source`), not processed.
 - The Gradle plugin `dev.pyrlyn.kmp-graal-native` knows nothing about KSP. It is applied to the
   launcher module, the processor to the KMP module; they do not interact.
+- `invisible-annotation` rests on a count over the source text with comments and string literals
+  skipped. It does not see a use under an import alias, and a second, unrelated use that KSP
+  reported twice would hide one it did not report at all; no such double report occurred in the
+  fixtures, where both counts agree for every file.
 - Context parameters are detected from source text because KSP does not report them. If a
   `context(...)` modifier is written in a form the header scan does not recognize, no diagnostic
   is raised and the generated call fails to compile instead; it never becomes a different call.

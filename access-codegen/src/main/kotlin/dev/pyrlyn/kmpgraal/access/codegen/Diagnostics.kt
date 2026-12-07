@@ -36,6 +36,7 @@ internal object Reason {
     const val MANGLED_JVM_NAME = "mangled-jvm-name"
     const val AMBIGUOUS_JVM_MEMBER = "ambiguous-jvm-member"
     const val GENERATED_SOURCE = "generated-source"
+    const val INVISIBLE_ANNOTATION = "invisible-annotation"
 }
 
 /**

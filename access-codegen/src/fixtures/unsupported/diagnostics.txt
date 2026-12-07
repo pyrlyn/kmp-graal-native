@@ -30,6 +30,8 @@ error: Generic.kt:13: access-codegen [unsupported-type] unsupported.GenericMembe
 error: Generic.kt:17: access-codegen [type-parameters] unsupported.genericFactory: a generic function has no single exact typed call
 error: Generic.kt:17: access-codegen [unsupported-type] unsupported.genericFactory parameter value: type T is a type parameter and has no single class
 error: Generic.kt:23: access-codegen [unsupported-type] unsupported.GenericAlias.take parameter pairs: generic type alias Pairs is not expanded
+error: Invisible.kt:1: access-codegen [invisible-annotation] Invisible.kt: 1 of the 1 uses of @StaticAccess are in places KSP does not show to processors, such as the body of an enum entry or of an anonymous object; move those declarations to a named class
+error: Invisible.kt:1: access-codegen [invisible-annotation] Invisible.kt: 2 of the 2 uses of @KeepReflection are in places KSP does not show to processors, such as the body of an enum entry or of an anonymous object; move those declarations to a named class
 error: Keep.kt:7: access-codegen [keep-target] unsupported.KeepShapes.ambiguous: a property is up to three JVM members; name one with @get:KeepReflection, @set:KeepReflection or @field:KeepReflection
 error: Keep.kt:10: access-codegen [keep-rationale] unsupported.KeepShapes.blankRationale: @KeepReflection needs a non-blank rationale; it is the provenance of the metadata entry
 error: Keep.kt:13: access-codegen [vararg] unsupported.KeepShapes.spread: KSP does not report the array type of the JVM parameter
@@ -110,4 +112,4 @@ error: Visibility.kt:10: access-codegen [not-public] unsupported.InternalClass: 
 error: Visibility.kt:14: access-codegen [not-public] unsupported.PrivateOuter.NestedInPrivate: the class or an enclosing class is not public; an adapter would widen its visibility
 error: Visibility.kt:18: access-codegen [not-public] unsupported.privateFactory: the function or an enclosing declaration is not public; an adapter would widen its visibility
 error: Visibility.kt:21: access-codegen [not-public] unsupported.internalFactory: the function or an enclosing declaration is not public; an adapter would widen its visibility
-error: access-codegen: 112 problem(s), nothing was generated. Remove the annotation, or exclude the member with @AccessExclude, to leave it on its current path.
+error: access-codegen: 114 problem(s), nothing was generated. Remove the annotation, or exclude the member with @AccessExclude, to leave it on its current path.

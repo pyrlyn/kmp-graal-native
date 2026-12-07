@@ -5,22 +5,41 @@ import com.google.devtools.ksp.symbol.KSDeclaration
 import java.io.File
 
 /**
- * KSP 2.3.15 reports an empty `contextParameters` list for source declarations (observed with
- * language versions 2.3 to 2.5; its configuration has no switch for the language feature), so the
- * modifier is read from the declaration header in the source text instead.
+ * The two things KSP 2.3.15 does not tell a processor and the source text does. Both readings are
+ * approximate on purpose in one direction only: what they miss fails later and loudly, never as
+ * a different call or a missing registration.
  */
-internal class SourceHeaders {
+internal class SourceText {
     private val sources = HashMap<String, List<String>>()
 
+    private fun lines(filePath: String): List<String> =
+        sources.getOrPut(filePath) { runCatching { File(filePath).readLines() }.getOrDefault(emptyList()) }
+
     /**
-     * Whether a `context(...)` modifier precedes the declaration keyword. Missing evidence reads as
-     * "no": the generated call then does not compile, which is loud, never a different call.
+     * How often the text of a file uses an access annotation. KSP shows no declaration inside the
+     * body of an enum entry or of an anonymous object, so an annotation there never reaches the
+     * processor; comparing with this count is how such a use is noticed. Comments and string
+     * literals are skipped. A use under an import alias is not counted.
+     *
+     * @param simpleName simple name of an annotation of [ACCESS_PACKAGE]
+     */
+    fun annotationUses(filePath: String, simpleName: String): Int {
+        val text = lines(filePath).joinToString("\n")
+        if (simpleName !in text) return 0
+        val imported = Regex("""(?m)^\s*import\s+${Regex.escape(ACCESS_PACKAGE)}\.(?:\*|$simpleName)\s*;?\s*$""").containsMatchIn(text)
+        val use = Regex("""$NOT_CODE|@(?:[a-z]+:)?\[?\s*(${Regex.escape(ACCESS_PACKAGE)}\.)?$simpleName\b""")
+        return use.findAll(text).count { it.value.startsWith("@") && (it.groups[1] != null || imported) }
+    }
+
+    /**
+     * Whether a `context(...)` modifier precedes the declaration keyword. KSP reports an empty
+     * `contextParameters` list for source declarations (observed with language versions 2.3 to
+     * 2.5; its configuration has no switch for the language feature). Missing evidence reads as
+     * "no": the generated call then does not compile.
      */
     fun hasContextModifier(declaration: KSDeclaration): Boolean {
         val location = declaration.location as? FileLocation ?: return false
-        val source = sources.getOrPut(location.filePath) {
-            runCatching { File(location.filePath).readLines() }.getOrDefault(emptyList())
-        }
+        val source = lines(location.filePath)
         val own = source.getOrNull(location.lineNumber - 1) ?: return false
         val header = StringBuilder(own.substring(0, DECLARATION_KEYWORD.find(own)?.range?.first ?: own.length))
         // Walking up, a lone ')' ends a parenthesized group that spans lines, e.g. a context list.
@@ -58,6 +77,8 @@ internal class SourceHeaders {
         line.isEmpty() || isComment(line) || startsModifier(line) || line.split(WHITESPACE).all { it in MODIFIERS }
 
     private companion object {
+        // Raw strings, strings, character literals, block comments and line comments.
+        const val NOT_CODE = "\"\"\"[\\s\\S]*?\"\"\"|\"(?:\\\\.|[^\"\\\\\\n])*\"|'(?:\\\\.|[^'\\\\\\n])+'|/\\*[\\s\\S]*?\\*/|//[^\\n]*"
         val DECLARATION_KEYWORD = Regex("\\b(fun|val|var)\\b")
         val ANY_DECLARATION = Regex("\\b(fun|val|var|class|interface|object|typealias|constructor)\\b")
         val CONTEXT_MODIFIER = Regex("(?<![\\w.@`])context\\s*\\(")
