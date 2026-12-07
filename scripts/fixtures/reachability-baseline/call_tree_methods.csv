@@ -1,0 +1,21 @@
+Id,Name,Type,Parameters,Return,Display,Flags,IsEntryPoint
+0,equals,com.oracle.svm.configure.ConditionalElement,java.lang.Object,boolean,c.o.s.c.CE.equals,pf,true
+1,hashCode,com.oracle.svm.configure.ConditionalElement,empty,int,c.o.s.c.CE.hashCode,pf,true
+2,toString,com.oracle.svm.configure.ConditionalElement,empty,java.lang.String,c.o.s.c.CE.toString,pf,true
+1086,main,example.MainKt,java.lang.String[],void,e.MK.main,psf,true
+1087,commonMessage,example.MessageKt,java.lang.String,java.lang.String,e.MK.commonMessage,psf,true
+1088,<init>,example.ReflectiveMessage,empty,void,e.RM.<init>,p,true
+1089,suffix,example.ReflectiveMessage,empty,java.lang.String,e.RM.suffix,pf,true
+2761,checkNotNullParameter,kotlin.jvm.internal.Intrinsics,java.lang.Object java.lang.String,void,k.j.i.I.checkNotNullParameter,ps,false
+2776,areEqual,kotlin.jvm.internal.Intrinsics,java.lang.Object java.lang.Object,boolean,k.j.i.I.areEqual,ps,false
+1698,clone,java.util.HashMap,empty,java.lang.Object,j.u.HM.clone,p,true
+2362,putVal,java.util.HashMap,int java.lang.Object java.lang.Object boolean boolean,java.lang.Object,j.u.HM.putVal,f,false
+2656,<init>,java.util.HashMap,empty,void,j.u.HM.<init>,p,false
+1197,<init>,java.lang.String,byte[],void,j.l.S.<init>,p,true
+1198,<init>,java.lang.String,byte[] java.nio.charset.Charset,void,j.l.S.<init>,p,true
+3443,<init>,java.util.stream.SpinedBuffer$$Lambda/0x4dafd232b1dd876b8c6be68d02d9e7030,java.util.List,void,j.u.s.SBL.<init>,P,false
+3459,<init>,jdk.internal.util.ReferencedKeyMap$$Lambda/0x0ffbac5448df7bef0bc1790abe2825180,jdk.internal.util.ReferencedKeyMap,void,j.i.u.RKML.<init>,P,false
+582,equals,com.oracle.svm.core.reflect.proxy.DynamicProxySupport$ProxyCacheKey,java.lang.Object,boolean,c.o.s.c.r.p.DPSPCK.equals,p,true
+583,hashCode,com.oracle.svm.core.reflect.proxy.DynamicProxySupport$ProxyCacheKey,empty,int,c.o.s.c.r.p.DPSPCK.hashCode,p,true
+2769,isNativeImageBuildTime,dev.pyrlyn.kmpgraal.runtime.RuntimeEnvironment,empty,boolean,d.p.k.r.RE.isNativeImageBuildTime,ps,false
+2770,isNativeImageRuntime,dev.pyrlyn.kmpgraal.runtime.RuntimeEnvironment,empty,boolean,d.p.k.r.RE.isNativeImageRuntime,ps,false

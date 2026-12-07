@@ -1,0 +1,668 @@
+{
+ "call_tree": {
+  "by_origin": {
+   "groups": 60,
+   "other": 2201,
+   "top": [
+    {
+     "name": "java.base",
+     "value": 18389
+    },
+    {
+     "name": "java.desktop",
+     "value": 9356
+    },
+    {
+     "name": "org.graalvm.nativeimage.runtime",
+     "value": 7705
+    },
+    {
+     "name": "skiko-awt-0.150.2.jar",
+     "value": 6779
+    },
+    {
+     "name": "ui-desktop-1.12.2.jar",
+     "value": 5622
+    },
+    {
+     "name": "java.xml",
+     "value": 4244
+    },
+    {
+     "name": "runtime-desktop-1.12.1.jar",
+     "value": 3658
+    },
+    {
+     "name": "foundation-desktop-1.12.2.jar",
+     "value": 3446
+    },
+    {
+     "name": "kotlinx-coroutines-core-jvm-1.9.0.jar",
+     "value": 1291
+    },
+    {
+     "name": "kotlin-stdlib-2.4.21.jar",
+     "value": 1279
+    },
+    {
+     "name": "ui-text-desktop-1.12.2.jar",
+     "value": 906
+    },
+    {
+     "name": "material-desktop-1.12.2.jar",
+     "value": 823
+    },
+    {
+     "name": "ui-graphics-desktop-1.12.2.jar",
+     "value": 791
+    },
+    {
+     "name": "collection-jvm-1.5.0.jar",
+     "value": 575
+    },
+    {
+     "name": "UNKNOWN",
+     "value": 563
+    },
+    {
+     "name": "animation-core-desktop-1.12.2.jar",
+     "value": 478
+    },
+    {
+     "name": "foundation-layout-desktop-1.12.2.jar",
+     "value": 447
+    },
+    {
+     "name": "sample/shared/build/libs/shared-desktop-1.0-SNAPSHOT.jar",
+     "value": 253
+    },
+    {
+     "name": "kotlinx-serialization-core-jvm-1.7.3.jar",
+     "value": 226
+    },
+    {
+     "name": "java.logging",
+     "value": 215
+    }
+   ],
+   "total": 69247
+  },
+  "by_top_level_package": {
+   "groups": 78,
+   "other": 6394,
+   "top": [
+    {
+     "name": "androidx.compose",
+     "value": 16630
+    },
+    {
+     "name": "com.oracle",
+     "value": 8162
+    },
+    {
+     "name": "org.jetbrains",
+     "value": 6993
+    },
+    {
+     "name": "java.util",
+     "value": 5985
+    },
+    {
+     "name": "com.sun",
+     "value": 4783
+    },
+    {
+     "name": "java.lang",
+     "value": 2884
+    },
+    {
+     "name": "java.awt",
+     "value": 2641
+    },
+    {
+     "name": "sun.security",
+     "value": 2250
+    },
+    {
+     "name": "javax.swing",
+     "value": 1773
+    },
+    {
+     "name": "sun.java2d",
+     "value": 1687
+    },
+    {
+     "name": "sun.awt",
+     "value": 1433
+    },
+    {
+     "name": "jdk.internal",
+     "value": 1377
+    },
+    {
+     "name": "kotlinx.coroutines",
+     "value": 1289
+    },
+    {
+     "name": "sun.lwawt",
+     "value": 961
+    },
+    {
+     "name": "java.io",
+     "value": 790
+    },
+    {
+     "name": "sun.util",
+     "value": 723
+    },
+    {
+     "name": "sun.nio",
+     "value": 671
+    },
+    {
+     "name": "java.time",
+     "value": 635
+    },
+    {
+     "name": "kotlin.collections",
+     "value": 611
+    },
+    {
+     "name": "androidx.collection",
+     "value": 575
+    }
+   ],
+   "total": 69247
+  },
+  "entry_points": 16378,
+  "methods": 69247
+ },
+ "code_area": {
+  "by_origin": {
+   "groups": 60,
+   "other": 729496,
+   "top": [
+    {
+     "name": "java.base",
+     "value": 6815956
+    },
+    {
+     "name": "java.desktop",
+     "value": 4238760
+    },
+    {
+     "name": "org.graalvm.nativeimage.runtime",
+     "value": 2753564
+    },
+    {
+     "name": "java.xml",
+     "value": 2337984
+    },
+    {
+     "name": "skiko-awt-0.150.2.jar",
+     "value": 1841620
+    },
+    {
+     "name": "ui-desktop-1.12.2.jar",
+     "value": 1557136
+    },
+    {
+     "name": "runtime-desktop-1.12.1.jar",
+     "value": 1232668
+    },
+    {
+     "name": "foundation-desktop-1.12.2.jar",
+     "value": 1049212
+    },
+    {
+     "name": "material-desktop-1.12.2.jar",
+     "value": 669272
+    },
+    {
+     "name": "kotlinx-coroutines-core-jvm-1.9.0.jar",
+     "value": 476192
+    },
+    {
+     "name": "kotlin-stdlib-2.4.21.jar",
+     "value": 334524
+    },
+    {
+     "name": "ui-text-desktop-1.12.2.jar",
+     "value": 250044
+    },
+    {
+     "name": "collection-jvm-1.5.0.jar",
+     "value": 235196
+    },
+    {
+     "name": "ui-graphics-desktop-1.12.2.jar",
+     "value": 195480
+    },
+    {
+     "name": "animation-core-desktop-1.12.2.jar",
+     "value": 111512
+    },
+    {
+     "name": "foundation-layout-desktop-1.12.2.jar",
+     "value": 97924
+    },
+    {
+     "name": "sample/shared/build/libs/shared-desktop-1.0-SNAPSHOT.jar",
+     "value": 89992
+    },
+    {
+     "name": "java.datatransfer",
+     "value": 87912
+    },
+    {
+     "name": "library-desktop-1.12.2.jar",
+     "value": 85164
+    },
+    {
+     "name": "java.logging",
+     "value": 83524
+    }
+   ],
+   "total": 25273132
+  },
+  "by_package": {
+   "groups": 463,
+   "other": 15409672,
+   "top": [
+    {
+     "name": "java.base: java.util",
+     "value": 968644
+    },
+    {
+     "name": "org.graalvm.nativeimage.runtime: com.oracle.svm.core.jni",
+     "value": 967756
+    },
+    {
+     "name": "skiko-awt-0.150.2.jar: org.jetbrains.skia",
+     "value": 948168
+    },
+    {
+     "name": "java.base: java.lang.invoke",
+     "value": 720772
+    },
+    {
+     "name": "java.desktop: java.awt",
+     "value": 695824
+    },
+    {
+     "name": "org.graalvm.nativeimage.runtime: com.oracle.svm.core.code",
+     "value": 676324
+    },
+    {
+     "name": "runtime-desktop-1.12.1.jar: androidx.compose.runtime",
+     "value": 471884
+    },
+    {
+     "name": "java.base: java.lang",
+     "value": 431232
+    },
+    {
+     "name": "ui-desktop-1.12.2.jar: androidx.compose.ui.node",
+     "value": 396504
+    },
+    {
+     "name": "java.desktop: javax.swing",
+     "value": 378444
+    },
+    {
+     "name": "material-desktop-1.12.2.jar: androidx.compose.material",
+     "value": 361188
+    },
+    {
+     "name": "java.xml: com.sun.org.apache.xerces.internal.impl",
+     "value": 343344
+    },
+    {
+     "name": "java.desktop: sun.font",
+     "value": 341648
+    },
+    {
+     "name": "java.base: java.util.concurrent",
+     "value": 337472
+    },
+    {
+     "name": "java.base: java.io",
+     "value": 329572
+    },
+    {
+     "name": "java.base: com.sun.crypto.provider",
+     "value": 315524
+    },
+    {
+     "name": "material-desktop-1.12.2.jar: androidx.compose.material.l10n",
+     "value": 308084
+    },
+    {
+     "name": "foundation-desktop-1.12.2.jar: androidx.compose.foundation.gestures",
+     "value": 303184
+    },
+    {
+     "name": "java.xml: com.sun.org.apache.xerces.internal.impl.xs.traversers",
+     "value": 300832
+    },
+    {
+     "name": "java.base: sun.security.x509",
+     "value": 267060
+    }
+   ],
+   "total": 25273132
+  }
+ },
+ "dynamic_access": {
+  "apis": {
+   "groups": 15,
+   "other": 0,
+   "top": [
+    {
+     "name": "reflection: java.lang.reflect.Constructor#newInstance(java.lang.Object[])",
+     "value": 6
+    },
+    {
+     "name": "reflection: java.lang.reflect.Method#invoke(java.lang.Object, java.lang.Object[])",
+     "value": 4
+    },
+    {
+     "name": "reflection: java.lang.reflect.Array#newInstance(java.lang.Class, int)",
+     "value": 3
+    },
+    {
+     "name": "reflection: java.lang.Class#getDeclaredConstructor(java.lang.Class[])",
+     "value": 2
+    },
+    {
+     "name": "reflection: java.lang.Class#getDeclaredMethod(java.lang.String, java.lang.Class[])",
+     "value": 2
+    },
+    {
+     "name": "reflection: java.lang.ClassLoader#loadClass(java.lang.String)",
+     "value": 2
+    },
+    {
+     "name": "resource: java.lang.Class#getResourceAsStream(java.lang.String)",
+     "value": 2
+    },
+    {
+     "name": "resource: java.lang.ClassLoader#getResourceAsStream(java.lang.String)",
+     "value": 2
+    },
+    {
+     "name": "reflection: java.lang.Class#forName(java.lang.String, boolean, java.lang.ClassLoader)",
+     "value": 1
+    },
+    {
+     "name": "reflection: java.lang.Class#getConstructors()",
+     "value": 1
+    },
+    {
+     "name": "reflection: java.lang.Class#getDeclaredField(java.lang.String)",
+     "value": 1
+    },
+    {
+     "name": "reflection: java.lang.Class#getDeclaredFields()",
+     "value": 1
+    },
+    {
+     "name": "reflection: java.lang.reflect.Field#get(java.lang.Object)",
+     "value": 1
+    },
+    {
+     "name": "resource: java.lang.ClassLoader#getResource(java.lang.String)",
+     "value": 1
+    },
+    {
+     "name": "resource: java.lang.ClassLoader#getResources(java.lang.String)",
+     "value": 1
+    }
+   ],
+   "total": 30
+  },
+  "entries": {
+   "collection-jvm-1.5.0": {
+    "reflection": 1
+   },
+   "kotlin-stdlib-2.4.21": {
+    "reflection": 11
+   },
+   "kotlinx-coroutines-core-jvm-1.9.0": {
+    "reflection": 9,
+    "resource": 1
+   },
+   "library-desktop-1.12.2": {
+    "resource": 2
+   },
+   "lifecycle-viewmodel-desktop-2.11.0": {
+    "reflection": 2
+   },
+   "nativeImage": {
+    "reflection": 1
+   },
+   "skiko-awt-0.150.2": {
+    "resource": 3
+   }
+  }
+ },
+ "image_heap": {
+  "bytes": 75629232,
+  "classes": 2659,
+  "objects": 430261,
+  "top": [
+   {
+    "bytes": 63360608,
+    "name": "byte[]",
+    "objects": 155310
+   },
+   {
+    "bytes": 3494472,
+    "name": "java.lang.String",
+    "objects": 145603
+   },
+   {
+    "bytes": 1934160,
+    "name": "java.lang.Class",
+    "objects": 15019
+   },
+   {
+    "bytes": 1682128,
+    "name": "com.oracle.svm.core.hub.DynamicHubCompanion",
+    "objects": 15019
+   },
+   {
+    "bytes": 675584,
+    "name": "com.oracle.svm.core.jni.access.JNIAccessibleMethod",
+    "objects": 6496
+   },
+   {
+    "bytes": 510736,
+    "name": "java.lang.String[]",
+    "objects": 1120
+   },
+   {
+    "bytes": 465136,
+    "name": "java.lang.Object[]",
+    "objects": 3495
+   },
+   {
+    "bytes": 263168,
+    "name": "int[][]",
+    "objects": 64
+   },
+   {
+    "bytes": 261304,
+    "name": "int[]",
+    "objects": 3733
+   },
+   {
+    "bytes": 200432,
+    "name": "char[]",
+    "objects": 294
+   },
+   {
+    "bytes": 190144,
+    "name": "java.util.concurrent.ConcurrentHashMap$Node",
+    "objects": 5942
+   },
+   {
+    "bytes": 172824,
+    "name": "com.oracle.svm.core.hub.ImageDynamicHubMetadata",
+    "objects": 7201
+   },
+   {
+    "bytes": 166208,
+    "name": "java.util.HashMap$Node",
+    "objects": 5194
+   },
+   {
+    "bytes": 155904,
+    "name": "com.oracle.svm.core.jni.access.JNIAccessibleMethodDescriptor",
+    "objects": 6496
+   },
+   {
+    "bytes": 131280,
+    "name": "com.oracle.svm.espresso.classfile.descriptors.Symbol",
+    "objects": 5470
+   },
+   {
+    "bytes": 104936,
+    "name": "java.lang.reflect.Method",
+    "objects": 1009
+   },
+   {
+    "bytes": 98616,
+    "name": "org.graalvm.collections.EconomicMapImpl$CollisionLink",
+    "objects": 4109
+   },
+   {
+    "bytes": 86976,
+    "name": "java.lang.Class[]",
+    "objects": 1074
+   },
+   {
+    "bytes": 72912,
+    "name": "com.oracle.svm.core.classinitialization.ClassInitializationInfo",
+    "objects": 1519
+   },
+   {
+    "bytes": 67552,
+    "name": "java.util.HashMap$Node[]",
+    "objects": 571
+   }
+  ]
+ },
+ "native_image_options": [
+  "--verbose -H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=<sample-dir>/build-output.json -H:+GenerateBuildArtifactsFile -H:+PrintAnalysisCallTree -H:PrintAnalysisCallTreeType=CSV -H:TrackDynamicAccess=all -H:+BuildOutputCodeBreakdownFile -H:+PrintHeapHistogram -H:-UnlockExperimentalVMOptions",
+  "--verbose -H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=<sample-dir>/build-output.json -H:+GenerateBuildArtifactsFile -H:+PrintAnalysisCallTree -H:PrintAnalysisCallTreeType=TXT -H:-UnlockExperimentalVMOptions"
+ ],
+ "roots": {
+  "kinds": {
+   "JNI": 4273,
+   "UNKNOWN": 5649,
+   "bytecode position (as reported)": 3401,
+   "caller method (as reported)": 48,
+   "entry point": 166,
+   "named class ClassInitializationFeature (as reported)": 1,
+   "named class DynamicHubInitializer (as reported)": 911,
+   "named class ForeignFunctionsFeature (as reported)": 1,
+   "named class ImplicitExceptionsFeature (as reported)": 51,
+   "named class MethodPointerInvalidHandlerFeature (as reported)": 3,
+   "named class SafepointTailCallFeature (as reported)": 1,
+   "named class StubForeignCallsFeatureBase (as reported)": 160,
+   "other (as reported)": 146,
+   "reflection": 1567
+  },
+  "reasons": {
+   "groups": 19,
+   "other": 0,
+   "top": [
+    {
+     "name": "root method",
+     "value": 5649
+    },
+    {
+     "name": "at <bytecode position>",
+     "value": 3401
+    },
+    {
+     "name": "JNI method, registered in class com.oracle.svm.hosted.jni.JNIAccessFeature",
+     "value": 1682
+    },
+    {
+     "name": "Manual rescan triggered from class com.oracle.svm.hosted.reflect.ReflectionDataBuilder",
+     "value": 1567
+    },
+    {
+     "name": "Registerd in class com.oracle.svm.hosted.jni.JNIAccessFeature",
+     "value": 1347
+    },
+    {
+     "name": "Class initialization, registered in class com.oracle.svm.hosted.analysis.DynamicHubInitializer",
+     "value": 911
+    },
+    {
+     "name": "JNI constructor, registered in class com.oracle.svm.hosted.jni.JNIAccessFeature",
+     "value": 731
+    },
+    {
+     "name": "JNI call wrapper, registered in class com.oracle.svm.hosted.jni.JNIAccessFeature",
+     "value": 507
+    },
+    {
+     "name": "Registered in class com.oracle.svm.hosted.code.CEntryPointCallStubSupport",
+     "value": 166
+    },
+    {
+     "name": "Foreign call stubs, registered in class com.oracle.svm.graal.stubs.StubForeignCallsFeatureBase",
+     "value": 160
+    },
+    {
+     "name": "java.lang.reflect.Method.methodAccessor",
+     "value": 137
+    },
+    {
+     "name": "Implicit exception foreign calls, registered in class com.oracle.svm.hosted.snippets.ImplicitExceptionsFeature",
+     "value": 51
+    },
+    {
+     "name": "AnalysisMethod<...>",
+     "value": 48
+    },
+    {
+     "name": "system method included unconditionally",
+     "value": 9
+    },
+    {
+     "name": "Registered in class com.oracle.svm.hosted.jni.JNIAccessFeature",
+     "value": 6
+    },
+    {
+     "name": "Registered in class com.oracle.svm.hosted.image.MethodPointerInvalidHandlerFeature",
+     "value": 3
+    },
+    {
+     "name": "Class initialization foreign call, registered in class com.oracle.svm.hosted.classinitialization.ClassInitializationFeature",
+     "value": 1
+    },
+    {
+     "name": "Runtime support, registered in class com.oracle.svm.hosted.foreign.ForeignFunctionsFeature",
+     "value": 1
+    },
+    {
+     "name": "Safepoint tail-call target, registered in class com.oracle.svm.hosted.thread.SafepointTailCallFeature",
+     "value": 1
+    }
+   ],
+   "total": 16378
+  },
+  "roots": 16378
+ },
+ "schema": 1,
+ "source": {
+  "commit": "f316c893facae3fa828498d9fa1cc1d028affeb9",
+  "dirty": false
+ },
+ "workload": "compose-offscreen"
+}
