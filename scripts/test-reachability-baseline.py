@@ -540,6 +540,28 @@ class Report(unittest.TestCase):
                     self.assertGreaterEqual(min(entry[mode]["samples"] for mode in harness.MODES), 3)
 
 
+class PairedSeries(unittest.TestCase):
+    """Before/after series kept next to the change they measure, outside the baseline directory."""
+
+    def test_committed_series_and_comparisons_are_reproducible_and_scrubbed(self):
+        metadata = harness.ROOT / "docs/metadata"
+        directories = [path.parent for path in sorted(metadata.rglob("baseline.json")) if EVIDENCE not in path.parents]
+        self.assertTrue(directories)
+        for directory in directories:
+            with self.subTest(directory=str(directory.relative_to(metadata))):
+                samples = [harness.load(path) for path in sorted((directory / "samples").glob("*.json"))]
+                document, markdown = harness.build_report(samples)
+                self.assertEqual((directory / "baseline.json").read_text(encoding="utf-8"), document)
+                self.assertEqual((directory / "baseline.md").read_text(encoding="utf-8"), markdown)
+                for path in sorted(directory.rglob("*")):
+                    if path.is_file():
+                        self.assertEqual([], harness.leaks(path.read_text(encoding="utf-8")), path.name)
+        for comparison in sorted(metadata.rglob("compare.md")):
+            with self.subTest(comparison=str(comparison.relative_to(metadata))):
+                before, after = (harness.load(comparison.parent / side / "baseline.json") for side in ("compatibility", "optimized"))
+                self.assertEqual(comparison.read_text(encoding="utf-8"), harness.build_comparison(before, after, allow_mismatch=True))
+
+
 class Compare(unittest.TestCase):
     def baselines(self, change=None):
         before = json.loads(harness.build_report(series())[0])
@@ -578,6 +600,11 @@ class Compare(unittest.TestCase):
                 text = harness.build_comparison(before, after, allow_mismatch=True)
                 self.assertIn("## Mismatch (comparison forced with --allow-mismatch)", text)
                 self.assertIn(expected, text)
+
+    def test_list_mismatch_names_only_the_changed_entries(self):
+        self.assertEqual(['classpath: removed [], added ["generated"]'],
+                         harness.differences({"classpath": ["a.jar", "b.jar"]}, {"classpath": ["a.jar", "b.jar", "generated"]}))
+        self.assertEqual(['order: ["a", "b"] -> ["b", "a"]'], harness.differences({"order": ["a", "b"]}, {"order": ["b", "a"]}))
 
     def test_unknown_medians_give_unknown_deltas(self):
         before, after = self.baselines(lambda item: item["build"].update(build_output=UNKNOWN))
