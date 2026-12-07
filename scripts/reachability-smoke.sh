@@ -10,6 +10,9 @@ gradle() {
     "$ROOT/sample/gradlew" -p "$FIXTURE" --no-daemon --max-workers="${GRADLE_WORKERS:-2}" "-Dorg.gradle.jvmargs=-Xmx${GRADLE_HEAP:-1536m}" "$@"
 }
 
+# On a fresh machine the wrapper reports its download on stdout, which would end up in the
+# compared application output.
+gradle --version > /dev/null
 gradle -q :app:run > "$RUN_DIR/base.jvm"
 gradle -q :app:run -PfixtureMain=fixture.MainWithOptional > "$RUN_DIR/optional.jvm"
 diff -u "$FIXTURE/expected/base.txt" "$RUN_DIR/base.jvm"
