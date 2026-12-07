@@ -1,0 +1,44 @@
+{
+  "reflection": [
+    {
+      "type": "fixture.keep.Legacy",
+      "methods": [
+        { "name": "<init>", "parameterTypes": [] },
+        { "name": "<init>", "parameterTypes": ["java.lang.String", "int"] },
+        { "name": "generic", "parameterTypes": ["java.lang.Number", "java.util.List", "java.util.Map"] },
+        { "name": "getState", "parameterTypes": [] },
+        { "name": "handle", "parameterTypes": ["int", "java.lang.Integer"] },
+        { "name": "handle", "parameterTypes": ["java.lang.String", "java.lang.String[]", "int[]", "fixture.keep.Legacy$Part"] },
+        { "name": "hook", "parameterTypes": ["int"] },
+        { "name": "setState", "parameterTypes": ["long"] }
+      ],
+      "fields": [
+        { "name": "state" }
+      ]
+    },
+    {
+      "type": "fixture.keep.Legacy$Hooks",
+      "methods": [
+        { "name": "install", "parameterTypes": ["fixture.keep.Legacy", "java.util.List"] }
+      ]
+    },
+    {
+      "type": "fixture.keep.Legacy$Listener"
+    },
+    {
+      "type": "fixture.keep.Legacy$Part",
+      "fields": [
+        { "name": "raw" }
+      ]
+    },
+    {
+      "type": "fixture.keep.LegacyHooks",
+      "methods": [
+        { "name": "topLevelHook", "parameterTypes": ["double", "boolean"] }
+      ],
+      "fields": [
+        { "name": "topLevelFlag" }
+      ]
+    }
+  ]
+}

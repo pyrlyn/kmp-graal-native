@@ -1,0 +1,112 @@
+{
+  "schema": 1,
+  "owner": "generated",
+  "generator": "access-codegen 1",
+  "rules": [
+    {
+      "type": "fixture.keep.Legacy",
+      "member": null,
+      "access": "type",
+      "rationale": "Loaded by name from a plugin descriptor",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "<init>()",
+      "access": "invoke",
+      "rationale": "Instantiated by the plugin loader without arguments",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "<init>(java.lang.String,int)",
+      "access": "invoke",
+      "rationale": "Instantiated by the plugin loader",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "generic(java.lang.Number,java.util.List,java.util.Map)",
+      "access": "invoke",
+      "rationale": "Erased generic entry point",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "getState()",
+      "access": "invoke",
+      "rationale": "Read by the legacy serializer",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "handle(int,java.lang.Integer)",
+      "access": "invoke",
+      "rationale": "Dispatched by event name, numeric variant",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "handle(java.lang.String,java.lang.String[],int[],fixture.keep.Legacy$Part)",
+      "access": "invoke",
+      "rationale": "Dispatched by event name",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "hook(int)",
+      "access": "invoke",
+      "rationale": "Private hook invoked by the test harness of the plugin host",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "setState(long)",
+      "access": "invoke",
+      "rationale": "Written by the legacy serializer",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "state",
+      "access": "field",
+      "rationale": "Patched by the legacy migration",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy$Hooks",
+      "member": "install(fixture.keep.Legacy,java.util.List)",
+      "access": "invoke",
+      "rationale": "Installed by name",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy$Listener",
+      "member": null,
+      "access": "type",
+      "rationale": "Looked up as a nested type",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy$Part",
+      "member": "raw",
+      "access": "field",
+      "rationale": "Public field read by a template engine",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.LegacyHooks",
+      "member": "topLevelHook(double,boolean)",
+      "access": "invoke",
+      "rationale": "Static entry point named in a configuration file",
+      "source": "Hooks.kt"
+    },
+    {
+      "type": "fixture.keep.LegacyHooks",
+      "member": "topLevelFlag",
+      "access": "field",
+      "rationale": "Static field toggled by a debugger script",
+      "source": "Hooks.kt"
+    }
+  ]
+}

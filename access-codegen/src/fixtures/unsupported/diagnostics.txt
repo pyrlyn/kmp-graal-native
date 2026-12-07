@@ -1,0 +1,88 @@
+error: access-codegen [duplicate-key] adapter class UnsupportedAccess_unsupported_Clash_Name: needed by unsupported.Clash$Name and unsupported.Clash_Name; rename one of the classes
+error: access-codegen [duplicate-key] factory key "factory" with parameters (int): claimed by unsupported.firstFactory and unsupported.secondFactory
+error: access-codegen [duplicate-key] key "same": claimed by unsupported.FirstWithKey and unsupported.SecondWithKey
+error: RootPackage.kt:5: access-codegen [default-package] RootPackageClass: the class is in the root package, which generated code in a named package cannot reference
+error: RootPackage.kt:8: access-codegen [default-package] rootPackageFactory: the function is in the root package, which generated code in a named package cannot reference
+error: Calls.kt:7: access-codegen [vararg] unsupported.CallShapes.join parameter parts: a vararg call spreads a copy of the array, and KSP does not report the array type of the JVM parameter
+error: Calls.kt:8: access-codegen [suspend] unsupported.CallShapes.load: a suspend function needs a coroutine, not a plain call
+error: Calls.kt:9: access-codegen [unsupported-type] unsupported.CallShapes.later parameter block: suspend function type SuspendFunction0<Unit> has no source-level class name
+error: Calls.kt:10: access-codegen [extension-receiver] unsupported.CallShapes.shout: an extension receiver is not an ordinary argument
+error: Calls.kt:11: access-codegen [extension-receiver] unsupported.CallShapes.twice: an extension receiver is not an ordinary argument
+error: Calls.kt:14: access-codegen [context-parameters] unsupported.CallShapes.emit: context parameters are resolved implicitly at the call site
+error: Calls.kt:23: access-codegen [context-parameters] unsupported.CallShapes.contextual: context parameters are resolved implicitly at the call site
+error: Calls.kt:25: access-codegen [context-parameters] unsupported.CallShapes.sameLine: context parameters are resolved implicitly at the call site
+error: Calls.kt:31: access-codegen [context-parameters] unsupported.CallShapes.multiLine: context parameters are resolved implicitly at the call site
+error: Compose.kt:9: access-codegen [composable] unsupported.ComposeShapes.Content: the Compose compiler changes the signature of a @Composable function
+error: Compose.kt:11: access-codegen [unsupported-type] unsupported.ComposeShapes.slot parameter content: annotated type @Composable [@Composable] Function0<Unit> may be rewritten by a compiler plugin
+error: Compose.kt:13: access-codegen [composable] unsupported.ComposeShapes.title: the Compose compiler changes the signature of a @Composable accessor
+error: Defaults.kt:7: access-codegen [too-many-defaults] unsupported.TooManyDefaults constructor: more than 6 parameters have default values; every subset of defaults needs its own typed call
+error: Defaults.kt:12: access-codegen [ambiguous-default] unsupported.HijackedDefaults constructor: a call that omits default arguments could resolve to the overload <init>() instead; no source form pins this overload
+error: Defaults.kt:16: access-codegen [ambiguous-default] unsupported.HijackedDefaults.pick: a call that omits default arguments could resolve to the overload pick(value: String) instead; no source form pins this overload
+error: Defaults.kt:25: access-codegen [ambiguous-default] unsupported.HijackedByInherited.load: a call that omits default arguments could resolve to the overload load(key: String) instead; no source form pins this overload
+error: Defaults.kt:32: access-codegen [ambiguous-default] unsupported.build: a call that omits default arguments could resolve to the overload build(name: String) instead; no source form pins this overload
+error: Generic.kt:7: access-codegen [type-parameters] unsupported.Box: a generic class has no single exact typed call; expose a non-generic @AccessFactory function instead
+error: Generic.kt:11: access-codegen [type-parameters] unsupported.GenericMembers.identity: a generic function has no single exact typed call
+error: Generic.kt:11: access-codegen [unsupported-type] unsupported.GenericMembers.identity parameter value: type T is a type parameter and has no single class
+error: Generic.kt:12: access-codegen [type-parameters] unsupported.GenericMembers.isA: a generic function has no single exact typed call
+error: Generic.kt:13: access-codegen [extension-receiver] unsupported.GenericMembers.second: an extension receiver is not an ordinary argument
+error: Generic.kt:13: access-codegen [type-parameters] unsupported.GenericMembers.second: a generic property has no single exact typed access
+error: Generic.kt:13: access-codegen [unsupported-type] unsupported.GenericMembers.second: type T is a type parameter and has no single class
+error: Generic.kt:17: access-codegen [type-parameters] unsupported.genericFactory: a generic function has no single exact typed call
+error: Generic.kt:17: access-codegen [unsupported-type] unsupported.genericFactory parameter value: type T is a type parameter and has no single class
+error: Generic.kt:23: access-codegen [unsupported-type] unsupported.GenericAlias.take parameter pairs: generic type alias Pairs is not expanded
+error: Keep.kt:7: access-codegen [keep-target] unsupported.KeepShapes.ambiguous: a property is up to three JVM members; name one with @get:KeepReflection, @set:KeepReflection or @field:KeepReflection
+error: Keep.kt:10: access-codegen [keep-rationale] unsupported.KeepShapes.blankRationale: @KeepReflection needs a non-blank rationale; it is the provenance of the metadata entry
+error: Keep.kt:13: access-codegen [vararg] unsupported.KeepShapes.spread: KSP does not report the array type of the JVM parameter
+error: Keep.kt:16: access-codegen [suspend] unsupported.KeepShapes.later: KSP does not report the continuation parameter of the JVM method
+error: Keep.kt:19: access-codegen [mangled-jvm-name] unsupported.KeepShapes.moduleMangled: the JVM name of an internal function contains the module name
+error: Keep.kt:22: access-codegen [mangled-jvm-name] unsupported.KeepShapes.byId: a value class in the signature mangles the JVM name
+error: Keep.kt:25: access-codegen [extension-receiver] unsupported.KeepShapes.extended: the receiver is a hidden JVM parameter
+error: Keep.kt:28: access-codegen [type-parameters] unsupported.KeepShapes.reified: a reified function has no JVM method that reflection can call
+error: Keep.kt:32: access-codegen [ambiguous-jvm-member] unsupported.KeepShapes.overloaded: @JvmStatic and @JvmOverloads compile to several JVM methods; an exact entry names one
+error: Keep.kt:35: access-codegen [keep-target] unsupported.KeepShapes.secret: a private property may compile to a bare field without accessors; use @field:KeepReflection
+error: Keep.kt:38: access-codegen [mangled-jvm-name] unsupported.KeepShapes.moduleProperty: the JVM name of an internal accessor contains the module name
+error: Keep.kt:41: access-codegen [keep-target] unsupported.KeepShapes.computed: the property has no backing field
+error: Keep.kt:43: access-codegen [keep-target] parameter value: @KeepReflection applies to a class, constructor, function, property accessor or backing field
+error: Keep.kt:47: access-codegen [local-declaration] inner: a local function has no stable JVM name
+error: Keep.kt:50: access-codegen [local-declaration] LocalClass: a local class has no stable binary name
+error: Keep.kt:55: access-codegen [context-parameters] unsupported.KeepShapes.contextual: context parameters are hidden JVM parameters
+error: Keep.kt:59: access-codegen [composable] unsupported.KeepShapes.Painted: the Compose compiler changes the signature of a @Composable function
+error: Keep.kt:63: access-codegen [context-parameters] unsupported.KeepShapes.contextualProperty: context parameters are hidden JVM parameters
+error: Keep.kt:68: access-codegen [ambiguous-jvm-member] unsupported.KeepShapes.Companion.static: @JvmStatic and @JvmOverloads compile to several JVM methods; an exact entry names one
+error: Keep.kt:71: access-codegen [keep-target] unsupported.KeepShapes.Companion.shared: the backing field of a companion-object property belongs to the enclosing class; keep it there
+error: Lookup.kt:7: access-codegen [ambiguous-overload] unsupported.ErasureClash: functions pick(java.util.List) differ only by @JvmName and cannot be looked up exactly
+error: NotCallable.kt:11: access-codegen [not-callable] unsupported.NotCallable.hidden: it is deprecated with level HIDDEN and cannot be called
+error: NotCallable.kt:14: access-codegen [not-callable] unsupported.NotCallable.removed: it is deprecated with level ERROR and cannot be called
+error: NotCallable.kt:20: access-codegen [not-callable] unsupported.NotCallable.experimental: calling it requires opting in to @Experimental, which generated code must not do on the caller's behalf
+error: NotCallable.kt:25: access-codegen [not-callable] unsupported.ExperimentalClass: calling it requires opting in to @Experimental, which generated code must not do on the caller's behalf
+error: Placement.kt:9: access-codegen [inner-class] unsupported.OuterOfInner.Inner: an inner class needs an instance of its outer class
+error: Placement.kt:14: access-codegen [local-declaration] Local: a local class has no stable name
+error: Placement.kt:17: access-codegen [local-declaration] localFactory: a local function cannot be called from generated code
+error: Placement.kt:17: access-codegen [not-public] localFactory: the function or an enclosing declaration is not public; an adapter would widen its visibility
+error: Placement.kt:21: access-codegen [unsupported-target] unsupported.Marker: an annotation class has no instances to access
+error: Placement.kt:25: access-codegen [factory-owner] unsupported.NeedsInstance.make: a factory must be a top-level, object or companion-object function; this one needs an instance of NeedsInstance
+error: Placement.kt:30: access-codegen [misplaced-exclude] unsupported.NotOptedIn.misplaced: @AccessExclude only applies to a public constructor, property or function declared directly in a @StaticAccess class
+error: Placement.kt:34: access-codegen [misplaced-exclude] unsupported.misplacedTopLevel: @AccessExclude only applies to a public constructor, property or function declared directly in a @StaticAccess class
+error: Placement.kt:39: access-codegen [misplaced-exclude] unsupported.ExcludeOnAccessor.value getter: @AccessExclude only applies to a public constructor, property or function declared directly in a @StaticAccess class
+error: Placement.kt:42: access-codegen [misplaced-exclude] unsupported.ExcludeOnAccessor.alreadyUnselected: @AccessExclude only applies to a public constructor, property or function declared directly in a @StaticAccess class
+error: Types.kt:8: access-codegen [unsupported-type] unsupported.TypeShapes.platform: platform type (String..String?) has no exact nullability; declare the type explicitly
+error: Types.kt:9: access-codegen [jvm-signature] unsupported.TypeShapes.never parameter value: the JVM type 'Ljava/lang/Void;' of Kotlin type kotlin.Nothing cannot be named exactly
+error: Types.kt:10: access-codegen [unsupported-type] unsupported.TypeShapes.unresolved parameter value: unresolved type <ERROR TYPE: MissingType>; types generated by other processors are not supported
+error: Types.kt:11: access-codegen [jvm-signature] unsupported.TypeShapes.genericArray parameter values: the JVM type '[Ljava/util/List;' of Kotlin type kotlin.Array<kotlin.collections.List<kotlin.String>> cannot be named exactly
+error: Types.kt:12: access-codegen [jvm-signature] unsupported.TypeShapes.contravariantArray parameter values: the JVM type '[Ljava/lang/Object;' of Kotlin type kotlin.Array<in kotlin.Int> cannot be named exactly
+error: Types.kt:13: access-codegen [default-package] unsupported.TypeShapes.rootType parameter value: RootPackageClass is in the root package, which generated code in a named package cannot reference
+error: Types.kt:17: access-codegen [expect-actual] unsupported.ActualClass: default values of an expect/actual declaration live on the expect side and are not visible exactly
+error: ValueClasses.kt:8: access-codegen [value-class] unsupported.Id: a value class is replaced by its underlying type in JVM signatures
+error: ValueClasses.kt:11: access-codegen [value-class] unsupported.UsesValueClasses constructor parameter id: unsupported.Id is a value class, which the JVM signature replaces by its underlying type
+error: ValueClasses.kt:11: access-codegen [value-class] unsupported.UsesValueClasses.id: unsupported.Id is a value class, which the JVM signature replaces by its underlying type
+error: ValueClasses.kt:12: access-codegen [value-class] unsupported.UsesValueClasses.find parameter id: unsupported.Id is a value class, which the JVM signature replaces by its underlying type
+error: ValueClasses.kt:13: access-codegen [value-class] unsupported.UsesValueClasses.unsigned parameter value: kotlin.UInt is a value class, which the JVM signature replaces by its underlying type
+error: ValueClasses.kt:14: access-codegen [value-class] unsupported.UsesValueClasses.result parameter value: kotlin.Result is a value class, which the JVM signature replaces by its underlying type
+error: ValueClasses.kt:15: access-codegen [value-class] unsupported.UsesValueClasses.duration parameter value: kotlin.time.Duration is a value class, which the JVM signature replaces by its underlying type
+error: ValueClasses.kt:16: access-codegen [jvm-signature] unsupported.UsesValueClasses.ids parameter values: the JVM type '[Lunsupported/Id;' of Kotlin type kotlin.Array<unsupported.Id> cannot be named exactly
+error: Visibility.kt:7: access-codegen [not-public] unsupported.PrivateClass: the class or an enclosing class is not public; an adapter would widen its visibility
+error: Visibility.kt:10: access-codegen [not-public] unsupported.InternalClass: the class or an enclosing class is not public; an adapter would widen its visibility
+error: Visibility.kt:14: access-codegen [not-public] unsupported.PrivateOuter.NestedInPrivate: the class or an enclosing class is not public; an adapter would widen its visibility
+error: Visibility.kt:18: access-codegen [not-public] unsupported.privateFactory: the function or an enclosing declaration is not public; an adapter would widen its visibility
+error: Visibility.kt:21: access-codegen [not-public] unsupported.internalFactory: the function or an enclosing declaration is not public; an adapter would widen its visibility
+error: access-codegen: 87 problem(s), nothing was generated. Remove the annotation, or exclude the member with @AccessExclude, to leave it on its current path.

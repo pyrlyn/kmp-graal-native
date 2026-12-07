@@ -18,6 +18,10 @@ jobs:
           java-version: '21'
       - name: Build standalone library and run policy checks
         run: ./sample/gradlew -p compose-feature --no-daemon --max-workers=2 check jar
+      - name: Check access API and generator golden tests
+        run: |
+          ./sample/gradlew -p access-api --no-daemon --max-workers=2 check jar
+          ./sample/gradlew -p access-codegen --no-daemon --max-workers=2 check jar
       - name: Check platform harness without GUI
         run: python3 -B scripts/test-platform-smoke.py
       - name: Audit historical metadata partition and build platform jar

@@ -1,0 +1,215 @@
+package dev.pyrlyn.kmpgraal.access.codegen
+
+import com.google.devtools.ksp.impl.KotlinSymbolProcessing
+import com.google.devtools.ksp.processing.KSPJvmConfig
+import com.google.devtools.ksp.processing.KSPLogger
+import com.google.devtools.ksp.symbol.FileLocation
+import com.google.devtools.ksp.symbol.KSNode
+import java.io.File
+import java.util.Properties
+import kotlin.system.exitProcess
+
+/**
+ * main()-style generator tests. Each directory under `src/fixtures` is one KSP run over its
+ * `input` sources: `expected/` holds the committed golden output, byte for byte, or
+ * `diagnostics.txt` the exact compile-time diagnostics of a run that must generate nothing.
+ * Refresh both with `-PupdateGolden=true` and review the diff; a new refused fixture starts with an
+ * empty `diagnostics.txt`.
+ */
+private class Run(val exit: KotlinSymbolProcessing.ExitCode, val diagnostics: List<String>, val outputs: Map<String, ByteArray>)
+
+private val fixtures = File(System.getProperty("accessCodegen.fixtures"))
+private val work = File(System.getProperty("accessCodegen.work"))
+private val libraries = System.getProperty("accessCodegen.libraries").split(File.pathSeparator).map(::File)
+private val update = System.getProperty("accessCodegen.update") == "true"
+private var checks = 0
+
+private fun check(condition: Boolean, message: () -> String) {
+    checks++
+    if (!condition) throw AssertionError(message())
+}
+
+private fun File.tree(): Map<String, ByteArray> =
+    if (!isDirectory) emptyMap()
+    else walkTopDown().filter { it.isFile }.associate { it.relativeTo(this).invariantSeparatorsPath to it.readBytes() }.toSortedMap()
+
+private fun options(fixture: File): Map<String, String> {
+    val file = fixture.resolve("options.properties")
+    if (!file.isFile) return emptyMap()
+    return Properties().apply { file.inputStream().use(::load) }.entries.associate { it.key.toString() to it.value.toString() }
+}
+
+/**
+ * @param sources source root; passing a copy at another path proves outputs carry no path
+ * @param modified null for a full run, else the files changed since the previous incremental run
+ */
+private fun ksp(sources: File, options: Map<String, String>, directory: File, modified: List<File>? = null): Run {
+    val out = directory.resolve("out")
+    // An incremental run keeps its previous outputs and caches; a full run starts clean.
+    if (modified == null) directory.deleteRecursively()
+    val config = KSPJvmConfig.Builder().apply {
+        moduleName = "fixture"
+        sourceRoots = listOf(sources)
+        this.libraries = dev.pyrlyn.kmpgraal.access.codegen.libraries
+        jdkHome = File(System.getProperty("java.home"))
+        jvmTarget = "21"
+        languageVersion = "2.4"
+        apiVersion = "2.4"
+        processorOptions = options
+        projectBaseDir = sources
+        outputBaseDir = out
+        cachesDir = directory.resolve("caches")
+        classOutputDir = out.resolve("classes")
+        kotlinOutputDir = out.resolve("kotlin")
+        javaOutputDir = out.resolve("java")
+        resourceOutputDir = out.resolve("resources")
+        incremental = true
+        if (modified != null) modifiedSources = modified
+    }.build()
+    val diagnostics = ArrayList<String>()
+    val logger = object : KSPLogger {
+        private fun record(level: String, message: String, symbol: KSNode?) {
+            val location = symbol?.location as? FileLocation
+            val prefix = if (location == null) "" else "${File(location.filePath).name}:${location.lineNumber}: "
+            diagnostics += "$level: $prefix$message"
+        }
+        override fun logging(message: String, symbol: KSNode?) = Unit
+        override fun info(message: String, symbol: KSNode?) = Unit
+        override fun warn(message: String, symbol: KSNode?) = record("warning", message, symbol)
+        override fun error(message: String, symbol: KSNode?) = record("error", message, symbol)
+        override fun exception(e: Throwable) = throw e
+    }
+    val exit = KotlinSymbolProcessing(config, listOf(AccessCodegenProvider()), logger).execute()
+    val outputs = out.resolve("kotlin").tree().mapKeys { "kotlin/${it.key}" } +
+        out.resolve("resources").tree().mapKeys { "resources/${it.key}" }
+    check(out.resolve("java").tree().isEmpty() && out.resolve("classes").tree().isEmpty()) { "Unexpected Java or class output" }
+    return Run(exit, diagnostics, outputs.toSortedMap())
+}
+
+private fun sameOutputs(expected: Map<String, ByteArray>, actual: Map<String, ByteArray>, what: String) {
+    check(expected.keys == actual.keys) { "$what: files differ\n expected=${expected.keys}\n actual=${actual.keys}" }
+    for ((path, bytes) in expected) {
+        check(bytes.contentEquals(actual.getValue(path))) {
+            "$what: $path differs\n--- expected\n${bytes.decodeToString()}\n--- actual\n${actual.getValue(path).decodeToString()}"
+        }
+    }
+}
+
+private val forbiddenInGeneratedSource = listOf(
+    "Class.forName", "java.lang.reflect", "kotlin.reflect", "MethodHandle", "javaClass", "getDeclared", "getMethod", "::class.members",
+)
+
+private fun golden(fixture: File) {
+    val expectedDirectory = fixture.resolve("expected")
+    val first = ksp(fixture.resolve("input"), options(fixture), work.resolve("${fixture.name}-first"))
+    check(first.exit == KotlinSymbolProcessing.ExitCode.OK && first.diagnostics.isEmpty()) {
+        "${fixture.name}: expected a clean run, got ${first.exit}\n${first.diagnostics.joinToString("\n")}"
+    }
+    check(first.outputs.isNotEmpty()) { "${fixture.name}: nothing generated" }
+    if (update) {
+        expectedDirectory.deleteRecursively()
+        for ((path, bytes) in first.outputs) expectedDirectory.resolve(path).apply { parentFile.mkdirs() }.writeBytes(bytes)
+    }
+    sameOutputs(expectedDirectory.tree(), first.outputs, "${fixture.name} golden")
+
+    // Determinism: the same sources at another absolute path, in another output directory.
+    val relocated = work.resolve("${fixture.name}-relocated-input")
+    relocated.deleteRecursively()
+    fixture.resolve("input").copyRecursively(relocated)
+    val second = ksp(relocated, options(fixture), work.resolve("${fixture.name}-second"))
+    sameOutputs(first.outputs, second.outputs, "${fixture.name} second run")
+
+    for ((path, bytes) in first.outputs) {
+        val text = bytes.decodeToString()
+        check(!text.contains('\r') && text.endsWith("\n")) { "$path: unstable line endings" }
+        check(!text.contains(work.path) && !text.contains(fixtures.path)) { "$path: absolute path leaked" }
+        if (path.endsWith(".kt")) {
+            for (token in forbiddenInGeneratedSource) check(!text.contains(token)) { "$path: generated source uses $token" }
+            // Spelled out: bumping the generator schema must be a visible edit here too.
+            check(text.startsWith("// Generated by access-codegen, generator schema 1. Do not edit.\n")) { "$path: no versioned header" }
+        }
+    }
+}
+
+private fun refused(fixture: File) {
+    val expectedFile = fixture.resolve("diagnostics.txt")
+    val run = ksp(fixture.resolve("input"), options(fixture), work.resolve(fixture.name))
+    // These sources are invalid Kotlin on purpose, and KSP also relays errors of its compiler
+    // frontend; their wording belongs to Kotlin, the expectation covers the processor's own.
+    val actual = run.diagnostics.filter { "access-codegen" in it }.joinToString("") { "$it\n" }
+    if (update) expectedFile.writeText(actual)
+    check(run.exit == KotlinSymbolProcessing.ExitCode.PROCESSING_ERROR) { "${fixture.name}: expected a processing error, got ${run.exit}" }
+    check(expectedFile.readText() == actual) { "${fixture.name}: diagnostics differ\n--- expected\n${expectedFile.readText()}\n--- actual\n$actual" }
+    // A refusal is all or nothing: the reflection path the sources already use stays untouched.
+    check(run.outputs.isEmpty()) { "${fixture.name}: generated ${run.outputs.keys} despite diagnostics" }
+    check(run.diagnostics.all { it.startsWith("error: ") }) { "${fixture.name}: a refusal must be an error" }
+}
+
+/**
+ * Incremental inputs: after an edit, a KSP incremental run told only about the changed file must
+ * leave exactly the outputs a clean run over the edited sources produces.
+ */
+private fun incremental(fixture: File) {
+    val sources = work.resolve("incremental-input")
+    sources.deleteRecursively()
+    fixture.resolve("input").copyRecursively(sources)
+    val directory = work.resolve("incremental")
+    val before = ksp(sources, options(fixture), directory)
+    sameOutputs(fixture.resolve("expected").tree(), before.outputs, "incremental baseline")
+
+    val edited = sources.walkTopDown().first { it.name == "Defaults.kt" }
+    edited.appendText(
+        "\n@dev.pyrlyn.kmpgraal.access.StaticAccess\nclass AddedLater(val value: Int = 1)\n",
+    )
+    val after = ksp(sources, options(fixture), directory, modified = listOf(edited))
+    check(after.exit == KotlinSymbolProcessing.ExitCode.OK && after.diagnostics.isEmpty()) { "incremental run failed: ${after.diagnostics}" }
+    val clean = ksp(sources, options(fixture), work.resolve("incremental-clean"))
+    sameOutputs(clean.outputs, after.outputs, "incremental run against clean run")
+    check(after.outputs.keys.any { it.endsWith("_fixture_AddedLater.kt") }) { "incremental run did not pick up the new class" }
+    check(!before.outputs.getValue(registryPath(after)).contentEquals(after.outputs.getValue(registryPath(after)))) {
+        "aggregating registry was not regenerated"
+    }
+}
+
+private fun registryPath(run: Run): String = run.outputs.keys.single { it.endsWith("/FixtureAccess.kt") }
+
+/** A refusal reason without a refused fixture would be a diagnostic nobody has ever seen fire. */
+private fun everyReasonIsExercised() {
+    val expected = fixtures.walkTopDown().filter { it.name == "diagnostics.txt" }.joinToString("") { it.readText() }
+    val reasons = Reason::class.java.declaredFields.filter { it.type == String::class.java }.map { it.get(null) as String }
+    check(reasons.isNotEmpty()) { "Reason constants were not found" }
+    for (reason in reasons) check("[$reason]" in expected) { "No refused fixture exercises [$reason]" }
+}
+
+private fun runAll() {
+    val directories = fixtures.listFiles { file -> file.isDirectory }!!.sortedBy { it.name }
+    var goldenFixtures = 0
+    var refusedFixtures = 0
+    for (fixture in directories) {
+        // The committed file, even an empty one, is what makes a fixture a refusal.
+        if (fixture.resolve("diagnostics.txt").isFile) {
+            refused(fixture)
+            refusedFixtures++
+        } else {
+            golden(fixture)
+            goldenFixtures++
+        }
+    }
+    check(goldenFixtures >= 2 && refusedFixtures >= 3) { "Fixture set is incomplete: $goldenFixtures golden, $refusedFixtures refused" }
+    incremental(fixtures.resolve("static"))
+    everyReasonIsExercised()
+    println("PASS: $checks generator checks, $goldenFixtures golden and $refusedFixtures refused fixtures")
+}
+
+fun main() {
+    // KSP's embedded compiler frontend leaves non-daemon threads behind; without an explicit exit
+    // on every path the test JVM, and the Gradle task waiting for it, would never finish.
+    val status = try {
+        runAll()
+        0
+    } catch (failure: Throwable) {
+        failure.printStackTrace()
+        1
+    }
+    exitProcess(status)
+}

@@ -1,0 +1,511 @@
+package dev.pyrlyn.kmpgraal.access.codegen
+
+import com.google.devtools.ksp.KspExperimental
+import com.google.devtools.ksp.containingFile
+import com.google.devtools.ksp.getConstructors
+import com.google.devtools.ksp.getDeclaredFunctions
+import com.google.devtools.ksp.getDeclaredProperties
+import com.google.devtools.ksp.getFunctionDeclarationsByName
+import com.google.devtools.ksp.getVisibility
+import com.google.devtools.ksp.isConstructor
+import com.google.devtools.ksp.processing.Resolver
+import com.google.devtools.ksp.symbol.AnnotationUseSiteTarget
+import com.google.devtools.ksp.symbol.ClassKind
+import com.google.devtools.ksp.symbol.KSAnnotated
+import com.google.devtools.ksp.symbol.KSAnnotation
+import com.google.devtools.ksp.symbol.KSClassDeclaration
+import com.google.devtools.ksp.symbol.KSDeclaration
+import com.google.devtools.ksp.symbol.KSFile
+import com.google.devtools.ksp.symbol.KSFunctionDeclaration
+import com.google.devtools.ksp.symbol.KSNode
+import com.google.devtools.ksp.symbol.KSPropertyAccessor
+import com.google.devtools.ksp.symbol.KSPropertyDeclaration
+import com.google.devtools.ksp.symbol.KSPropertyGetter
+import com.google.devtools.ksp.symbol.KSType
+import com.google.devtools.ksp.symbol.KSTypeAlias
+import com.google.devtools.ksp.symbol.KSValueParameter
+import com.google.devtools.ksp.symbol.Modifier
+import com.google.devtools.ksp.symbol.Origin
+import com.google.devtools.ksp.symbol.Visibility
+
+internal const val ACCESS_PACKAGE = "dev.pyrlyn.kmpgraal.access"
+private const val STATIC_ACCESS = "$ACCESS_PACKAGE.StaticAccess"
+private const val ACCESS_EXCLUDE = "$ACCESS_PACKAGE.AccessExclude"
+private const val ACCESS_FACTORY = "$ACCESS_PACKAGE.AccessFactory"
+private const val KEEP_REFLECTION = "$ACCESS_PACKAGE.KeepReflection"
+private const val COMPOSABLE = "androidx.compose.runtime.Composable"
+
+/**
+ * Reads the annotated declarations of one compilation into the generator model. Every declaration
+ * is either modelled exactly or refused with a diagnostic; nothing is dropped quietly.
+ */
+@OptIn(KspExperimental::class)
+internal class Analyzer(private val resolver: Resolver, private val diagnostics: Diagnostics) {
+    private val types = TypeMapper(diagnostics)
+    private val headers = SourceHeaders()
+
+    fun analyze(): Analysis {
+        val typeModels = annotated(STATIC_ACCESS).mapNotNull(::staticAccess)
+        val factories = annotated(ACCESS_FACTORY).mapNotNull(::factory)
+        for (symbol in annotated(ACCESS_EXCLUDE)) {
+            if (!excludesSelectableMember(symbol)) {
+                diagnostics.error(
+                    Reason.MISPLACED_EXCLUDE, symbol, describe(symbol),
+                    "@AccessExclude only applies to a public constructor, property or function declared directly in a @StaticAccess class",
+                )
+            }
+        }
+        val keepRules = annotated(KEEP_REFLECTION).flatMap(::keepRules)
+        reportDuplicates(typeModels, factories)
+        return Analysis(
+            typeModels.sortedBy { it.key },
+            factories.sortedWith(compareBy({ it.key }, { it.callable.signature })),
+            keepRules.sortedWith(compareBy({ it.type }, { it.access }, { it.member ?: "" }, { it.parameterTypes?.joinToString(",") ?: "" })),
+        )
+    }
+
+    /** In depth: KSP otherwise leaves out local declarations, and an annotated one would be skipped silently. */
+    private fun annotated(annotation: String): List<KSAnnotated> =
+        resolver.getSymbolsWithAnnotation(annotation, inDepth = true).toList()
+
+    // ---- @StaticAccess ----------------------------------------------------------------------
+
+    private fun staticAccess(symbol: KSAnnotated): TypeModel? {
+        val annotation = symbol.annotation(STATIC_ACCESS)
+        if (symbol !is KSClassDeclaration) {
+            diagnostics.error(Reason.UNSUPPORTED_TARGET, symbol, describe(symbol), "@StaticAccess applies to classes, interfaces, enums and objects")
+            return null
+        }
+        val subject = symbol.qualifiedName?.asString() ?: symbol.simpleName.asString()
+        val file = symbol.containingFile
+        var supported = true
+        fun refuse(reason: String, problem: String) {
+            diagnostics.error(reason, symbol, subject, problem)
+            supported = false
+        }
+        if (symbol.origin != Origin.KOTLIN || file == null) {
+            refuse(Reason.UNSUPPORTED_TARGET, "only Kotlin source declarations of this compilation get an adapter; call Java classes directly")
+            return null
+        }
+        if (symbol.classKind == ClassKind.ANNOTATION_CLASS) refuse(Reason.UNSUPPORTED_TARGET, "an annotation class has no instances to access")
+        if (symbol.isLocal()) {
+            refuse(Reason.LOCAL_DECLARATION, "a local class has no stable name")
+            return null
+        }
+        if (symbol.packageName.asString().isEmpty()) {
+            refuse(Reason.DEFAULT_PACKAGE, "the class is in the root package, which generated code in a named package cannot reference")
+        }
+        if (Modifier.INNER in symbol.modifiers) refuse(Reason.INNER_CLASS, "an inner class needs an instance of its outer class")
+        if (Modifier.VALUE in symbol.modifiers || Modifier.INLINE in symbol.modifiers) {
+            refuse(Reason.VALUE_CLASS, "a value class is replaced by its underlying type in JVM signatures")
+        }
+        if (symbol.typeParameters.isNotEmpty()) {
+            refuse(Reason.TYPE_PARAMETERS, "a generic class has no single exact typed call; expose a non-generic @AccessFactory function instead")
+        }
+        if (Modifier.EXPECT in symbol.modifiers || Modifier.ACTUAL in symbol.modifiers) {
+            refuse(Reason.EXPECT_ACTUAL, "default values of an expect/actual declaration live on the expect side and are not visible exactly")
+        }
+        if (!symbol.isEffectivelyPublic()) refuse(Reason.NOT_PUBLIC, "the class or an enclosing class is not public; an adapter would widen its visibility")
+        symbol.notCallableReason()?.let { refuse(Reason.NOT_CALLABLE, it) }
+        if (!supported) return null
+
+        val source = kotlinQualifiedName(symbol.qualifiedName!!.asString())
+        val instantiable = symbol.classKind == ClassKind.CLASS &&
+            Modifier.ABSTRACT !in symbol.modifiers && Modifier.SEALED !in symbol.modifiers
+        val constructors = if (!instantiable) emptyList() else symbol.getConstructors()
+            .filter { selected(it) }
+            .map { callable(it, "<init>", "$subject constructor", symbol.getConstructors()) }.toList()
+        val properties = symbol.getDeclaredProperties()
+            .filter { it.origin == Origin.KOTLIN && selected(it) }
+            .map { property(it, "$subject.${it.simpleName.asString()}") }.toList()
+        val functions = symbol.getDeclaredFunctions()
+            .filter { it.origin == Origin.KOTLIN && !it.isConstructor() && selected(it) }
+            .map { callable(it, it.simpleName.asString(), "$subject.${it.simpleName.asString()}", symbol.getAllFunctions()) }.toList()
+        if (constructors.any { it == null } || properties.any { it == null } || functions.any { it == null }) return null
+
+        val functionModels = functions.filterNotNull().sortedWith(compareBy({ it.name }, { it.signature }))
+        for (group in functionModels.groupBy { it.name to it.signature }.values) {
+            if (group.size > 1) {
+                refuse(
+                    Reason.AMBIGUOUS_OVERLOAD,
+                    "functions ${group.first().name}(${group.first().signature}) differ only by @JvmName and cannot be looked up exactly",
+                )
+            }
+        }
+        if (!supported) return null
+        val key = (annotation.argument("key") as? String).orEmpty().ifEmpty { symbol.binaryName() }
+        return TypeModel(
+            key, source, symbol.binaryName(), symbol.classKind == ClassKind.OBJECT,
+            constructors.filterNotNull().sortedBy { it.signature },
+            properties.filterNotNull().sortedBy { it.name },
+            functionModels, file,
+        )
+    }
+
+    /** Public members are selected; an `@AccessExclude` one is left out on the user's explicit word. */
+    private fun selected(member: KSDeclaration): Boolean =
+        member.getVisibility() == Visibility.PUBLIC && member.annotations.none { it.isNamed(ACCESS_EXCLUDE) }
+
+    /** Whether an `@AccessExclude` use sits on a member that [selected] would otherwise pick. */
+    private fun excludesSelectableMember(symbol: KSAnnotated): Boolean {
+        if (symbol !is KSFunctionDeclaration && symbol !is KSPropertyDeclaration) return false
+        val owner = (symbol as KSDeclaration).parentDeclaration as? KSClassDeclaration ?: return false
+        return symbol.getVisibility() == Visibility.PUBLIC && owner.annotations.any { it.isNamed(STATIC_ACCESS) }
+    }
+
+    /** @param scope every function Kotlin could resolve a call of this name to, the function itself included */
+    private fun callable(
+        function: KSFunctionDeclaration,
+        name: String,
+        subject: String,
+        scope: Sequence<KSFunctionDeclaration>,
+    ): CallableModel? {
+        var supported = true
+        fun refuse(reason: String, problem: String) {
+            diagnostics.error(reason, function, subject, problem)
+            supported = false
+        }
+        if (function.typeParameters.isNotEmpty()) refuse(Reason.TYPE_PARAMETERS, "a generic function has no single exact typed call")
+        if (Modifier.SUSPEND in function.modifiers) refuse(Reason.SUSPEND, "a suspend function needs a coroutine, not a plain call")
+        if (function.extensionReceiver != null) refuse(Reason.EXTENSION_RECEIVER, "an extension receiver is not an ordinary argument")
+        if (function.hasContextParameters()) refuse(Reason.CONTEXT_PARAMETERS, "context parameters are resolved implicitly at the call site")
+        if (Modifier.EXPECT in function.modifiers || Modifier.ACTUAL in function.modifiers) {
+            refuse(Reason.EXPECT_ACTUAL, "default values of an expect/actual declaration live on the expect side and are not visible exactly")
+        }
+        if (function.annotations.any { it.isNamed(COMPOSABLE) }) {
+            refuse(Reason.COMPOSABLE, "the Compose compiler changes the signature of a @Composable function")
+        }
+        function.notCallableReason()?.let { refuse(Reason.NOT_CALLABLE, it) }
+
+        val descriptors = resolver.mapToJvmSignature(function)?.let(JvmDescriptors::parameters)
+        if (descriptors == null || descriptors.size != function.parameters.size) {
+            // Also the case for any shape whose JVM method takes hidden parameters.
+            if (supported) refuse(Reason.JVM_SIGNATURE, "KSP reports no JVM signature with one parameter per Kotlin parameter")
+            return null
+        }
+        val parameters = function.parameters.mapIndexed { index, parameter ->
+            val parameterName = parameter.name?.asString()
+            val parameterSubject = "$subject parameter ${parameterName ?: index}"
+            when {
+                parameterName == null -> {
+                    diagnostics.error(Reason.UNSUPPORTED_TYPE, function, parameterSubject, "the parameter has no name to pass it by")
+                    null
+                }
+                parameter.isVararg -> {
+                    diagnostics.error(
+                        Reason.VARARG, function, parameterSubject,
+                        "a vararg call spreads a copy of the array, and KSP does not report the array type of the JVM parameter",
+                    )
+                    null
+                }
+                else -> types.map(parameter.type.resolve(), descriptors[index], function, parameterSubject)
+                    ?.let { ParameterModel(parameterName, it, parameter.hasDefault) }
+            }
+        }
+        if (parameters.any { it == null }) return null
+        if (parameters.count { it!!.optional } > MAX_OPTIONAL_PARAMETERS) {
+            refuse(
+                Reason.TOO_MANY_DEFAULTS,
+                "more than $MAX_OPTIONAL_PARAMETERS parameters have default values; every subset of defaults needs its own typed call",
+            )
+        }
+        if (!supported) return null
+        val model = CallableModel(name, parameters.filterNotNull())
+        defaultHijacker(function, model, scope)?.let {
+            diagnostics.error(
+                Reason.AMBIGUOUS_DEFAULT, function, subject,
+                "a call that omits default arguments could resolve to the overload $it instead; no source form pins this overload",
+            )
+            return null
+        }
+        return model
+    }
+
+    /**
+     * A call that leaves out defaulted arguments is resolved by Kotlin again, and an overload that
+     * needs no defaults wins. Compared by parameter names only, so it errs towards refusing.
+     *
+     * @return a rendering of the first overload such a call could select instead, if any
+     */
+    private fun defaultHijacker(function: KSFunctionDeclaration, model: CallableModel, scope: Sequence<KSFunctionDeclaration>): String? {
+        val optional = model.parameters.filter { it.optional }.map { it.name }
+        if (optional.isEmpty()) return null
+        val own = resolver.mapToJvmSignature(function)
+        val name = function.simpleName.asString()
+        val rivals = scope.filter { it.simpleName.asString() == name && resolver.mapToJvmSignature(it) != own }.toList()
+        for (mask in 1 until (1 shl optional.size)) {
+            val omitted = optional.filterIndexed { bit, _ -> mask and (1 shl bit) != 0 }.toSet()
+            val passed = model.parameters.map { it.name }.filter { it !in omitted }.toSet()
+            for (rival in rivals) {
+                val names = rival.parameters.map { it.name?.asString() }
+                val required = rival.parameters.filter { !it.hasDefault && !it.isVararg }.map { it.name?.asString() }
+                if (names.containsAll(passed) && passed.containsAll(required)) {
+                    return name + rival.parameters.joinToString(", ", "(", ")") { "${it.name?.asString()}: ${it.type}" }
+                }
+            }
+        }
+        return null
+    }
+
+    private fun property(property: KSPropertyDeclaration, subject: String): PropertyModel? {
+        var supported = true
+        fun refuse(reason: String, problem: String) {
+            diagnostics.error(reason, property, subject, problem)
+            supported = false
+        }
+        if (property.typeParameters.isNotEmpty()) refuse(Reason.TYPE_PARAMETERS, "a generic property has no single exact typed access")
+        if (property.extensionReceiver != null) refuse(Reason.EXTENSION_RECEIVER, "an extension receiver is not an ordinary argument")
+        if (property.hasContextParameters()) refuse(Reason.CONTEXT_PARAMETERS, "context parameters are resolved implicitly at the call site")
+        if (Modifier.EXPECT in property.modifiers || Modifier.ACTUAL in property.modifiers) {
+            refuse(Reason.EXPECT_ACTUAL, "an expect/actual property is not visible exactly")
+        }
+        val accessors = listOfNotNull(property, property.getter, property.setter)
+        if (accessors.any { accessor -> accessor.annotations.any { it.isNamed(COMPOSABLE) } }) {
+            refuse(Reason.COMPOSABLE, "the Compose compiler changes the signature of a @Composable accessor")
+        }
+        property.notCallableReason()?.let { refuse(Reason.NOT_CALLABLE, it) }
+        val descriptor = resolver.mapToJvmSignature(property)
+        if (descriptor == null) {
+            if (supported) refuse(Reason.JVM_SIGNATURE, "KSP reports no JVM type for the property")
+            return null
+        }
+        val type = types.map(property.type.resolve(), descriptor, property, subject) ?: return null
+        val setter = property.setter
+        val writable = property.isMutable && setter != null &&
+            setter.modifiers.none { it == Modifier.PRIVATE || it == Modifier.PROTECTED || it == Modifier.INTERNAL }
+        return if (supported) PropertyModel(property.simpleName.asString(), type, writable) else null
+    }
+
+    // ---- @AccessFactory ---------------------------------------------------------------------
+
+    private fun factory(symbol: KSAnnotated): FactoryModel? {
+        val annotation = symbol.annotation(ACCESS_FACTORY)
+        val file = symbol.containingFile
+        if (symbol !is KSFunctionDeclaration || symbol.isConstructor() || symbol.origin != Origin.KOTLIN || file == null) {
+            diagnostics.error(Reason.UNSUPPORTED_TARGET, symbol, describe(symbol), "@AccessFactory applies to Kotlin source functions of this compilation")
+            return null
+        }
+        val qualified = symbol.qualifiedName?.asString()
+        val subject = qualified ?: symbol.simpleName.asString()
+        var supported = true
+        fun refuse(reason: String, problem: String) {
+            diagnostics.error(reason, symbol, subject, problem)
+            supported = false
+        }
+        when (val owner = symbol.parentDeclaration) {
+            null -> if (symbol.packageName.asString().isEmpty()) {
+                refuse(Reason.DEFAULT_PACKAGE, "the function is in the root package, which generated code in a named package cannot reference")
+            }
+            is KSClassDeclaration -> when {
+                owner.isLocal() -> refuse(Reason.LOCAL_DECLARATION, "a function of a local class cannot be called from generated code")
+                owner.classKind != ClassKind.OBJECT -> refuse(
+                    Reason.FACTORY_OWNER,
+                    "a factory must be a top-level, object or companion-object function; this one needs an instance of ${owner.simpleName.asString()}",
+                )
+            }
+            else -> refuse(Reason.LOCAL_DECLARATION, "a local function cannot be called from generated code")
+        }
+        if (qualified == null && supported) refuse(Reason.LOCAL_DECLARATION, "the function has no qualified name")
+        if (!symbol.isEffectivelyPublic()) refuse(Reason.NOT_PUBLIC, "the function or an enclosing declaration is not public; an adapter would widen its visibility")
+        val owner = symbol.parentDeclaration as? KSClassDeclaration
+        val scope = when {
+            owner != null -> owner.getAllFunctions()
+            qualified != null -> resolver.getFunctionDeclarationsByName(qualified, includeTopLevel = true)
+            else -> emptySequence()
+        }
+        val callable = callable(symbol, symbol.simpleName.asString(), subject, scope)
+        if (!supported || callable == null) return null
+        val key = (annotation.argument("key") as? String).orEmpty().ifEmpty { qualified!! }
+        return FactoryModel(key, kotlinQualifiedName(qualified!!), callable, file)
+    }
+
+    private fun reportDuplicates(typeModels: List<TypeModel>, factories: List<FactoryModel>) {
+        for ((key, group) in typeModels.groupBy { it.key }) {
+            if (group.size > 1) {
+                diagnostics.error(
+                    Reason.DUPLICATE_KEY, null, "key ${kotlinString(key)}",
+                    "claimed by ${group.map { it.binaryName }.sorted().joinToString(" and ")}",
+                )
+            }
+        }
+        for ((id, group) in factories.groupBy { it.key to it.callable.signature }) {
+            if (group.size > 1) {
+                diagnostics.error(
+                    Reason.DUPLICATE_KEY, null, "factory key ${kotlinString(id.first)} with parameters (${id.second})",
+                    "claimed by ${group.map { it.callee }.sorted().joinToString(" and ")}",
+                )
+            }
+        }
+    }
+
+    // ---- @KeepReflection --------------------------------------------------------------------
+
+    private fun keepRules(symbol: KSAnnotated): List<KeepRule> =
+        symbol.annotations.filter { it.isNamed(KEEP_REFLECTION) }.mapNotNull { keepRule(symbol, it) }.toList()
+
+    private fun keepRule(symbol: KSAnnotated, annotation: KSAnnotation): KeepRule? {
+        // An accessor has no source position of its own.
+        val at: KSNode = if (symbol is KSPropertyAccessor) symbol.receiver else symbol
+        val subject = describe(at)
+        val file = at.containingFile
+        fun refuse(reason: String, problem: String): KeepRule? {
+            diagnostics.error(reason, at, subject, problem)
+            return null
+        }
+        if (file == null || symbol.origin != Origin.KOTLIN && symbol !is KSPropertyAccessor) {
+            return refuse(Reason.UNSUPPORTED_TARGET, "@KeepReflection applies to Kotlin source declarations of this compilation")
+        }
+        val rationale = (annotation.argument("rationale") as? String).orEmpty()
+        if (rationale.isBlank()) return refuse(Reason.KEEP_RATIONALE, "@KeepReflection needs a non-blank rationale; it is the provenance of the metadata entry")
+        return when (symbol) {
+            is KSClassDeclaration ->
+                if (symbol.isLocal()) refuse(Reason.LOCAL_DECLARATION, "a local class has no stable binary name")
+                else KeepRule(symbol.binaryName(), KeepAccess.TYPE, null, null, rationale, file)
+            is KSFunctionDeclaration -> keepFunction(symbol, subject, rationale, file)
+            is KSPropertyAccessor -> keepAccessor(symbol, subject, rationale, file)
+            is KSPropertyDeclaration -> when (annotation.useSiteTarget) {
+                AnnotationUseSiteTarget.FIELD -> keepField(symbol, subject, rationale, file)
+                else -> refuse(
+                    Reason.KEEP_TARGET,
+                    "a property is up to three JVM members; name one with @get:KeepReflection, @set:KeepReflection or @field:KeepReflection",
+                )
+            }
+            else -> refuse(Reason.KEEP_TARGET, "@KeepReflection applies to a class, constructor, function, property accessor or backing field")
+        }
+    }
+
+    private fun keepFunction(function: KSFunctionDeclaration, subject: String, rationale: String, file: KSFile): KeepRule? {
+        fun refuse(reason: String, problem: String): KeepRule? {
+            diagnostics.error(reason, function, subject, problem)
+            return null
+        }
+        if (function.parentDeclaration.let { it != null && it !is KSClassDeclaration } || function.isLocalMember()) {
+            return refuse(Reason.LOCAL_DECLARATION, "a local function has no stable JVM name")
+        }
+        if (Modifier.SUSPEND in function.modifiers) return refuse(Reason.SUSPEND, "KSP does not report the continuation parameter of the JVM method")
+        if (function.parameters.any { it.isVararg }) return refuse(Reason.VARARG, "KSP does not report the array type of the JVM parameter")
+        if (function.extensionReceiver != null) return refuse(Reason.EXTENSION_RECEIVER, "the receiver is a hidden JVM parameter")
+        if (function.hasContextParameters()) return refuse(Reason.CONTEXT_PARAMETERS, "context parameters are hidden JVM parameters")
+        if (function.annotations.any { it.isNamed(COMPOSABLE) }) return refuse(Reason.COMPOSABLE, "the Compose compiler changes the signature of a @Composable function")
+        if (function.typeParameters.any { it.isReified }) return refuse(Reason.TYPE_PARAMETERS, "a reified function has no JVM method that reflection can call")
+        if (!function.isConstructor() && function.getVisibility() == Visibility.INTERNAL) {
+            return refuse(Reason.MANGLED_JVM_NAME, "the JVM name of an internal function contains the module name")
+        }
+        val jvmAnnotations = function.annotations.mapNotNull { it.qualifiedName() }.toSet()
+        if ("kotlin.jvm.JvmStatic" in jvmAnnotations || "kotlin.jvm.JvmOverloads" in jvmAnnotations) {
+            return refuse(Reason.AMBIGUOUS_JVM_MEMBER, "@JvmStatic and @JvmOverloads compile to several JVM methods; an exact entry names one")
+        }
+        val signatureTypes = function.parameters.map { it.type.resolve() } + listOfNotNull(function.returnType?.resolve())
+        if (signatureTypes.any { it.isValueClass() }) {
+            return refuse(Reason.MANGLED_JVM_NAME, "a value class in the signature mangles the JVM name")
+        }
+        val owner = resolver.getOwnerJvmClassName(function)
+        val name = if (function.isConstructor()) "<init>" else resolver.getJvmName(function)
+        val parameterTypes = resolver.mapToJvmSignature(function)?.let(JvmDescriptors::parameters)
+            ?.map { JvmDescriptors.typeName(it) }
+        if (owner == null || name == null || parameterTypes == null || parameterTypes.size != function.parameters.size || parameterTypes.any { it == null }) {
+            return refuse(Reason.JVM_SIGNATURE, "KSP reports no exact JVM owner, name and signature")
+        }
+        return KeepRule(owner, KeepAccess.INVOKE, name, parameterTypes.filterNotNull(), rationale, file)
+    }
+
+    private fun keepAccessor(accessor: KSPropertyAccessor, subject: String, rationale: String, file: KSFile): KeepRule? {
+        val property = accessor.receiver
+        fun refuse(reason: String, problem: String): KeepRule? {
+            diagnostics.error(reason, property, subject, problem)
+            return null
+        }
+        if (property.isLocalMember()) return refuse(Reason.LOCAL_DECLARATION, "a local property has no JVM accessor")
+        if (property.extensionReceiver != null) return refuse(Reason.EXTENSION_RECEIVER, "the receiver is a hidden JVM parameter")
+        if (property.hasContextParameters()) return refuse(Reason.CONTEXT_PARAMETERS, "context parameters are hidden JVM parameters")
+        when (property.getVisibility()) {
+            Visibility.INTERNAL -> return refuse(Reason.MANGLED_JVM_NAME, "the JVM name of an internal accessor contains the module name")
+            Visibility.PRIVATE -> return refuse(Reason.KEEP_TARGET, "a private property may compile to a bare field without accessors; use @field:KeepReflection")
+            else -> Unit
+        }
+        val jvmAnnotations = (property.annotations + accessor.annotations).mapNotNull { it.qualifiedName() }.toSet()
+        if ("kotlin.jvm.JvmStatic" in jvmAnnotations) {
+            return refuse(Reason.AMBIGUOUS_JVM_MEMBER, "@JvmStatic compiles to several JVM methods; an exact entry names one")
+        }
+        if (accessor.annotations.any { it.isNamed(COMPOSABLE) }) return refuse(Reason.COMPOSABLE, "the Compose compiler changes the signature of a @Composable accessor")
+        if (property.type.resolve().isValueClass()) return refuse(Reason.MANGLED_JVM_NAME, "a value class property type mangles the JVM accessor name")
+        val owner = resolver.getOwnerJvmClassName(property)
+        val name = resolver.getJvmName(accessor)
+        val type = resolver.mapToJvmSignature(property)?.let(JvmDescriptors::typeName)
+        if (owner == null || name == null || type == null) return refuse(Reason.JVM_SIGNATURE, "KSP reports no exact JVM owner, name and type")
+        val parameterTypes = if (accessor is KSPropertyGetter) emptyList() else listOf(type)
+        return KeepRule(owner, KeepAccess.INVOKE, name, parameterTypes, rationale, file)
+    }
+
+    private fun keepField(property: KSPropertyDeclaration, subject: String, rationale: String, file: KSFile): KeepRule? {
+        fun refuse(reason: String, problem: String): KeepRule? {
+            diagnostics.error(reason, property, subject, problem)
+            return null
+        }
+        if (property.isLocalMember()) return refuse(Reason.LOCAL_DECLARATION, "a local property has no JVM field")
+        if (!property.hasBackingField) return refuse(Reason.KEEP_TARGET, "the property has no backing field")
+        if ((property.parentDeclaration as? KSClassDeclaration)?.isCompanionObject == true) {
+            return refuse(Reason.KEEP_TARGET, "the backing field of a companion-object property belongs to the enclosing class; keep it there")
+        }
+        val owner = resolver.getOwnerJvmClassName(property)
+            ?: return refuse(Reason.JVM_SIGNATURE, "KSP reports no JVM owner for the field")
+        return KeepRule(owner, KeepAccess.FIELD, property.simpleName.asString(), null, rationale, file)
+    }
+
+    // ---- shared helpers ---------------------------------------------------------------------
+
+    private fun KSAnnotated.annotation(name: String): KSAnnotation = annotations.first { it.isNamed(name) }
+
+    private fun KSAnnotation.qualifiedName(): String? = annotationType.resolve().declaration.qualifiedName?.asString()
+
+    private fun KSAnnotation.isNamed(name: String): Boolean =
+        shortName.asString() == name.substringAfterLast('.') && qualifiedName() == name
+
+    private fun KSAnnotation.argument(name: String): Any? = arguments.firstOrNull { it.name?.asString() == name }?.value
+
+    private fun KSClassDeclaration.isLocal(): Boolean =
+        qualifiedName == null || generateSequence<KSDeclaration>(this) { it.parentDeclaration }.any { it !is KSClassDeclaration }
+
+    private fun KSDeclaration.isLocalMember(): Boolean =
+        generateSequence(parentDeclaration) { it.parentDeclaration }.any { it !is KSClassDeclaration }
+
+    private fun KSFunctionDeclaration.hasContextParameters(): Boolean =
+        contextParameters.isNotEmpty() || headers.hasContextModifier(this)
+
+    private fun KSPropertyDeclaration.hasContextParameters(): Boolean =
+        contextParameters.isNotEmpty() || headers.hasContextModifier(this)
+
+    private fun KSDeclaration.isEffectivelyPublic(): Boolean =
+        generateSequence(this) { it.parentDeclaration }.all { it.getVisibility() == Visibility.PUBLIC }
+
+    private fun KSType.isValueClass(): Boolean {
+        var current = this
+        while (true) {
+            val alias = current.declaration as? KSTypeAlias ?: break
+            current = alias.type.resolve()
+        }
+        return Modifier.VALUE in current.declaration.modifiers || Modifier.INLINE in current.declaration.modifiers
+    }
+
+    /** Why generated code could not call the declaration, although it is public. */
+    private fun KSAnnotated.notCallableReason(): String? {
+        for (annotation in annotations) {
+            val declaration = annotation.annotationType.resolve().declaration
+            if (declaration.qualifiedName?.asString() == "kotlin.Deprecated") {
+                val level = annotation.argument("level").toString()
+                if (level.endsWith("ERROR") || level.endsWith("HIDDEN")) return "it is deprecated with level ${level.substringAfterLast('.')} and cannot be called"
+            }
+            if (declaration.annotations.any { it.shortName.asString() == "RequiresOptIn" && it.qualifiedName() == "kotlin.RequiresOptIn" }) {
+                return "calling it requires opting in to @${annotation.shortName.asString()}, which generated code must not do on the caller's behalf"
+            }
+        }
+        return null
+    }
+
+    private fun describe(node: KSNode): String = when (node) {
+        is KSDeclaration -> node.qualifiedName?.asString() ?: node.simpleName.asString()
+        is KSPropertyAccessor -> describe(node.receiver) + if (node is KSPropertyGetter) " getter" else " setter"
+        is KSValueParameter -> "parameter ${node.name?.asString() ?: node}"
+        else -> node.toString()
+    }
+}
