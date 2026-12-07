@@ -555,6 +555,41 @@ artifacts*). What a sidecar does change:
 Excluding the foreign-architecture library (section a) is different in kind: those
 bytes leave the distribution entirely.
 
+## g. Applied in an image (macOS arm64)
+
+The chat sample, strict metadata in both modes, built from one commit
+(`0de3435`): three cold and three warm builds per mode, five runs per build.
+`optimized` applies both shipped profiles, `skiko-jni` and `skiko-resources`.
+Medians of the cold builds; every metric, the warm builds and the raw samples are in
+[measurements/macos-arm64](measurements/macos-arm64/compare.md).
+
+| | compatibility | optimized | Delta |
+|---|---:|---:|---:|
+| Embedded resources, bytes (files) | 44,593,464 (17) | 22,387,768 (15) | -22,205,696 (-2) |
+| Image heap, bytes | 76,021,760 | 51,642,368 | -24,379,392 |
+| Code area, bytes | 25,558,112 | 23,279,840 | -2,278,272 |
+| Executable, bytes | 102,650,584 | 75,773,240 | -26,877,344 |
+| Sidecar files, bytes | 4,949,376 | 4,949,376 | 0 |
+| Distribution (13 files), bytes | 107,599,960 | 80,722,616 | -26,877,344 |
+| `native-image` total time, s | 47.381 | 44.898 | -2.483 |
+| Builder peak RSS, bytes | 3,537,502,208 | 3,209,347,072 | -328,155,136 |
+| Run wall time, s | 1.352 | 1.333 | -0.018 |
+| Run peak RSS, bytes | 292,225,024 | 290,029,568 | -2,195,456 |
+
+What belongs to which profile: the resources profile removes exactly the two entries
+it names, 22,205,600 bytes of `libskiko-macos-x64.dylib` and 96 bytes of its
+checksum, which is the whole change of the embedded resources. Code area and the JNI
+counts are the JNI profile's; they equal the JNI-only series in
+[skiko-jni](../skiko-jni/README.md) (code area 23,279,904, executable 98,163,512).
+The run time and the memory of the running application do not change beyond the
+spread of the samples: the excluded library was never loaded. The first run after a
+build takes 2.8 to 4.3 s across the series and the ranges of the two modes overlap
+(warm builds: 2.860 to 3.128 s in compatibility, 2.775 to 3.544 s in optimized), so
+its difference is not counted as a result.
+
+One host and one application. On Linux, Windows and macOS x64 no resources profile
+exists, so there `optimized` embeds the same resources as `compatibility`.
+
 ## Every UNKNOWN in one place
 
 | # | Open question | Proof that is missing |
