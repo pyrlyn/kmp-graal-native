@@ -37,6 +37,10 @@ internal class TypeMapper(private val diagnostics: Diagnostics) {
         "kotlin.ExtensionFunctionType", "kotlin.ParameterName", "kotlin.UnsafeVariance",
     )
 
+    /** The wrapper descriptor of a primitive one; any other descriptor as it is. */
+    fun boxed(descriptor: String): String =
+        primitives.values.firstOrNull { it.descriptor == descriptor }?.boxedDescriptor ?: descriptor
+
     /**
      * @param descriptor JVM field descriptor KSP reports for this position
      * @return null after reporting why the type cannot be generated exactly

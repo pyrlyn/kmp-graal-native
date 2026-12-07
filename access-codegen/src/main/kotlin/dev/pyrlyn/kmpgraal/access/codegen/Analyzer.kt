@@ -318,11 +318,26 @@ internal class Analyzer(private val resolver: Resolver, private val diagnostics:
             if (supported) refuse(Reason.JVM_SIGNATURE, "KSP reports no JVM type for the property")
             return null
         }
-        val type = types.map(property.type.resolve(), descriptor, property, subject) ?: return null
+        // KSP reports the declared type. The getter of a primitive property returns the wrapper
+        // as soon as it overrides a getter of another JVM type, such as a generic one: the bridge
+        // the compiler adds for that one delegates to it.
+        val getterDescriptor =
+            if (overridden(property).any { resolver.mapToJvmSignature(it) != descriptor }) types.boxed(descriptor) else descriptor
+        val type = types.map(property.type.resolve(), getterDescriptor, property, subject) ?: return null
         val setter = property.setter
         val writable = property.isMutable && setter != null &&
             setter.modifiers.none { it == Modifier.PRIVATE || it == Modifier.PROTECTED || it == Modifier.INTERNAL }
         return if (supported) PropertyModel(property.simpleName.asString(), type, writable) else null
+    }
+
+    /** Every property of a supertype that [property] overrides, directly or not. */
+    private fun overridden(property: KSPropertyDeclaration): Sequence<KSPropertyDeclaration> {
+        val owner = property.parentDeclaration as? KSClassDeclaration
+        if (owner == null || Modifier.OVERRIDE !in property.modifiers) return emptySequence()
+        val name = property.simpleName.asString()
+        return owner.getAllSuperTypes().mapNotNull { it.declaration as? KSClassDeclaration }
+            .flatMap { it.getDeclaredProperties() }
+            .filter { it.simpleName.asString() == name && resolver.overrides(property, it) }
     }
 
     // ---- @AccessFactory ---------------------------------------------------------------------

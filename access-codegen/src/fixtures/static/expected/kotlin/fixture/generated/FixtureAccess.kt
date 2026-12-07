@@ -12,6 +12,7 @@ public object FixtureAccess : dev.pyrlyn.kmpgraal.access.AccessRegistry {
         FixtureAccess_fixture_Depot_Pallet,
         FixtureAccess_fixture_Excluding,
         FixtureAccess_fixture_Generics,
+        FixtureAccess_fixture_IntMeasure,
         FixtureAccess_fixture_Keywords,
         FixtureAccess_fixture_Nullables,
         FixtureAccess_fixture_Outer_Companion,
@@ -122,6 +123,7 @@ public object FixtureAccess : dev.pyrlyn.kmpgraal.access.AccessRegistry {
         "fixture.Depot\$Pallet" -> FixtureAccess_fixture_Depot_Pallet
         "fixture.Excluding" -> FixtureAccess_fixture_Excluding
         "fixture.Generics" -> FixtureAccess_fixture_Generics
+        "fixture.IntMeasure" -> FixtureAccess_fixture_IntMeasure
         "fixture.Keywords" -> FixtureAccess_fixture_Keywords
         "fixture.Nullables" -> FixtureAccess_fixture_Nullables
         "fixture.Outer\$Companion" -> FixtureAccess_fixture_Outer_Companion

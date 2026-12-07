@@ -5,9 +5,23 @@
   "rules": [
     {
       "type": "fixture.keep.IntSink",
+      "member": "getLast()",
+      "access": "invoke",
+      "rationale": "Returns the wrapper on the JVM, under the same name",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.IntSink",
       "member": "put(int)",
       "access": "invoke",
       "rationale": "The typed override, not its bridge",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.IntSink",
+      "member": "setLast(int)",
+      "access": "invoke",
+      "rationale": "Takes the primitive on the JVM",
       "source": "Owners.kt"
     },
     {

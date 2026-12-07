@@ -29,11 +29,15 @@ object Limits {
 }
 
 interface Sink<T> {
+    var last: T
+
     fun put(value: T)
 }
 
 class IntSink : Sink<Int> {
-    var last: Int = 0
+    @get:KeepReflection(rationale = "Returns the wrapper on the JVM, under the same name")
+    @set:KeepReflection(rationale = "Takes the primitive on the JVM")
+    override var last: Int = 0
 
     @KeepReflection(rationale = "The typed override, not its bridge")
     override fun put(value: Int) {

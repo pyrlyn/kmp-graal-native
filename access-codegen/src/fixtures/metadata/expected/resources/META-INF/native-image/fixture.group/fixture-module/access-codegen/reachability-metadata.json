@@ -3,7 +3,9 @@
     {
       "type": "fixture.keep.IntSink",
       "methods": [
+        { "name": "getLast", "parameterTypes": [] },
         { "name": "put", "parameterTypes": ["int"] },
+        { "name": "setLast", "parameterTypes": ["int"] },
         { "name": "wide", "parameterTypes": ["kotlin.jvm.functions.Function2", "java.lang.Void", "java.util.Map$Entry", "int[][][]", "char"] }
       ]
     },

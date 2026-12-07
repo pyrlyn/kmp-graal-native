@@ -10,7 +10,9 @@ public interface PropertyAccess {
     String name();
 
     /**
-     * Erased JVM class of the property; a primitive class for a non-null Kotlin primitive.
+     * Erased JVM class the getter of the property returns: a primitive class for a non-null Kotlin
+     * primitive, unless the property overrides one whose getter returns another class (a generic
+     * one, say), in which case it is the wrapper class as on the JVM.
      *
      * @return the erased class
      */

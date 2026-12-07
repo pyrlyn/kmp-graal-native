@@ -12,6 +12,7 @@ import fixture.Derived
 import fixture.Excluding
 import fixture.Generics
 import fixture.Holder
+import fixture.IntMeasure
 import fixture.Keywords
 import fixture.Nullables
 import fixture.Outer
@@ -60,7 +61,7 @@ private fun registry() {
     eq(
         setOf(
             "fixture.Base", "fixture.Color", "fixture.Crate", "fixture.Defaults", "fixture.Depot\$Pallet", "fixture.Excluding",
-            "fixture.Generics", "fixture.Keywords", "fixture.Nullables", "fixture.Outer\$Companion", "fixture.Outer\$Nested",
+            "fixture.Generics", "fixture.IntMeasure", "fixture.Keywords", "fixture.Nullables", "fixture.Outer\$Companion", "fixture.Outer\$Nested",
             "fixture.Outer\$Nested\$Deep", "fixture.Overloads", "fixture.Shape", "marker",
         ),
         keys.toSet(),
@@ -339,6 +340,20 @@ private fun kinds() {
     eq("1:2:k", keywords.function("fun", INT, STRING).invoke(keyword, 2, "k"))
 }
 
+private fun overrides() {
+    val access = type("fixture.IntMeasure")
+    val instance = access.constructor(INT, INT).newInstance(1, 2) as IntMeasure
+    // What `getValue()` returns once it overrides `T getValue()`; `plain` shows the usual case.
+    eq(BOXED_INT, access.property("value").type())
+    eq(BOXED_INT, access.property("latest").type())
+    eq(INT, access.property("plain").type())
+    eq(false, access.property("value").isNullable)
+    eq(1, access.property("value").get(instance))
+    access.property("latest").set(instance, 5)
+    eq(5, instance.latest)
+    fails<NullPointerException> { access.property("latest").set(instance, null) }
+}
+
 /**
  * Names that need care in generated source: a keyword as registry name, a class name that is no
  * plain identifier, and root packages named like the adapters' own parameters and properties.
@@ -392,7 +407,7 @@ private fun reflectionParity() {
         for (property in access.properties()) {
             val name = property.name()
             val getter = "get" + name.replaceFirstChar { it.uppercaseChar() }
-            val jvmType = clazz.methods.firstOrNull { it.name == getter && it.parameterCount == 0 }?.returnType
+            val jvmType = clazz.methods.firstOrNull { it.name == getter && it.parameterCount == 0 && !it.isBridge }?.returnType
                 // A const val has no getter; its field lives in the class enclosing the companion.
                 ?: (clazz.enclosingClass ?: clazz).getField(name).type
             eq(jvmType, property.type())
@@ -543,7 +558,7 @@ private fun metadata() {
     eq("generated", provenance["owner"])
     eq("access-codegen 1", provenance["generator"])
     val rules = provenance.getValue("rules") as List<Map<String, Any?>>
-    eq(28, rules.size)
+    eq(30, rules.size)
     val explained = HashSet<String>()
     for (rule in rules) {
         eq(listOf("type", "member", "access", "rationale", "source"), rule.keys.toList())
@@ -564,6 +579,8 @@ private fun metadata() {
     // Shapes whose JVM member is not the Kotlin signature KSP derives its descriptor from.
     eq(true, "fixture.keep.Table\$Row|invoke|<init>(fixture.keep.Table,int,java.lang.String)" in registered)
     eq(true, "fixture.keep.IntSink|invoke|put(int)" in registered)
+    eq(true, "fixture.keep.IntSink|invoke|setLast(int)" in registered)
+    eq(true, "fixture.keep.IntSink|invoke|getLast()" in registered)
     eq(true, "fixture.keep.Limits|invoke|renamed()" in registered)
     eq(true, "fixture.keep.Tag|invoke|label()" in registered)
     eq(true, "fixture.keep.LegacyParts|field|PART_LIMIT" in registered)
@@ -598,6 +615,7 @@ fun main(arguments: Array<String>) {
     kinds()
     rivals()
     names()
+    overrides()
     reflectionParity()
     javaCaller()
     metadata()

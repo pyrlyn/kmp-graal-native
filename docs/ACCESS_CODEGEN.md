@@ -140,7 +140,9 @@ handles, and the tests check the compiled class files for the same.
 | Inherited members | not listed; call them through the adapter of the declaring type | `getMethod` finds them |
 
 `PropertyAccess.type()` and `ParameterAccess.type()` are the erased JVM class: the primitive class
-for a non-null Kotlin primitive, the wrapper class for a nullable one.
+for a non-null Kotlin primitive, the wrapper class for a nullable one. A property is described by
+what its getter returns: `override val value: Int` of an `interface Holder<T> { val value: T }`
+has the type `java.lang.Integer`, as `getValue()` has on the JVM.
 
 ### Default values
 
