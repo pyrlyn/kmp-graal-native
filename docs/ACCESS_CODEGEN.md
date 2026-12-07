@@ -55,8 +55,8 @@ Package `dev.pyrlyn.kmpgraal.access`, recorded in [`API_PUBLIC.txt`](API_PUBLIC.
 | `@KeepReflection(rationale)` | class, constructor, function, `@get:`/`@set:`/`@field:` of a property | Generates one exact metadata entry. |
 
 All four have source retention: the class files of annotated declarations do not change.
-`@AccessExclude` and `@KeepReflection` declare no `@Target`, because Java has no element type for
-a Kotlin property; the processor reports every misplaced use instead.
+`@AccessExclude` and `@KeepReflection` declare no `@Target`: the processor reports every misplaced
+use with its own diagnostic, which names the reason, instead of a compiler error.
 
 | Contract | Purpose |
 |---|---|
@@ -355,6 +355,13 @@ that carrying the annotation and the registry on the classpath does not inflate 
 | `image_details.code_area.bytes` | 5312800 | 5312992 to 5313040 | 5315200 to 5316544 |
 | `image_details.total_bytes` | 13063896 | 13063896 | 13063904 |
 
+The table was measured while `access-api` was a Java module. After its conversion to Kotlin, one
+strict build of each variant (the staged copy of the release audit): without the adapter nothing
+changed (243 reflection types, 4096 / 18455 / 4655 reachable types / methods / fields, code area
+5313024, total 13063896); with the adapter 240 reflection types, 4109 / 18478 / 4668 reachable,
+code area 5316112, total 13063904. The Kotlin contracts cost 2 reachable types and 9 reachable
+methods more than the Java ones; the reflection counts and the image size are the same.
+
 What the numbers say:
 
 - **Fewer registrations.** Three types leave the reflection set. The analysis entry points
@@ -367,8 +374,8 @@ What the numbers say:
   variants overlap; the builds with the call-tree option reported 499 and 489. The smoke script
   prints it and asserts `types.reflection` only.
 - **More reachable code, not less.** The registry, the adapter objects and the `access-api`
-  contracts add 11 types, 14 methods and 13 fields; the code area grows by 2.2 to 3.5 KB and the
-  image by 8 bytes. With one opted-in type the adapter costs more than the removed registration
+  contracts add 11 types, 14 methods and 13 fields (13, 23 and 13 with the Kotlin contracts); the
+  code area grows by 2.2 to 3.5 KB and the image by 8 bytes. With one opted-in type the adapter costs more than the removed registration
   saves. No size reduction is claimed for larger type models either; it has to be measured.
 - **`:launcher` against `origin/main`**: two more reachable methods and about 200 bytes of code,
   from splitting the shared `report` function out of `main`. Reflection counts are unchanged.
