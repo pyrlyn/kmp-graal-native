@@ -46,6 +46,14 @@ graalvmNative {
             if (providers.gradleProperty("strictMetadata").orNull == "true") {
                 buildArgs.add("--exact-reachability-metadata")
             }
+            providers.gradleProperty("experimentMetadataDir").orNull?.let { directory ->
+                // Hosted platform experiment only: use fresh app-owned agent output, never publish it.
+                val metadata = file(directory)
+                require(metadata.resolve("reachability-metadata.json").isFile) {
+                    "experimentMetadataDir must contain reachability-metadata.json"
+                }
+                buildArgs.add("-H:ConfigurationFileDirectories=${metadata.absolutePath}")
+            }
             val defaultArgs = listOf(
                 "--features=kmpgraal.KmpComposeFeature",
                 if (niOpt == "default") "-H:+UnlockExperimentalVMOptions" else "-O$niOpt",
