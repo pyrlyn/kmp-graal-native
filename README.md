@@ -93,6 +93,51 @@ dependency-free Java 21 runtime artifact, explicit resource lifecycle,
 versioned C ABI shared-library example and independent JDK 25 FFM example.
 They are separate from GUI support and not yet published as packages.
 
+## Generated static access adapters (experimental)
+
+An application with a known type model can drop reflection, and with it the reflection
+registration, for the types it opts in. `access-api` is a dependency-free Java artifact with the
+annotations and registry contracts; `access-codegen` is an optional KSP processor, applied to one
+JVM target, that generates typed calls and a string-keyed registry.
+
+```kotlin
+@StaticAccess                                   // source-retained, class file unchanged
+class ReflectiveMessage { fun suffix() = "desktopEngine" }
+```
+
+```java
+// was: Class.forName(key).getDeclaredConstructor().newInstance() + getMethod("suffix").invoke(...)
+TypeAccess<?> type = ConsumerAccess.INSTANCE.require(key);
+Object value = type.function("suffix").invoke(type.constructor().newInstance());
+```
+
+Unsupported shapes are compile-time errors and generate nothing; reflection that has to stay is
+declared with `@KeepReflection` and becomes exact reachability metadata with a provenance sidecar.
+It does not convert arbitrary dynamic reflection. Design, the exact supported and refused shapes,
+and migration steps are in [docs/ACCESS_CODEGEN.md](docs/ACCESS_CODEGEN.md).
+
+`examples/consumer` carries both variants: `:launcher` (reflection plus the `AppFeature` package
+fallback) and `:launcher-static` (generated registry, plain Java entry point, no application
+reflection). `scripts/consumer-smoke.sh native` builds both as strict images, requires identical
+output, and prints their build reports. Measured on macOS arm64 with GraalVM CE 25.4.4.1.1, `-O1`,
+five builds of each variant:
+
+| Build report field | Without adapter | With adapter | Delta |
+|---|---:|---:|---:|
+| `types.reflection` | 243 | 240 | -3 |
+| `methods.reflection` | 492 to 494 | 487 to 493 | not reproducible |
+| `fields.reflection` | 35 | 35 | 0 |
+| `types.reachable` | 4096 | 4107 | +11 |
+| `methods.reachable` | 18455 | 18469 | +14 |
+| `fields.reachable` | 4655 | 4668 | +13 |
+| `code_area.bytes` | 5313008 to 5313024 | 5315216 to 5316544 | +2192 to +3536 |
+| `total_bytes` | 13063896 | 13063904 | +8 |
+
+The migration removes the reflection registration of the application classes. For this one-type
+example the generated adapter adds more reachable code than the removed registration saves, so
+the image is not smaller. Details and the per-method view are in
+[docs/ACCESS_CODEGEN.md](docs/ACCESS_CODEGEN.md#measured-effect).
+
 ## Release preparation
 
 The [release audit](docs/RELEASE_PREPARATION.md) stages Maven artifacts and
@@ -101,8 +146,9 @@ descriptors and repeated jar bytes, and tests a staged consumer. This is not
 public publication. Project license and actual support matrix remain explicit
 release gates.
 
-Published modules (`compose-feature`, `runtime`, `gradle-plugin`) also attach a javadoc jar
-(`withJavadocJar()`), staged next to the binary and sources jars. The resource-only
+Published modules (`compose-feature`, `runtime`, `gradle-plugin`, `access-api`, `access-codegen`)
+also attach a javadoc jar (`withJavadocJar()`), staged next to the binary and sources jars; the
+Kotlin-only `access-codegen` has no Java sources, so its javadoc jar is empty. The resource-only
 `compose-macos-arm64-metadata` artifact has no Java sources and publishes no javadoc.
 
 ## Tests
@@ -114,7 +160,13 @@ All tests are plain `main()`-style Java checks (no test framework dependency) an
 ./sample/gradlew -p compose-feature check   # policyTest (RegistrationPolicy) + scannerTest (classpath jar scanning)
 ./sample/gradlew -p runtime check           # runtimeTest
 ./sample/gradlew -p gradle-plugin check     # pluginTest (Gradle TestKit functional checks of the plugin)
+./sample/gradlew -p access-api check        # apiTest (lookup and default-argument contract)
+./sample/gradlew -p access-codegen check    # codegenTest (generator golden files, diagnostics) + fixtureRun (compiled golden output)
 ```
+
+`access-codegen` is the one module with a test-only dependency: `symbol-processing-aa-embeddable`,
+KSP's own programmatic entry point, so the processor runs in-process instead of in a nested Gradle
+build. The tests themselves are still plain `main()` programs.
 
 `scannerTest` exercises the package-private `ClasspathJarScanner`, which selects resource and
 class entries from classpath jars before `ComposeNativeImageFeature` registers them with the
@@ -129,6 +181,8 @@ plugin's dependencies, tasks, Native Image build arguments, KMP target wiring an
 - `compose-feature/` – standalone reusable hosted Java API and registration policy.
 - `compose-macos-arm64-metadata/` – separate version-specific metadata candidate for the tested macOS ARM64 stack.
 - `runtime/` – optional dependency-free runtime context and resource lifecycle.
+- `access-api/` – dependency-free annotations and registry contracts for generated access adapters.
+- `access-codegen/` – optional KSP processor generating those adapters and exact kept-reflection metadata.
 - `examples/interop/` – external C host and independent JDK 25 FFM examples.
 - `gradle-plugin/` – JVM launcher integration plugin; `examples/consumer/` tests its independent use.
 - `native-image/` – sample integration module:
@@ -157,7 +211,7 @@ Compare fresh agent metadata and run strict native render:
 
 ## Versions (latest stable as of 2026-10-29)
 GraalVM CE 25.4.4.1.1, Kotlin 2.4.21, Compose Multiplatform 1.12.2 (Skiko 0.150.2), Gradle 9.8.2,
-org.graalvm.buildtools.native 1.1.17, org.graalvm.sdk:nativeimage 25.4.4.1.1.
+org.graalvm.buildtools.native 1.1.17, org.graalvm.sdk:nativeimage 25.4.4.1.1, KSP 2.3.15 (access-codegen only).
 Bumped in the sample: `gradle.properties` (kotlin.version, compose.version) and the Gradle wrapper only.
 
 Dependency, plugin and library versions live in one shared Gradle version catalog,

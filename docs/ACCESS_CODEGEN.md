@@ -1,0 +1,389 @@
+# Generated static access adapters (GNI10)
+
+Experimental. Two artifacts, neither published yet:
+
+| Artifact | Role |
+|---|---|
+| `io.github.pyrlyn:access-api` | Java 21, no dependencies. Four source-retained annotations and the contracts generated code implements. This is all an application ships. |
+| `io.github.pyrlyn:access-codegen` | Optional KSP processor, build time only. Depends on the Kotlin stdlib and `symbol-processing-api`. |
+
+An application that knows its type model can replace
+`Class.forName(name).getDeclaredConstructor().newInstance()` and `getMethod(...).invoke(...)` by a
+generated registry of typed calls. Code that no longer reflects needs no reflection registration
+on Native Image.
+
+This is not a converter for arbitrary dynamic reflection. It generates adapters for declarations
+you opt in, one by one, and refuses everything it cannot generate exactly.
+
+## What it is, in one example
+
+```kotlin
+@StaticAccess                       // key defaults to the binary name "com.example.User"
+data class User(val name: String, val age: Int = 0, var nick: String? = null)
+```
+
+```kotlin
+val type = AppAccess.require("com.example.User")           // was Class.forName
+val user = type.constructor(String::class.java, Int::class.java, String::class.java)
+    .newInstance("Ada", ParameterAccess.DEFAULT, null)      // age keeps its declared default
+type.property("nick").set(user, "ada")
+```
+
+`AppAccess` is the generated registry: a Kotlin `object`, named by a processor option and
+referenced directly (`AppAccess.INSTANCE` from Java). There is no `ServiceLoader` and no class
+lookup behind it.
+
+## Two separate generators
+
+1. **Static generation**: `@StaticAccess` and `@AccessFactory` produce Kotlin sources. No metadata
+   is written for them, because none is needed.
+2. **Metadata generation**: `@KeepReflection` marks reflection that has to stay and produces exact
+   `reachability-metadata.json` entries. It removes no reflection and generates no adapter.
+
+Each runs only when its annotations are present and has its own options. A module can use either
+one alone.
+
+## Public surface
+
+Package `dev.pyrlyn.kmpgraal.access`, recorded in [`API_PUBLIC.txt`](API_PUBLIC.txt).
+
+| Annotation | On | Effect |
+|---|---|---|
+| `@StaticAccess(key = "")` | class, interface, enum, object | Generates a `TypeAccess`. Selects the public constructors and the public properties and functions **declared in that class**. |
+| `@AccessExclude` | constructor, property or function of a `@StaticAccess` class | Leaves that one member out. |
+| `@AccessFactory(key = "")` | top-level, object or companion-object function | Generates a `FactoryAccess`. |
+| `@KeepReflection(rationale)` | class, constructor, function, `@get:`/`@set:`/`@field:` of a property | Generates one exact metadata entry. |
+
+All four have source retention: the class files of annotated declarations do not change.
+`@AccessExclude` and `@KeepReflection` declare no `@Target`, because Java has no element type for
+a Kotlin property; the processor reports every misplaced use instead.
+
+| Contract | Purpose |
+|---|---|
+| `AccessRegistry` | `find(key)` / `require(key)`, `types()`, `factory(key, parameterTypes...)`, `factories()`, `schemaVersion()` |
+| `TypeAccess<T>` | `key()`, `type()`, `objectInstance()`, `constructor(parameterTypes...)`, `property(name)`, `function(name, parameterTypes...)` and the corresponding lists |
+| `ConstructorAccess<T>` | `parameters()`, `newInstance(arguments...)` |
+| `FunctionAccess` | `name()`, `parameters()`, `invoke(receiver, arguments...)` |
+| `PropertyAccess` | `name()`, `type()`, `isNullable()`, `isWritable()`, `get(receiver)`, `set(receiver, value)` |
+| `FactoryAccess` | `key()`, `parameters()`, `create(arguments...)` |
+| `ParameterAccess` | `name()`, `type()`, `isNullable()`, `isOptional()`, the `DEFAULT` placeholder |
+
+Lookups mirror `java.lang.Class`: a name plus the **exact erased parameter classes**, with no
+widening, boxing or subtype matching. `int` and `Integer`, `String` and `CharSequence` are
+different overloads and stay different.
+
+## Setup
+
+KSP is applied to the one JVM target that needs it. Common code and every other target are not
+touched, and no KSP is involved for modules that only call a registry.
+
+```kotlin
+// shared/build.gradle.kts (Kotlin Multiplatform)
+plugins {
+    alias(libs.plugins.kotlinMultiplatform)
+    alias(libs.plugins.ksp)                        // com.google.devtools.ksp 2.3.15
+}
+kotlin {
+    jvm("desktopEngine")
+    sourceSets.named("desktopEngineMain") {
+        dependencies { implementation(libs.kmp.graal.native.access.api) }
+    }
+}
+dependencies {
+    add("kspDesktopEngine", libs.kmp.graal.native.access.codegen)   // this target only
+}
+ksp {
+    arg("accessCodegen.registry", "com.example.access.AppAccess")
+}
+```
+
+| Option | Needed when | Value |
+|---|---|---|
+| `accessCodegen.registry` | any `@StaticAccess` or `@AccessFactory` exists | Qualified name of the registry object, in a named package |
+| `accessCodegen.metadataGroup` | any `@KeepReflection` exists | First path segment under `META-INF/native-image/` |
+| `accessCodegen.metadataModule` | any `@KeepReflection` exists | Second path segment |
+
+The annotations live in a JVM artifact, so annotated declarations belong to the JVM source set.
+The processor reads only Kotlin sources of the compilation it runs in.
+
+KSP 2.3.15 was chosen for the pinned Kotlin 2.4.21: KSP2 version numbers are decoupled from the
+Kotlin version, 2.3.15 requires Kotlin Gradle Plugin 2.2.10 or newer and Gradle 8.13 or newer, and
+its own build sets `kotlinBaseVersion=2.4.21`. Sources:
+<https://github.com/google/ksp/blob/2.3.15/README.md> and
+<https://github.com/google/ksp/blob/2.3.15/gradle.properties>, checked 2026-12-07. In this
+repository the pair is exercised by `scripts/consumer-smoke.sh` (`kspDesktopEngine` in a Kotlin
+Multiplatform module) and by the generator tests.
+
+## What is generated
+
+For the registry `com.example.access.AppAccess`:
+
+- `AppAccess.kt`: the public registry object, with the key table and the factory adapters.
+- `AppAccess_<binary name with . and $ as _>.kt`: one internal adapter object per type.
+
+Generated code names your declarations by qualified name and calls them with **named arguments**
+and typed casts, for example `com.example.User(name = arguments[0] as kotlin.String)`. Kotlin
+itself therefore applies visibility, nullability and default values; the generator copies none of
+them. The sources contain no `Class.forName`, `java.lang.reflect`, `kotlin.reflect` or method
+handles, and the tests check the compiled class files for the same.
+
+### Semantics that differ from reflection
+
+| Topic | Generated adapter | `java.lang.reflect` |
+|---|---|---|
+| Exception of the called code | propagates unwrapped | wrapped in `InvocationTargetException` |
+| Wrong argument or receiver type | `ClassCastException` | `IllegalArgumentException` |
+| `null` for a non-null parameter | `NullPointerException` from the adapter | reaches the callee's own check |
+| `Unit` function result | `kotlin.Unit`, like `KCallable.call` | `null` |
+| Default values | pass `ParameterAccess.DEFAULT` | not available |
+| Names | Kotlin source names (`@JvmName` is ignored) | JVM names |
+| Inherited members | not listed; call them through the adapter of the declaring type | `getMethod` finds them |
+
+`PropertyAccess.type()` and `ParameterAccess.type()` are the erased JVM class: the primitive class
+for a non-null Kotlin primitive, the wrapper class for a nullable one.
+
+### Default values
+
+Kotlin has no source form for "use the default if a flag is set", so the adapter contains one
+typed call per subset of requested defaults and selects it from `ParameterAccess.DEFAULT`
+placeholders. A callable with `n` defaulted parameters gets `2^n` calls, which is why `n` is
+limited to 6.
+
+## Supported shapes
+
+- Classes, data classes, interfaces, enums, abstract and sealed classes, objects and companion
+  objects, including nested ones. Constructors are generated for concrete classes only.
+- Constructors, primary and secondary, with default and nullable parameters.
+- Properties: read always; write for a `var` whose setter is public. A property with a private,
+  protected or internal setter is read-only in the adapter.
+- Member functions, including overloads, operators and overrides declared in the class.
+- Factories: top-level functions, object functions and companion-object functions, with or
+  without `@JvmStatic`.
+- Parameter and property types: classes, nullable types, primitives, primitive arrays, arrays of
+  non-generic classes, parameterized types such as `Map<String, List<Int>?>` (cast to the full
+  type, looked up by the erasure), function types, non-generic type aliases.
+- Kotlin keywords as names.
+
+Not selected, by rule rather than by omission: non-public members, inherited members, and
+members the compiler synthesizes (`copy`, `componentN`, `equals`, `hashCode`, `toString` of a data
+class; `values`, `valueOf`, `entries` of an enum).
+
+## Unsupported shapes and their diagnostics
+
+Every refusal is a compile-time KSP **error** of the form
+`access-codegen [reason] subject: explanation`, attached to the declaration. If there is at least
+one, **nothing is generated** for the whole compilation, so a registry can never silently lack a
+declaration. Whatever path the declaration used before, typically reflection plus metadata, is
+left exactly as it was. Resolve a refusal by removing the annotation, or by putting
+`@AccessExclude` on the one member.
+
+| Reason | Refused shape |
+|---|---|
+| `not-public` | Class, enclosing class or factory function that is `private`, `internal` or `protected`. An adapter would widen its visibility. |
+| `inner-class` | `inner class`: needs an instance of the outer class. |
+| `local-declaration` | Local classes and functions. The processor asks KSP for annotated symbols in depth, so an annotation inside a function body is reported, not skipped. |
+| `type-parameters` | Generic classes, generic functions (including `reified`), generic properties. Use a non-generic `@AccessFactory` for one instantiation. |
+| `value-class` | A value class as annotated type, or as a parameter or property type (also `UInt`, `Result`, `Duration`). |
+| `vararg` | `vararg` parameters: a call spreads a copy of the array, and KSP does not report the JVM array type. |
+| `suspend` | `suspend` functions. |
+| `extension-receiver` | Extension functions and extension properties, member or top-level. |
+| `context-parameters` | Functions and properties with context parameters. KSP 2.3.15 reports none for source declarations, so the `context(...)` modifier is read from the declaration header in the source text. |
+| `composable` | `@Composable` functions and accessors: the Compose compiler rewrites their signature. |
+| `unsupported-type` | Unresolved types, platform types (`String!`), suspend function types, types carrying an annotation (`@Composable () -> Unit`), generic type aliases. |
+| `jvm-signature` | A type whose JVM class cannot be written as a class constant: `Nothing`, arrays of a parameterized type (`Array<List<String>>`), `Array<in T>`. Also any callable whose JVM parameter count differs from its Kotlin one. |
+| `too-many-defaults` | More than 6 parameters with default values. |
+| `ambiguous-default` | Leaving out defaults could resolve to another overload, e.g. `f(a: String)` next to `f(a: String, b: Int = 0)`. No source call pins the second one. Checked by parameter names, so it errs towards refusing. |
+| `ambiguous-overload` | Two functions with one Kotlin name and one erasure, told apart only by `@JvmName`. |
+| `duplicate-key` | Two types with one key, two factories with one key and erasure, or two types needing one adapter class name. |
+| `expect-actual` | `expect`/`actual` declarations: default values live on the `expect` side. |
+| `not-callable` | `@Deprecated` with level `ERROR` or `HIDDEN`, or an API that requires opt-in. |
+| `default-package` | Declarations in the root package: generated code in a named package cannot reference them. |
+| `factory-owner` | `@AccessFactory` on a member function of a class: it needs an instance. |
+| `unsupported-target` | The annotation on a Java class, an annotation class, or a declaration it does not apply to. |
+| `misplaced-exclude` | `@AccessExclude` anywhere but on a public constructor, property or function declared directly in a `@StaticAccess` class. |
+| `missing-option` | A required processor option is absent or malformed. |
+
+Additionally for `@KeepReflection`:
+
+| Reason | Refused shape |
+|---|---|
+| `keep-target` | A property without `@get:`, `@set:` or `@field:` (it is up to three JVM members); `@field:` without a backing field or on a companion-object property (the field belongs to the enclosing class); an accessor of a private property; a parameter. |
+| `keep-rationale` | Blank rationale. |
+| `mangled-jvm-name` | Internal functions and accessors (the JVM name contains the module name) and signatures with value classes. |
+| `ambiguous-jvm-member` | `@JvmStatic` and `@JvmOverloads`: several JVM methods for one declaration. |
+| `vararg`, `suspend`, `extension-receiver`, `context-parameters`, `composable`, `type-parameters` (reified only), `local-declaration` | KSP does not report an exact JVM signature for these. |
+
+The complete list is exercised by `access-codegen/src/fixtures/unsupported`, whose
+`diagnostics.txt` is the exact expected output.
+
+## Kept reflection: exact metadata with provenance
+
+```kotlin
+@KeepReflection(rationale = "Loaded by name from a plugin descriptor")
+class Legacy @KeepReflection(rationale = "Instantiated by the plugin loader") constructor(val name: String)
+```
+
+produces two resources, packaged with the module:
+
+```
+META-INF/native-image/<metadataGroup>/<metadataModule>/access-codegen/reachability-metadata.json
+META-INF/native-image/<metadataGroup>/<metadataModule>/access-codegen/reachability-provenance.json
+```
+
+`reachability-metadata.json` has one `reflection` entry per type, listing only the named methods
+(with exact JVM parameter types) and fields. `allDeclared*` and `allPublic*` switches are never
+written. A member rule implies the entry for its type.
+
+`reachability-provenance.json` records why each entry exists:
+
+```json
+{
+  "schema": 1,
+  "owner": "generated",
+  "generator": "access-codegen 1",
+  "rules": [
+    {
+      "type": "com.example.Legacy",
+      "member": "<init>(java.lang.String)",
+      "access": "invoke",
+      "rationale": "Instantiated by the plugin loader",
+      "source": "Legacy.kt"
+    }
+  ]
+}
+```
+
+`member` is `name(parameterTypes)` for a method or constructor, the bare field name for a field,
+and `null` for a type rule; `access` is `type`, `invoke` or `field`; `source` is a file name, never
+a path. Entries are unconditional: no `typeReached` condition is generated.
+
+## Versioning, determinism, incremental builds
+
+- **Generator schema**: `1`. It is written into the header of every generated source, returned by
+  `AccessRegistry.schemaVersion()`, and named in the provenance `generator` field. It changes with
+  any change to generated sources, metadata layout or provenance.
+- **Deterministic**: output is a function of the sources and options. Types, members, factories
+  and rules are sorted; there are no timestamps and no absolute paths. The tests run the generator
+  twice on the same sources at two different paths and compare bytes.
+- **Incremental**: each adapter is an isolating KSP output of the file declaring its type. The
+  registry and the two metadata files are aggregating outputs of every file with an annotated
+  declaration. A test edits one file, runs KSP incrementally and compares with a clean run.
+
+## Migration, as done in `examples/consumer`
+
+The independent KMP consumer keeps both paths side by side.
+
+| | `:launcher`, without adapter | `:launcher-static`, with adapter |
+|---|---|---|
+| Entry point | `example.MainKt` (Kotlin, in `:shared`) | `example.launcher.StaticMain` (plain Java, in the launcher) |
+| Type lookup | `Class.forName(key)` + `getMethod("suffix")` | `ConsumerAccess.INSTANCE.require(key)` + `function("suffix")` |
+| Native Image registration | `AppFeature` registers the whole `example` package for reflection | none for application classes; the default Feature only |
+
+Steps taken, in order:
+
+1. Add `access-api` to the JVM source set and the processor to `kspDesktopEngine`
+   (`shared/build.gradle.kts`).
+2. Annotate the type: `@StaticAccess class ReflectiveMessage`.
+3. Replace the reflective lookup by the registry lookup in a second entry point.
+4. Drop the package fallback (`featureClass`) for that entry point.
+
+`scripts/consumer-smoke.sh` runs both variants on the JVM and, in `native` mode, as strict images
+(`--exact-reachability-metadata` at build, `-XX:MissingRegistrationReportingMode=Exit` at run). It
+requires identical output from both, checks that the KMP jar carries no reflection metadata, and
+prints both Native Image build reports. It fails if the adapter variant does not have fewer
+reflection-registered types; every other field is printed, not asserted.
+
+The generated registry of the consumer is placed outside the `example` package. Otherwise the
+package fallback of the legacy launcher would register the adapters for reflection and inflate
+the "without adapter" image.
+
+### Measured effect
+
+macOS arm64, GraalVM CE 25.4.4.1.1, `-O1`, strict images. Fields of the Native Image build report
+(`-H:BuildOutputJSONFile`), five builds of each variant, four in the tree and one of the staged
+copy made by the release audit; a single value means all five agreed.
+The `origin/main` column is the launcher before this change (one build, commit `97c7d95`), to show
+that carrying the annotation and the registry on the classpath does not inflate the legacy image.
+
+| Field | `origin/main` launcher | `:launcher` without adapter | `:launcher-static` with adapter |
+|---|---:|---:|---:|
+| `analysis_results.types.reflection` | 243 | 243 | 240 |
+| `analysis_results.methods.reflection` | 492 | 492 to 494 | 487 to 493 |
+| `analysis_results.fields.reflection` | 35 | 35 | 35 |
+| `analysis_results.types.reachable` | 4096 | 4096 | 4107 |
+| `analysis_results.methods.reachable` | 18453 | 18455 | 18469 |
+| `analysis_results.fields.reachable` | 4655 | 4655 | 4668 |
+| `image_details.code_area.bytes` | 5312800 | 5313008 to 5313024 | 5315216 to 5316544 |
+| `image_details.total_bytes` | 13063896 | 13063896 | 13063904 |
+
+What the numbers say:
+
+- **Fewer registrations.** Three types leave the reflection set. The analysis entry points
+  (`-H:+PrintAnalysisCallTree`, one build of each variant) name the methods: `example.MainKt.main`,
+  `example.MainKt.report`, `example.MessageKt.commonMessage`, `example.ReflectiveMessage.<init>` and
+  `example.ReflectiveMessage.suffix` are reflection roots without the adapter and are not with it,
+  together with two reflective invoke stubs and one reflective factory stub.
+- **`methods.reflection` is not a usable metric here.** It differed between identical builds of
+  one variant by more than the five methods the migration removes, and the ranges of the two
+  variants overlap; the builds with the call-tree option reported 499 and 489. The smoke script
+  prints it and asserts `types.reflection` only.
+- **More reachable code, not less.** The registry, the adapter objects and the `access-api`
+  contracts add 11 types, 14 methods and 13 fields; the code area grows by 2.2 to 3.5 KB and the
+  image by 8 bytes. With one opted-in type the adapter costs more than the removed registration
+  saves. No size reduction is claimed for larger type models either; it has to be measured.
+- **`:launcher` against `origin/main`**: two more reachable methods and about 200 bytes of code,
+  from splitting the shared `report` function out of `main`. Reflection counts are unchanged.
+
+## Design decisions
+
+- **Class-level selection with explicit exclusion.** One annotation per DTO selects its public
+  declared API. A member that cannot be generated is an error until it is excluded by name, so
+  nothing is skipped silently.
+- **Registry location is an option, not an annotation.** `accessCodegen.registry` names one object
+  per compilation. Its absence is a diagnostic, never a guessed default.
+- **Keys default to the binary class name**, the string `Class.forName` already takes, so a
+  key-driven call site migrates without touching its data.
+- **Exact erased-class lookup** instead of name-only lookup keeps overloads distinct and makes the
+  call site a mechanical translation of `getConstructor` / `getMethod`.
+- **Refusals are errors and all-or-nothing.** A warning plus a partial registry would be a silent
+  skip.
+- **`access-api` is Java**, so plain Java users depend on nothing from Kotlin or KSP.
+
+## Limits
+
+- Only Kotlin source declarations of the compilation that runs the processor. Library classes and
+  Java classes cannot be opted in; call them directly.
+- Types produced by another annotation processor in the same build are reported as unresolved.
+- The Gradle plugin `dev.pyrlyn.kmp-graal-native` knows nothing about KSP. It is applied to the
+  launcher module, the processor to the KMP module; they do not interact.
+- Context parameters are detected from source text because KSP does not report them. If a
+  `context(...)` modifier is written in a form the header scan does not recognize, no diagnostic
+  is raised and the generated call fails to compile instead; it never becomes a different call.
+- `@Composable` shapes are refused by name. The processor was not run in a module that applies the
+  Compose compiler plugin.
+- Generated metadata is tested by golden files and by resolving every entry against the compiled
+  fixture classes on the JVM. A strict Native Image over the fixture (all 15 kept entries reached
+  through `Class.forName` with run-time names, identical output on JVM and native, and an
+  unregistered method failing as a missing registration) was built once by hand on macOS arm64
+  with GraalVM CE 25.4.4.1.1; that build is not part of the automated tests.
+- A reflection entry for a type lets Native Image answer queries such as `getMethod` for all its
+  members; only the listed members can be invoked or accessed.
+- Fewer reflection registrations do not imply a smaller image; see [Measured effect](#measured-effect).
+
+## Tests
+
+```bash
+./sample/gradlew -p access-api check       # apiTest: lookup and default-mask contract, no reflection linked
+./sample/gradlew -p access-codegen check   # codegenTest + fixtureRun
+```
+
+- `codegenTest` runs the processor in-process through KSP's programmatic entry point
+  (`symbol-processing-aa-embeddable`, a test-only dependency) over `src/fixtures/*`: golden
+  sources and metadata byte for byte, diagnostics for every unsupported shape, determinism and
+  incremental correctness. `-PupdateGolden=true` rewrites the expectations. Refused fixtures are
+  invalid Kotlin on purpose; only the processor's own diagnostics are compared, not the compiler
+  errors KSP relays for them.
+- `fixtureRun` compiles the committed golden sources with the Kotlin compiler and exercises them:
+  default subsets, nullability, overloads, nested classes, parameterized types, factories, a plain
+  Java caller, parity of lookup classes with `java.lang.reflect`, and existence of every metadata
+  entry.
