@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "profile": "skiko-resources-0.150.2",
+  "access": "resources",
+  "skiko": "0.150.2",
+  "source": {
+    "repository": "https://github.com/JetBrains/skiko",
+    "ref": "v0.150.2",
+    "commit": "caed3841b8725429bb9b9805ff162a40eb7bce47"
+  },
+  "artifacts": [
+    {"name": "skiko-awt-0.150.2.jar", "sha256": "6b36a9d9a931f5b4aedc3722ae9e769d13e945a8f18bd480340e625ea10e0171"},
+    {"name": "skiko-awt-runtime-macos-arm64-0.150.2.jar", "sha256": "abea519fa519f7245412011cc3ab7a5852cb333b3dc3cac08a83f5bd806c7bec", "os": "macos", "arch": "arm64"},
+    {"name": "skiko-awt-runtime-macos-x64-0.150.2.jar", "sha256": "f77b1f3a76e94daba2676780e37807697d51d300e31cacc43699709f3ccdff96", "os": "macos", "arch": "x64"},
+    {"name": "skiko-awt-runtime-linux-x64-0.150.2.jar", "sha256": "c6c1f9fa37464fd0bcca6e486a6b35307b6e2436199de9d009f877121de1c5c2", "os": "linux", "arch": "x64"},
+    {"name": "skiko-awt-runtime-linux-arm64-0.150.2.jar", "sha256": "aa124057c6e50bdea9e0deb4e85649f0c3d78ecd66e3b1b5751bcbe251dfba59", "os": "linux", "arch": "arm64"},
+    {"name": "skiko-awt-runtime-windows-x64-0.150.2.jar", "sha256": "eebad490c2828198e86e641cbd44958617867ce70f893b21852f07d0be099c0a", "os": "windows", "arch": "x64"},
+    {"name": "skiko-awt-runtime-windows-arm64-0.150.2.jar", "sha256": "17109a3d107b0877afc387050c7bca438b517c9dac746724b366dce616fad78d", "os": "windows", "arch": "arm64"}
+  ],
+  "resources": [
+    {
+      "artifact": "skiko-awt-runtime-macos-arm64-0.150.2.jar",
+      "os": "macos",
+      "arch": "arm64",
+      "keep": ["libskiko-macos-arm64.dylib", "libskiko-macos-arm64.dylib.sha256"],
+      "exclude": [
+        {"name": "libskiko-macos-x64.dylib", "bytes": 22205600, "reason": "On macOS arm64 the loader builds the one library name it requests from os.arch, so it asks for libskiko-macos-arm64.dylib and never for this x64 library.", "evidence": ["skiko/src/jvmMain/kotlin/org/jetbrains/skiko/OsArch.jvm.kt:14-25", "skiko/src/jvmMain/kotlin/org/jetbrains/skiko/Library.kt:6", "skiko/src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:118", "skiko/src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:158", "skiko/src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:62"]},
+        {"name": "libskiko-macos-x64.dylib.sha256", "bytes": 64, "reason": "The loader reads only the checksum file of the library name it requests, which on macOS arm64 is libskiko-macos-arm64.dylib.sha256.", "evidence": ["skiko/src/jvmMain/kotlin/org/jetbrains/skiko/OsArch.jvm.kt:14-25", "skiko/src/jvmMain/kotlin/org/jetbrains/skiko/Library.kt:6", "skiko/src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:118", "skiko/src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:147-148"]}
+      ]
+    },
+    {
+      "artifact": "skiko-awt-runtime-macos-x64-0.150.2.jar",
+      "os": "macos",
+      "arch": "x64",
+      "keep": ["libskiko-macos-x64.dylib", "libskiko-macos-x64.dylib.sha256"],
+      "exclude": [
+        {"name": "libskiko-macos-arm64.dylib", "bytes": 21463520, "reason": "On macOS x64 the loader builds the one library name it requests from os.arch, so it asks for libskiko-macos-x64.dylib and never for this arm64 library.", "evidence": ["skiko/src/jvmMain/kotlin/org/jetbrains/skiko/OsArch.jvm.kt:14-25", "skiko/src/jvmMain/kotlin/org/jetbrains/skiko/Library.kt:6", "skiko/src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:118", "skiko/src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:158", "skiko/src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:62"]},
+        {"name": "libskiko-macos-arm64.dylib.sha256", "bytes": 64, "reason": "The loader reads only the checksum file of the library name it requests, which on macOS x64 is libskiko-macos-x64.dylib.sha256.", "evidence": ["skiko/src/jvmMain/kotlin/org/jetbrains/skiko/OsArch.jvm.kt:14-25", "skiko/src/jvmMain/kotlin/org/jetbrains/skiko/Library.kt:6", "skiko/src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:118", "skiko/src/jvmMain/kotlin/org/jetbrains/skiko/LibraryLoader.kt:147-148"]}
+      ]
+    },
+    {
+      "artifact": "skiko-awt-runtime-linux-x64-0.150.2.jar",
+      "os": "linux",
+      "arch": "x64",
+      "keep": ["libskiko-linux-x64.so", "libskiko-linux-x64.so.sha256"],
+      "exclude": []
+    },
+    {
+      "artifact": "skiko-awt-runtime-linux-arm64-0.150.2.jar",
+      "os": "linux",
+      "arch": "arm64",
+      "keep": ["libskiko-linux-arm64.so", "libskiko-linux-arm64.so.sha256"],
+      "exclude": []
+    },
+    {
+      "artifact": "skiko-awt-runtime-windows-x64-0.150.2.jar",
+      "os": "windows",
+      "arch": "x64",
+      "keep": ["skiko-windows-x64.dll", "skiko-windows-x64.dll.sha256", "icudtl.dat"],
+      "exclude": []
+    },
+    {
+      "artifact": "skiko-awt-runtime-windows-arm64-0.150.2.jar",
+      "os": "windows",
+      "arch": "arm64",
+      "keep": ["skiko-windows-arm64.dll", "skiko-windows-arm64.dll.sha256", "icudtl.dat"],
+      "exclude": []
+    }
+  ],
+  "unresolved": []
+}
