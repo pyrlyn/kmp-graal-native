@@ -50,6 +50,10 @@ public final class RegistrationPolicy {
         return new RegistrationPolicy(applicationPackages, next);
     }
 
+    List<String> applicationPackages() { return applicationPackages; }
+
+    List<String> applicationJarStems() { return applicationJars; }
+
     public boolean isApplicationJar(String jarName) {
         Objects.requireNonNull(jarName, "jarName");
         return jarName.endsWith(".jar") && applicationJars.stream().anyMatch(

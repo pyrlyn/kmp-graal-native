@@ -34,7 +34,13 @@ val scannerTest = tasks.register<JavaExec>("scannerTest") {
     mainClass.set("dev.pyrlyn.kmpgraal.ClasspathJarScannerTest")
 }
 
-tasks.check { dependsOn(policyTest, scannerTest) }
+val reportTest = tasks.register<JavaExec>("reportTest") {
+    dependsOn(policyTestSources.classesTaskName)
+    classpath = policyTestSources.runtimeClasspath
+    mainClass.set("dev.pyrlyn.kmpgraal.RegistrationReportTest")
+}
+
+tasks.check { dependsOn(policyTest, scannerTest, reportTest) }
 
 apply(from = rootDir.resolve("../gradle/pom-license.gradle.kts"))
 
