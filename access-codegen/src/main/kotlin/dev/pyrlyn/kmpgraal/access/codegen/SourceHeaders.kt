@@ -24,21 +24,27 @@ internal class SourceHeaders {
         val own = source.getOrNull(location.lineNumber - 1) ?: return false
         val header = StringBuilder(own.substring(0, DECLARATION_KEYWORD.find(own)?.range?.first ?: own.length))
         // Walking up, a lone ')' ends a parenthesized group that spans lines, e.g. a context list.
+        // Whether the group is a modifier of this declaration or the end of the code before it
+        // only shows at its opening line, so its lines wait in `group` until then.
         var open = 0
+        val group = StringBuilder()
         for (index in location.lineNumber - 2 downTo 0) {
             val line = source[index].trim()
             val wasInside = open > 0
             open += line.count { it == ')' } - line.count { it == '(' }
-            val accepted = when {
-                open < 0 -> false
-                wasInside && open > 0 -> true
-                wasInside -> startsModifier(line)
-                open > 0 -> line == ")"
-                else -> isHeaderLine(line)
+            if (wasInside || open > 0) {
+                val opensGroup = wasInside && open == 0
+                if (open < 0 || !wasInside && line != ")" || opensGroup && !startsModifier(line)) break
+                group.insert(0, line + "\n")
+                if (opensGroup) {
+                    header.insert(0, group)
+                    group.clear()
+                }
+                continue
             }
             // Anything else belongs to the previous declaration, whose modifiers are not ours.
-            if (!accepted) break
-            if (wasInside || open > 0 || !isComment(line)) header.insert(0, line + "\n")
+            if (!isHeaderLine(line)) break
+            if (!isComment(line)) header.insert(0, line + "\n")
         }
         return CONTEXT_MODIFIER.containsMatchIn(header)
     }

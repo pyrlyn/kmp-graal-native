@@ -11,6 +11,7 @@ import fixture.Depot
 import fixture.Derived
 import fixture.Excluding
 import fixture.Generics
+import fixture.Headers
 import fixture.Holder
 import fixture.IntMeasure
 import fixture.Keywords
@@ -61,7 +62,7 @@ private fun registry() {
     eq(
         setOf(
             "fixture.Base", "fixture.Color", "fixture.Crate", "fixture.Defaults", "fixture.Depot\$Pallet", "fixture.Excluding",
-            "fixture.Generics", "fixture.IntMeasure", "fixture.Keywords", "fixture.Nullables", "fixture.Outer\$Companion", "fixture.Outer\$Nested",
+            "fixture.Generics", "fixture.Headers", "fixture.IntMeasure", "fixture.Keywords", "fixture.Nullables", "fixture.Outer\$Companion", "fixture.Outer\$Nested",
             "fixture.Outer\$Nested\$Deep", "fixture.Overloads", "fixture.Shape", "marker",
         ),
         keys.toSet(),
@@ -338,6 +339,12 @@ private fun kinds() {
     eq("x", keyword.`object`)
     eq("1:1:c", keywords.function("fun", INT, STRING).invoke(keyword, DEFAULT, DEFAULT))
     eq("1:2:k", keywords.function("fun", INT, STRING).invoke(keyword, 2, "k"))
+
+    // Members that follow a call of a function named `context` are ordinary members.
+    val headers = type("fixture.Headers")
+    eq(listOf("after", "annotated"), headers.functions().map { it.name() })
+    eq(1, headers.function("after").invoke(Headers()))
+    eq(2, headers.function("annotated").invoke(Headers()))
 }
 
 private fun overrides() {
