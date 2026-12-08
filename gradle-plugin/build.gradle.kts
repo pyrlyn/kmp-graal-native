@@ -13,6 +13,23 @@ dependencies {
     implementation(libs.graal.native.gradle.plugin)
 }
 
+val verifierTestSources = sourceSets.create("verifierTest") {
+    compileClasspath += sourceSets.main.get().output
+    runtimeClasspath += sourceSets.main.get().output
+}
+
+dependencies {
+    add(verifierTestSources.implementationConfigurationName, gradleApi())
+}
+
+val verifierTest = tasks.register<JavaExec>("verifierTest") {
+    dependsOn(verifierTestSources.classesTaskName)
+    classpath = verifierTestSources.runtimeClasspath
+    mainClass.set("dev.pyrlyn.kmpgraal.gradle.NativeImageReleaseVerifierTest")
+}
+
+tasks.check { dependsOn(verifierTest) }
+
 // Library coordinates used by the plugin are generated from the shared version catalog, so the
 // public constants FEATURE_LIBRARY / SDK stay compile-time constants without a hardcoded version.
 val sharedVersionCatalog = rootDir.resolve("../gradle/libs.versions.toml")
