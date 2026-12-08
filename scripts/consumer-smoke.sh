@@ -12,6 +12,9 @@ RUN_DIR="$(mktemp -d "$ROOT/out/consumer-smoke.XXXXXX")"
 gradle() {
     "$ROOT/sample/gradlew" -p "$CONSUMER" --no-daemon --max-workers="${GRADLE_WORKERS:-2}" "-Dorg.gradle.jvmargs=-Xmx${GRADLE_HEAP:-1536m}" "$@"
 }
+# On a machine without the Gradle distribution the wrapper prints its download progress to
+# stdout. Fetch it first, so the runs captured below hold nothing but the program's output.
+gradle -q --version > /dev/null
 gradle -q :launcher:run --args=example.ReflectiveMessage > "$RUN_DIR/launcher.jvm"
 grep -Fx 'Hello, KMP! desktopEngine' "$RUN_DIR/launcher.jvm"
 grep -Fx 'RUNTIME=jvm' "$RUN_DIR/launcher.jvm"

@@ -15,6 +15,9 @@ gradle() {
     "$ROOT/sample/gradlew" -p "$MODULE" --no-daemon --max-workers="${GRADLE_WORKERS:-2}" "-Dorg.gradle.jvmargs=-Xmx${GRADLE_HEAP:-1536m}" "$@"
 }
 
+# On a machine without the Gradle distribution the wrapper prints its download progress to
+# stdout. Fetch it first, so the runs captured below hold nothing but the program's output.
+gradle -q --version > /dev/null
 gradle -q run > "$RUN_DIR/run.txt"
 printf '%s\n' 'Hello, Compose!' '[text]' > "$RUN_DIR/run.expected"
 diff -u "$RUN_DIR/run.expected" "$RUN_DIR/run.txt"
