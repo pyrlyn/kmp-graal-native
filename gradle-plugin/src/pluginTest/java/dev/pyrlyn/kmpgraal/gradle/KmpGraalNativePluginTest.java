@@ -7,6 +7,8 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.stream.Stream;
 
+import dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityTasks;
+
 import org.gradle.testkit.runner.BuildResult;
 import org.gradle.testkit.runner.GradleRunner;
 import org.gradle.testkit.runner.TaskOutcome;
@@ -78,6 +80,7 @@ public final class KmpGraalNativePluginTest {
             optimizationAndCustomFeatureAreForwarded();
             kmpTargetDependencyIsWired();
             invalidConfigurationsFail();
+            inventoryIsUpToDateAndRelocatable();
         } finally {
             deleteRecursively(root);
         }
@@ -209,6 +212,56 @@ public final class KmpGraalNativePluginTest {
                 binaries.named("main") { buildArgs.add("-O2") }
             }
             """.formatted(PLUGIN_ID), "Configure Feature/optimization/executable settings through kmpGraalNative");
+    }
+
+    /**
+     * The inventory is a build-cache entry shared between checkouts, so the same project in another
+     * directory must hit the cache and the report must not contain either location.
+     */
+    private static void inventoryIsUpToDateAndRelocatable() throws IOException {
+        Path cache = root.resolve("inventory-cache");
+        Path first = inventoryProject("inventory-a/app", cache);
+        Path second = inventoryProject("inventory-b/app", cache);
+        String task = ":" + ReachabilityTasks.INVENTORY_TASK;
+        Path report = Path.of("build/kmpGraalNative/inventory/inventory.json");
+
+        eq(TaskOutcome.SUCCESS, runner(first, task, "--build-cache").build().task(task).getOutcome());
+        String json = Files.readString(first.resolve(report));
+        contains(json, "\"kind\": \"reflection.type\", \"type\": \"example.Plain\"");
+        contains(json, "\"owner\": \"application\"");
+        contains(json, "\"feature\": \"disabled\"");
+        eq(false, json.contains(root.toString()));
+        eq(TaskOutcome.UP_TO_DATE, runner(first, task, "--build-cache").build().task(task).getOutcome());
+
+        eq(TaskOutcome.FROM_CACHE, runner(second, task, "--build-cache").build().task(task).getOutcome());
+        eq(json, Files.readString(second.resolve(report)));
+
+        // A Feature report is an input: supplying one must rebuild the inventory, not reuse the old one.
+        Files.writeString(first.resolve("feature-report.json"), "{\"schema\": 1, \"classes\": [], \"resources\": [], \"unresolved\": []}");
+        eq(TaskOutcome.SUCCESS, runner(first, task, "--build-cache",
+            "-P" + ReachabilityTasks.FEATURE_REPORT_PROPERTY + "=feature-report.json").build().task(task).getOutcome());
+    }
+
+    private static Path inventoryProject(String name, Path cache) throws IOException {
+        Path dir = Files.createDirectories(root.resolve(name));
+        Files.writeString(dir.resolve("settings.gradle.kts"), """
+            pluginManagement { includeBuild("%s") }
+            dependencyResolutionManagement { repositories { mavenCentral() } }
+            rootProject.name = "app"
+            buildCache { local { directory = file("%s") } }
+            """.formatted(pluginBuildDir(), cache.toString().replace("\\", "\\\\")));
+        Files.writeString(dir.resolve("build.gradle.kts"), """
+            plugins { id("%s") }
+            kmpGraalNative {
+                mainClass.set("example.Plain")
+                composeFeature.set(false)
+            }
+            """.formatted(PLUGIN_ID));
+        Path sources = Files.createDirectories(dir.resolve("src/main/java/example"));
+        Files.writeString(sources.resolve("Plain.java"), "package example; public class Plain { public static void main(String[] args) {} }\n");
+        Path metadata = Files.createDirectories(dir.resolve("src/main/resources/META-INF/native-image/example/app"));
+        Files.writeString(metadata.resolve("reachability-metadata.json"), "{\"reflection\": [{\"type\": \"example.Plain\"}]}\n");
+        return dir;
     }
 
     private static void fails(String name, String buildScript, String expectedMessage) throws IOException {

@@ -1,0 +1,307 @@
+{
+ "build": {
+  "build_output": {
+   "analysis_results": {
+    "fields": {
+     "jni": 58,
+     "reachable": 4661,
+     "reflection": 35,
+     "total": 11467
+    },
+    "methods": {
+     "foreign_downcalls": 0,
+     "foreign_upcalls": 0,
+     "jni": 52,
+     "reachable": 18516,
+     "reflection": 501,
+     "total": 45431
+    },
+    "types": {
+     "jni": 58,
+     "reachable": 4074,
+     "reflection": 242,
+     "total": 6102
+    }
+   },
+   "general_info": {
+    "c_compiler": "cc (apple, arm64, 21.0.0)",
+    "garbage_collector": "Serial GC",
+    "graal_compiler": {
+     "march": "armv8.1-a",
+     "optimization_level": "1"
+    },
+    "graalvm_version": "GraalVM CE 25.4.4.1.1+1.1",
+    "java_version": "25.0.4.1.1+1",
+    "name": "kmp-example",
+    "vendor_version": "GraalVM CE 25.4.4.1.1+1.1"
+   },
+   "image_details": {
+    "code_area": {
+     "bytes": 5392752,
+     "compilation_units": 10935
+    },
+    "image_heap": {
+     "bytes": 7536640,
+     "objects": {
+      "count": 123638
+     },
+     "resources": {
+      "bytes": 175512,
+      "count": 5
+     }
+    },
+    "total_bytes": 13212664
+   },
+   "resource_usage": {
+    "cpu": {
+     "load": 8.255802865903998,
+     "parallelism": 16,
+     "total_cores": 16
+    },
+    "garbage_collection": {
+     "count": 142,
+     "max_heap": 28626124800,
+     "total_secs": 0.756
+    },
+    "memory": {
+     "peak_rss_bytes": 1572438016,
+     "system_total": 68719476736
+    },
+    "total_secs": 16.399024458
+   }
+  },
+  "classpath": [
+   "examples/consumer/launcher/build/libs/launcher.jar",
+   "examples/consumer/shared/build/libs/shared-desktopengine.jar",
+   "compose-feature/build/libs/compose-feature-0.1.0-SNAPSHOT.jar",
+   "kotlin-stdlib-2.4.21.jar",
+   "runtime/build/libs/runtime-0.1.0-SNAPSHOT.jar",
+   "annotations-13.0.jar"
+  ],
+  "gradle_wall_secs": 22.959,
+  "user_options": [
+   "-H:+UnlockExperimentalVMOptions@user",
+   "-H:BuildOutputJSONFile@user=<sample-dir>/build-output.json",
+   "-H:+GenerateBuildArtifactsFile@user",
+   "-H:-UnlockExperimentalVMOptions@user",
+   "-H:Name@user+api=kmp-example",
+   "-H:ConfigurationFileDirectories@user=examples/consumer/launcher/build/native/generated/generateResourcesConfigFile,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains.kotlin/kotlin-stdlib/2.5.0-Beta1,<gradle-user-home>/native-build-tools/repositories/261bfbc9a0c7ce356c70177fc422c8b978f8dcff/exploded/org.jetbrains/annotations/13.0",
+   "-H:Features@user+api=example.AppFeature",
+   "-H:Optimize@user+api=1",
+   "-H:FallbackThreshold@user+api=0",
+   "-H:Class@explicit main-class=example.MainKt"
+  ]
+ },
+ "definition": {
+  "cleaned_before_cold": [
+   "examples/consumer/{build,.gradle,.kotlin}",
+   "examples/consumer/shared/{build,.gradle,.kotlin}",
+   "examples/consumer/launcher/{build,.gradle,.kotlin}",
+   "examples/consumer/plain/{build,.gradle,.kotlin}",
+   "gradle-plugin/{build,.gradle,.kotlin}",
+   "compose-feature/{build,.gradle,.kotlin}",
+   "runtime/{build,.gradle,.kotlin}"
+  ],
+  "description": "independent KMP consumer with a custom JVM target (examples/consumer :launcher)",
+  "executable": "kmp-example",
+  "gradle": {
+   "cold": "sample/gradlew -p examples/consumer --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx1536m --no-build-cache :launcher:nativeCompile",
+   "warm": "sample/gradlew -p examples/consumer --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx1536m :launcher:nativeCompile --rerun"
+  },
+  "gradle_working_directory": ".",
+  "native_image_options": "--verbose -H:+UnlockExperimentalVMOptions -H:BuildOutputJSONFile=<sample-dir>/build-output.json -H:+GenerateBuildArtifactsFile -H:-UnlockExperimentalVMOptions",
+  "output_directory": "examples/consumer/launcher/build/native/nativeCompile",
+  "run": "kmp-example example.ReflectiveMessage",
+  "run_check": "stdout is exactly: Hello, KMP! desktopEngine / RUNTIME=native-executable / RESOURCE_CLEANUP=ok"
+ },
+ "distribution": {
+  "bytes": 13212664,
+  "files": [
+   {
+    "bytes": 13212664,
+    "kind": "executables",
+    "name": "kmp-example"
+   }
+  ]
+ },
+ "environment": {
+  "host": {
+   "arch": "arm64",
+   "cpu": "Apple M3 Max",
+   "logical_cores": 16,
+   "memory_bytes": 68719476736,
+   "os": "Darwin",
+   "os_version": "27.0.1"
+  },
+  "source": {
+   "commit": "f316c893facae3fa828498d9fa1cc1d028affeb9",
+   "dirty": false
+  },
+  "toolchain": {
+   "compose": "1.12.2",
+   "gradle": "9.8.2",
+   "kotlin": "2.4.21",
+   "native_build_tools": "1.1.17",
+   "native_image": "native-image 25.0.4.1.1 2026-08-18"
+  }
+ },
+ "executable": {
+  "bytes": 13212664,
+  "format": "Mach-O 64-bit",
+  "name": "kmp-example",
+  "sections": [
+   {
+    "file_bytes": 0,
+    "kind": "segment",
+    "name": "__PAGEZERO",
+    "vm_bytes": 4294967296
+   },
+   {
+    "file_bytes": 5488640,
+    "kind": "segment",
+    "name": "__TEXT",
+    "vm_bytes": 5488640
+   },
+   {
+    "file_bytes": 5453228,
+    "kind": "section",
+    "name": "__TEXT,__text",
+    "vm_bytes": 5453228
+   },
+   {
+    "file_bytes": 936,
+    "kind": "section",
+    "name": "__TEXT,__stubs",
+    "vm_bytes": 936
+   },
+   {
+    "file_bytes": 160,
+    "kind": "section",
+    "name": "__TEXT,__objc_stubs",
+    "vm_bytes": 160
+   },
+   {
+    "file_bytes": 4721,
+    "kind": "section",
+    "name": "__TEXT,__cstring",
+    "vm_bytes": 4721
+   },
+   {
+    "file_bytes": 3412,
+    "kind": "section",
+    "name": "__TEXT,__const",
+    "vm_bytes": 3412
+   },
+   {
+    "file_bytes": 90,
+    "kind": "section",
+    "name": "__TEXT,__objc_methname",
+    "vm_bytes": 90
+   },
+   {
+    "file_bytes": 80,
+    "kind": "section",
+    "name": "__TEXT,__eh_frame",
+    "vm_bytes": 80
+   },
+   {
+    "file_bytes": 16384,
+    "kind": "segment",
+    "name": "__DATA_CONST",
+    "vm_bytes": 16384
+   },
+   {
+    "file_bytes": 5552,
+    "kind": "section",
+    "name": "__DATA_CONST,__const",
+    "vm_bytes": 5552
+   },
+   {
+    "file_bytes": 96,
+    "kind": "section",
+    "name": "__DATA_CONST,__cfstring",
+    "vm_bytes": 96
+   },
+   {
+    "file_bytes": 8,
+    "kind": "section",
+    "name": "__DATA_CONST,__objc_imageinfo",
+    "vm_bytes": 8
+   },
+   {
+    "file_bytes": 696,
+    "kind": "section",
+    "name": "__DATA_CONST,__got",
+    "vm_bytes": 696
+   },
+   {
+    "file_bytes": 7569408,
+    "kind": "segment",
+    "name": "__DATA",
+    "vm_bytes": 7585792
+   },
+   {
+    "file_bytes": 40,
+    "kind": "section",
+    "name": "__DATA,__objc_selrefs",
+    "vm_bytes": 40
+   },
+   {
+    "file_bytes": 7156,
+    "kind": "section",
+    "name": "__DATA,__data",
+    "vm_bytes": 7156
+   },
+   {
+    "file_bytes": 7536640,
+    "kind": "section",
+    "name": "__DATA,__svm_heap",
+    "vm_bytes": 7536640
+   },
+   {
+    "file_bytes": 0,
+    "kind": "section",
+    "name": "__DATA,__bss",
+    "vm_bytes": 744
+   },
+   {
+    "file_bytes": 0,
+    "kind": "section",
+    "name": "__DATA,__common",
+    "vm_bytes": 240
+   },
+   {
+    "file_bytes": 138232,
+    "kind": "segment",
+    "name": "__LINKEDIT",
+    "vm_bytes": 147456
+   }
+  ]
+ },
+ "index": 1,
+ "mode": "warm",
+ "runs": [
+  {
+   "peak_rss_bytes": 11354112,
+   "wall_secs": 0.3161
+  },
+  {
+   "peak_rss_bytes": 11354112,
+   "wall_secs": 0.0484
+  },
+  {
+   "peak_rss_bytes": 11321344,
+   "wall_secs": 0.0196
+  },
+  {
+   "peak_rss_bytes": 11321344,
+   "wall_secs": 0.0199
+  },
+  {
+   "peak_rss_bytes": 11321344,
+   "wall_secs": 0.0222
+  }
+ ],
+ "schema": 1,
+ "workload": "consumer"
+}

@@ -1,0 +1,14 @@
+=== Total ===
+   Count     Size   Size%    Cum% Class
+   42193  3774496  50.99%  50.99% byte[]
+   39862   956688  12.92%  63.91% java.lang.String
+    4074   497384   6.72%  70.63% java.lang.Class
+    4074   456288   6.16%  76.79% com.oracle.svm.core.hub.DynamicHubCompanion
+    1839   243616   3.29%  80.08% java.lang.Object[]
+     942   153768   2.08%  82.16% java.lang.String[]
+     272   150608   2.03%  84.20% char[]
+    4513   144416   1.95%  86.15% java.util.concurrent.ConcurrentHashMap$Node
+=== DynamicHub ===
+   Count     Size   Size%    Cum% Class
+    4074   497384  59.18%  59.18% java.lang.Class
+    4075   245360  29.19%  88.37% byte[]

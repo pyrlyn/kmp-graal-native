@@ -5,7 +5,11 @@ import org.graalvm.nativeimage.hosted.RuntimeJNIAccess;
 import org.graalvm.nativeimage.hosted.RuntimeReflection;
 import org.graalvm.nativeimage.hosted.RuntimeResourceAccess;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
 import java.util.Objects;
+import java.util.function.Supplier;
 
 /** Hosted Feature for classpath-based Compose Desktop / Skiko apps. */
 public class ComposeNativeImageFeature implements Feature {
@@ -28,20 +32,22 @@ public class ComposeNativeImageFeature implements Feature {
     @Override
     public final void beforeAnalysis(BeforeAnalysisAccess access) {
         boolean compose = access.findClassByName("androidx.compose.runtime.Composable") != null;
-        int jni = 0, reflection = 0, resources = 0, unresolved = 0;
+        var report = new RegistrationReport(getClass().getName(), compose, policy);
         for (var selected : ClasspathJarScanner.scan(access.getApplicationClassPath(), policy, compose)) {
+            String jarName = selected.jarName();
             if (selected.kind() == ClasspathJarScanner.Kind.RESOURCE) {
                 // Classpath-only scope: named module-path resources need module-qualified metadata.
                 RuntimeResourceAccess.addResource(ComposeNativeImageFeature.class.getModule(), selected.name());
-                resources++;
+                report.add(new RegistrationReport.ResourceEntry(jarName, selected.name()));
                 continue;
             }
-            String jarName = selected.jarName();
             String className = selected.className();
+            Class<?> type = null;
+            boolean reflected = false, invoke = false, jni = false;
             try {
-                var type = access.findClassByName(className);
+                type = access.findClassByName(className);
                 if (type == null) {
-                    unresolved++;
+                    report.add(new RegistrationReport.UnresolvedEntry(jarName, className, "not found"));
                     continue;
                 }
                 RuntimeReflection.register(type);
@@ -55,22 +61,49 @@ public class ComposeNativeImageFeature implements Feature {
                     RuntimeReflection.register(type.getDeclaredConstructors());
                     RuntimeReflection.register(type.getDeclaredMethods());
                     RuntimeReflection.register(type.getDeclaredFields());
+                    invoke = true;
                 }
-                reflection++;
+                reflected = true;
                 if (selected.selection() == RegistrationPolicy.ClassRegistration.JNI_AND_REFLECTION) {
                     RuntimeJNIAccess.register(type);
                     for (var constructor : type.getDeclaredConstructors()) RuntimeJNIAccess.register(constructor);
                     for (var method : type.getDeclaredMethods()) RuntimeJNIAccess.register(method);
                     for (var field : type.getDeclaredFields()) RuntimeJNIAccess.register(field);
-                    jni++;
+                    jni = true;
                 }
             } catch (LinkageError optionalDependency) {
                 // Optional platform classes can reference unavailable dependencies.
-                unresolved++;
+                report.add(new RegistrationReport.UnresolvedEntry(jarName, className, optionalDependency.toString()));
                 System.err.println("[ComposeNativeImageFeature] unresolved " + className + ": " + optionalDependency);
             }
+            // A class whose JNI half failed keeps its reflection half, so it is reported in both lists.
+            if (reflected) report.add(classEntry(jarName, type, invoke, jni));
         }
         System.out.printf("[ComposeNativeImageFeature] compose=%s jni=%d reflection=%d resources=%d unresolved=%d%n",
-            compose, jni, reflection, resources, unresolved);
+            compose, report.jniClasses(), report.reflectionClasses(), report.resourceCount(), report.unresolvedCount());
+        String reportFile = System.getProperty(RegistrationReport.PROPERTY);
+        if (reportFile != null && !reportFile.isBlank()) {
+            try {
+                report.write(Path.of(reportFile));
+            } catch (IOException ex) {
+                // An explicitly requested report that silently goes missing would look like "no rules".
+                throw new UncheckedIOException("Cannot write registration report: " + reportFile, ex);
+            }
+        }
+    }
+
+    private static RegistrationReport.ClassEntry classEntry(String jarName, Class<?> type, boolean invoke, boolean jni) {
+        return new RegistrationReport.ClassEntry(jarName, type.getName(),
+            invoke ? RegistrationReport.Reflection.INVOKE : RegistrationReport.Reflection.QUERY, jni,
+            count(type::getDeclaredConstructors), count(type::getDeclaredMethods), count(type::getDeclaredFields));
+    }
+
+    /** -1 when members cannot be enumerated; counting must never change what gets registered. */
+    private static int count(Supplier<Object[]> members) {
+        try {
+            return members.get().length;
+        } catch (LinkageError unresolvedMemberType) {
+            return -1;
+        }
     }
 }

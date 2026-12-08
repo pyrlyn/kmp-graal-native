@@ -1,4 +1,6 @@
 pluginManagement {
+    // Added by kmp-graal-native: the reachability inventory task type for :nativeImage.
+    includeBuild("../gradle-plugin")
     repositories {
         gradlePluginPortal()
         maven("https://packages.jetbrains.team/maven/p/cmp/dev")
