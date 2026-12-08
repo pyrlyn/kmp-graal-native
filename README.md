@@ -93,6 +93,10 @@ for JVM plus configuration-negative checks; use `native` with GraalVM to build/r
 real Native Image executables. This fixture is not Compose Desktop rendering; the separate
 chat sample render workflow continues to cover the Compose/Skiko stack.
 
+`./gradlew :launcher:kmpGraalNativeInventory` writes a read-only report of the image classpath
+and of every Native Image registration with its origin; see
+[reachability inventory](docs/REACHABILITY_INVENTORY.md).
+
 ## Optional runtime / C interop
 
 See [runtime API and native interop](docs/RUNTIME_INTEROP.md) for the
@@ -165,9 +169,9 @@ All tests are plain `main()`-style Java checks (no test framework dependency) an
 `check`:
 
 ```bash
-./sample/gradlew -p compose-feature check   # policyTest (RegistrationPolicy) + scannerTest (classpath jar scanning)
+./sample/gradlew -p compose-feature check   # policyTest (RegistrationPolicy) + reportTest (registration report) + scannerTest (classpath jar scanning)
 ./sample/gradlew -p runtime check           # runtimeTest
-./sample/gradlew -p gradle-plugin check     # pluginTest (Gradle TestKit functional checks of the plugin)
+./sample/gradlew -p gradle-plugin check     # pluginTest (Gradle TestKit functional checks of the plugin) + reachabilityTest (inventory)
 ./sample/gradlew -p access-api check        # apiTest (lookup and default-argument contract)
 ./sample/gradlew -p access-codegen check    # codegenTest (generator golden files, diagnostics) + fixtureRun (compiled golden output)
 ```
@@ -186,7 +190,10 @@ build. The tests themselves are still plain `main()` programs.
 class entries from classpath jars before `ComposeNativeImageFeature` registers them with the
 Native Image hosted APIs. `pluginTest` uses Gradle TestKit (part of Gradle itself) with throwaway
 builds under `gradle-plugin/build/testkit` and an isolated Gradle user home there; it checks the
-plugin's dependencies, tasks, Native Image build arguments, KMP target wiring and validation errors.
+plugin's dependencies, tasks, Native Image build arguments, KMP target wiring and validation errors,
+and that the inventory task is up to date on a second run and comes from the build cache in a
+second checkout. `reachabilityTest` checks metadata parsing (current schema, legacy files, overloads,
+unknown content), classpath scanning and the determinism of the inventory report.
 
 ## Layout
 - `sample/` – official JetBrains sample `examples/chat` copied verbatim from

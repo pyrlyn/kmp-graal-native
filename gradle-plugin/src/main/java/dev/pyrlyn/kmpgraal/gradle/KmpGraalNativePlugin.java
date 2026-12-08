@@ -9,6 +9,8 @@ import org.gradle.api.Project;
 import org.gradle.api.plugins.JavaApplication;
 import org.graalvm.buildtools.gradle.dsl.GraalVMExtension;
 
+import dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityTasks;
+
 /** Wires a separate JVM launcher (or Java application) to Native Build Tools. */
 public final class KmpGraalNativePlugin implements Plugin<Project> {
     private static final String FEATURE = "dev.pyrlyn.kmpgraal.ComposeNativeImageFeature";
@@ -46,6 +48,8 @@ public final class KmpGraalNativePlugin implements Plugin<Project> {
             options.getFallback().set(false);
             options.getSharedLibrary().set(false);
         });
+
+        ReachabilityTasks.registerInventory(project, "main", settings.getComposeFeature());
 
         project.afterEvaluate(ignored -> {
             var main = settings.getMainClass().getOrNull();

@@ -26,6 +26,8 @@ jobs:
         run: scripts/access-compose-smoke.sh
       - name: Check platform harness without GUI
         run: python3 -B scripts/test-platform-smoke.py
+      - name: Check baseline harness parsers and committed evidence
+        run: python3 -B scripts/test-reachability-baseline.py
       - name: Audit historical metadata partition and build platform jar
         shell: bash
         run: |

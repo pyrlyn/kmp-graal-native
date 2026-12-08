@@ -94,7 +94,13 @@ val pluginTest = tasks.register<JavaExec>("pluginTest") {
     systemProperty("kmpGraalNative.pluginBuildDir", layout.projectDirectory.asFile.absolutePath)
     systemProperty("kmpGraalNative.gradleUserHome", layout.buildDirectory.dir("testkit-gradle-user-home").get().asFile.absolutePath)
 }
-tasks.check { dependsOn(pluginTest) }
+// Parser, scanner and report checks need no nested Gradle build, so they stay a separate fast task.
+val reachabilityTest = tasks.register<JavaExec>("reachabilityTest") {
+    dependsOn(pluginTestSources.classesTaskName)
+    classpath = pluginTestSources.runtimeClasspath
+    mainClass.set("dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityInventoryTest")
+}
+tasks.check { dependsOn(pluginTest, reachabilityTest) }
 gradlePlugin {
     plugins {
         create("kmpGraalNative") {
