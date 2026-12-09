@@ -1,0 +1,7 @@
+greeter: Hello, fixture!
+counter: 7 characters
+field: Hello
+query: alpha,beta
+inherited: from Child via Parent
+user: application metadata kept
+optional: optional feature present

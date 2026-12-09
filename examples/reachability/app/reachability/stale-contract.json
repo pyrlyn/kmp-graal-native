@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "profile": "fixture-stale",
+  "access": "reflection",
+  "description": "Names a method that does not exist, as a contract does after the code it describes has changed.",
+  "replaces": ["fixture.plugins"],
+  "types": [
+    {
+      "type": "fixture.plugins.Greeter",
+      "methods": [{"name": "renamed", "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"}]
+    }
+  ]
+}
