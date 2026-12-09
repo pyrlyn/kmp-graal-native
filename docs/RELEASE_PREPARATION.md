@@ -51,9 +51,10 @@ is configured. Staging output is not a release distribution.
 
 `docs/API_PUBLIC.txt` records public/protected class declarations, method and
 field descriptors from the merged GNI05 baseline `624ea775` using Java 21 javap.
-The build gate checks all ten documented API classes, including the
+The build gate checks all twelve documented API classes, including the
 protected Feature constructor, policy enum, runtime lifecycle, Gradle
-extension/entrypoint and the reachability inventory task (added by GNI07). It intentionally fails for any signature change; additive
+extension/entrypoint and the reachability extension and tasks (added by
+GNI07 and GNI08). It intentionally fails for any signature change; additive
 changes require explicit review of source and binary compatibility before
 refreshing the baseline. It is a descriptor-level gate, not a proof of
 behavioral compatibility or downstream Kotlin exhaustive-switch safety.

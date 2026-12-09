@@ -17,8 +17,11 @@ final class RegistrationReport {
     static final String PROPERTY = "dev.pyrlyn.kmpgraal.report";
     static final int SCHEMA = 1;
 
-    /** Reflection level granted to a class: member queries only, or invocation and field access too. */
-    enum Reflection { QUERY, INVOKE }
+    /**
+     * Reflection level the Feature granted to a class: member queries only, invocation and field
+     * access too, or none because an exact contract owns reflection for its package.
+     */
+    enum Reflection { NONE, QUERY, INVOKE }
 
     record ClassEntry(String jar, String type, Reflection reflection, boolean jni,
                       int constructors, int methods, int fields) {}
@@ -27,12 +30,24 @@ final class RegistrationReport {
 
     record UnresolvedEntry(String jar, String type, String reason) {}
 
+    /**
+     * Outcome of one exact contract. {@code replaced*} count the classes whose blanket registration
+     * the contract took over; {@code exact} lists what the Feature registered for it instead.
+     */
+    record ContractEntry(String id, boolean applied, List<String> jniScopes, List<String> reflectionScopes,
+                         int replacedJniClasses, int replacedReflectionClasses, List<ExactEntry> exact, List<String> problems) {}
+
+    /** {@code kind} is jni.type, jni.invoke or jni.field; {@code member} is null for a type. */
+    record ExactEntry(String kind, String type, String member) {}
+
     private final String feature;
     private final boolean composePresent;
     private final RegistrationPolicy policy;
     private final List<ClassEntry> classes = new ArrayList<>();
     private final List<ResourceEntry> resources = new ArrayList<>();
     private final List<UnresolvedEntry> unresolved = new ArrayList<>();
+    private final List<ContractEntry> contracts = new ArrayList<>();
+    private final List<String> directiveProblems = new ArrayList<>();
 
     RegistrationReport(String feature, boolean composePresent, RegistrationPolicy policy) {
         this.feature = feature;
@@ -46,9 +61,13 @@ final class RegistrationReport {
 
     void add(UnresolvedEntry entry) { unresolved.add(entry); }
 
+    void add(ContractEntry entry) { contracts.add(entry); }
+
+    void addDirectiveProblems(List<String> problems) { directiveProblems.addAll(problems); }
+
     long jniClasses() { return classes.stream().filter(ClassEntry::jni).count(); }
 
-    int reflectionClasses() { return classes.size(); }
+    long reflectionClasses() { return classes.stream().filter(entry -> entry.reflection() != Reflection.NONE).count(); }
 
     int resourceCount() { return resources.size(); }
 
@@ -72,7 +91,7 @@ final class RegistrationReport {
             out.append(i == 0 ? "\n    " : ",\n    ")
                 .append("{\"jar\": ").append(quote(entry.jar()))
                 .append(", \"type\": ").append(quote(entry.type()))
-                .append(", \"reflection\": ").append(quote(entry.reflection() == Reflection.INVOKE ? "invoke" : "query"))
+                .append(", \"reflection\": ").append(quote(entry.reflection().name().toLowerCase(java.util.Locale.ROOT)))
                 .append(", \"jni\": ").append(entry.jni())
                 .append(", \"constructors\": ").append(entry.constructors())
                 .append(", \"methods\": ").append(entry.methods())
@@ -93,7 +112,34 @@ final class RegistrationReport {
                 .append(", \"type\": ").append(quote(entry.type()))
                 .append(", \"reason\": ").append(quote(entry.reason())).append('}');
         }
-        return out.append(unresolved.isEmpty() ? "]" : "\n  ]").append("\n}\n").toString();
+        out.append(unresolved.isEmpty() ? "]" : "\n  ]");
+        // Absent without directives, so a build that uses none writes the same report as before.
+        if (!contracts.isEmpty() || !directiveProblems.isEmpty()) {
+            out.append(",\n  \"directiveProblems\": ").append(strings(directiveProblems)).append(",\n  \"contracts\": [");
+            for (int i = 0; i < contracts.size(); i++) {
+                var entry = contracts.get(i);
+                out.append(i == 0 ? "\n    " : ",\n    ")
+                    .append("{\"id\": ").append(quote(entry.id()))
+                    .append(", \"applied\": ").append(entry.applied())
+                    .append(", \"jniScopes\": ").append(strings(entry.jniScopes()))
+                    .append(", \"reflectionScopes\": ").append(strings(entry.reflectionScopes()))
+                    .append(", \"replacedJniClasses\": ").append(entry.replacedJniClasses())
+                    .append(", \"replacedReflectionClasses\": ").append(entry.replacedReflectionClasses())
+                    .append(", \"problems\": ").append(strings(entry.problems()))
+                    .append(", \"exact\": [");
+                for (int j = 0; j < entry.exact().size(); j++) {
+                    var exact = entry.exact().get(j);
+                    out.append(j == 0 ? "\n      " : ",\n      ")
+                        .append("{\"kind\": ").append(quote(exact.kind()))
+                        .append(", \"type\": ").append(quote(exact.type()));
+                    if (exact.member() != null) out.append(", \"member\": ").append(quote(exact.member()));
+                    out.append('}');
+                }
+                out.append(entry.exact().isEmpty() ? "]}" : "\n    ]}");
+            }
+            out.append(contracts.isEmpty() ? "]" : "\n  ]");
+        }
+        return out.append("\n}\n").toString();
     }
 
     void write(Path file) throws IOException {

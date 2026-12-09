@@ -1,0 +1,124 @@
+{
+  "schema": 1,
+  "profile": "fixture-plugins",
+  "access": "reflection",
+  "description": "Reflective access of fixture.Main and fixture.optional.Gate to fixture.plugins, read from their sources.",
+  "replaces": [
+    "fixture.plugins"
+  ],
+  "types": [
+    {
+      "type": "fixture.plugins.Greeter",
+      "callers": [
+        "fixture.Main"
+      ],
+      "evidence": [
+        "app/src/main/java/fixture/Main.java: load(option), getMethod(\"run\", String.class), getDeclaredField(\"greeting\")"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "()V"
+        },
+        {
+          "name": "run",
+          "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"
+        }
+      ],
+      "fields": [
+        {
+          "name": "greeting"
+        }
+      ]
+    },
+    {
+      "type": "fixture.plugins.Counter",
+      "callers": [
+        "fixture.Main"
+      ],
+      "evidence": [
+        "app/src/main/java/fixture/Main.java: load(option), getMethod(\"run\", String.class)"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "()V"
+        },
+        {
+          "name": "run",
+          "descriptor": "(Ljava/lang/String;)Ljava/lang/String;"
+        }
+      ]
+    },
+    {
+      "type": "fixture.plugins.Described",
+      "callers": [
+        "fixture.Main"
+      ],
+      "evidence": [
+        "app/src/main/java/fixture/Main.java: getDeclaredMethods(), names only"
+      ],
+      "methods": [
+        {
+          "name": "alpha",
+          "descriptor": "()Ljava/lang/String;",
+          "access": "query"
+        },
+        {
+          "name": "beta",
+          "descriptor": "(I)Ljava/lang/String;",
+          "access": "query"
+        }
+      ]
+    },
+    {
+      "type": "fixture.plugins.Child",
+      "callers": [
+        "fixture.Main"
+      ],
+      "evidence": [
+        "app/src/main/java/fixture/Main.java: load(option), newInstance()"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "()V"
+        }
+      ]
+    },
+    {
+      "type": "fixture.plugins.Parent",
+      "callers": [
+        "fixture.Main"
+      ],
+      "evidence": [
+        "app/src/main/java/fixture/Main.java: getMethod(\"inherited\") through the subclass Child; the declaring class carries the rule"
+      ],
+      "methods": [
+        {
+          "name": "inherited",
+          "descriptor": "()Ljava/lang/String;"
+        }
+      ]
+    },
+    {
+      "type": "fixture.plugins.OptionalExtra",
+      "callers": [
+        "fixture.optional.Gate"
+      ],
+      "evidence": [
+        "app/src/main/java/fixture/optional/Gate.java: the only access to this class"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "()V"
+        },
+        {
+          "name": "describe",
+          "descriptor": "()Ljava/lang/String;"
+        }
+      ]
+    }
+  ]
+}

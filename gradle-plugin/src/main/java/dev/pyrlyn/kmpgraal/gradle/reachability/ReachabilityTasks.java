@@ -6,6 +6,7 @@ import java.io.StringReader;
 import java.util.Locale;
 import java.util.Properties;
 
+import org.gradle.api.GradleException;
 import org.gradle.api.Project;
 import org.gradle.api.provider.Provider;
 import org.gradle.api.tasks.TaskProvider;
@@ -23,6 +24,9 @@ public final class ReachabilityTasks {
     public static final String FEATURE_REPORT_PROPERTY = "kmpGraalNative.featureReport";
     /** Gradle property: Native Image build-output JSON of the same image build. */
     public static final String BUILD_OUTPUT_PROPERTY = "kmpGraalNative.buildOutput";
+    public static final String PLAN_TASK = "kmpGraalNativePlan";
+    /** Gradle property: inventory JSON the plan uses to list the rules it replaces. */
+    public static final String INVENTORY_PROPERTY = "kmpGraalNative.inventory";
 
     private static final String GROUP = "kmp graal native";
     private static final String UNKNOWN = Inventory.UNKNOWN;
@@ -40,11 +44,8 @@ public final class ReachabilityTasks {
         var binary = graal.getBinaries().named(binaryName);
         var providers = project.getProviders();
         var layout = project.getLayout();
-        // GRAALVM_HOME/release names the toolchain without running it. Absent means UNKNOWN,
-        // never the JDK that happens to run Gradle.
-        Provider<Properties> release = providers.environmentVariable("GRAALVM_HOME")
-            .flatMap(home -> providers.fileContents(layout.file(providers.provider(() -> new File(home, "release")))).getAsText())
-            .map(ReachabilityTasks::properties);
+        // Absent means UNKNOWN, never the JDK that happens to run Gradle.
+        Provider<Properties> release = release(project);
         return project.getTasks().register(INVENTORY_TASK, ReachabilityInventoryTask.class, task -> {
             task.setGroup(GROUP);
             task.setDescription("Reports classpath entries and every Native Image registration rule with its origin.");
@@ -76,6 +77,64 @@ public final class ReachabilityTasks {
             task.getJsonFile().set(layout.getBuildDirectory().file("kmpGraalNative/inventory/inventory.json"));
             task.getMarkdownFile().set(layout.getBuildDirectory().file("kmpGraalNative/inventory/inventory.md"));
         });
+    }
+
+    /**
+     * Registers the plan task. In optimized mode its generated directory joins the image classpath,
+     * which is decided once the build script has been evaluated; in the other modes the binary is
+     * left untouched.
+     */
+    public static TaskProvider<ReachabilityPlanTask> registerPlan(
+        Project project, String binaryName, Provider<Boolean> featureEnabled, ReachabilityExtension settings
+    ) {
+        settings.getMode().convention(RegistrationPlan.Mode.COMPATIBILITY.id);
+        settings.getBundledProfiles().convention(true);
+        settings.getFailOnMismatch().convention(false);
+        var graal = project.getExtensions().getByType(GraalVMExtension.class);
+        var binary = graal.getBinaries().named(binaryName);
+        var providers = project.getProviders();
+        var layout = project.getLayout();
+        Provider<Properties> release = release(project);
+        var plan = project.getTasks().register(PLAN_TASK, ReachabilityPlanTask.class, task -> {
+            task.setGroup(GROUP);
+            task.setDescription("Plans which Native Image registrations exact contracts replace, and generates them in optimized mode.");
+            // Declared dependencies, not the binary's classpath: that one contains this task's own output.
+            var configuration = project.getConfigurations().findByName("nativeImageClasspath") != null
+                ? project.getConfigurations().getByName("nativeImageClasspath")
+                : project.getConfigurations().getByName("runtimeClasspath");
+            task.getImageClasspath().from(configuration);
+            if (project.getTasks().getNames().contains("jar")) task.getImageClasspath().from(project.getTasks().named("jar"));
+            task.getContracts().from(settings.getContracts());
+            task.getBundledProfiles().set(settings.getBundledProfiles());
+            task.getMode().set(settings.getMode());
+            task.getFailOnMismatch().set(settings.getFailOnMismatch());
+            task.getFeatureEnabled().set(featureEnabled);
+            task.getOperatingSystem().set(operatingSystem(System.getProperty("os.name")));
+            task.getArchitecture().set(architecture(System.getProperty("os.arch")));
+            task.getJavaRelease().set(release.map(properties -> javaFeatureVersion(properties.getProperty("JAVA_VERSION"))));
+            task.getInventory().set(providers.gradleProperty(INVENTORY_PROPERTY).map(path -> layout.getProjectDirectory().file(path)));
+            task.getJsonFile().set(layout.getBuildDirectory().file("kmpGraalNative/plan/plan.json"));
+            task.getMarkdownFile().set(layout.getBuildDirectory().file("kmpGraalNative/plan/plan.md"));
+            task.getGeneratedDirectory().set(layout.getBuildDirectory().dir("kmpGraalNative/plan/generated"));
+        });
+        project.afterEvaluate(ignored -> {
+            String mode = settings.getMode().get();
+            if (RegistrationPlan.Mode.parse(mode) == null) {
+                throw new GradleException("kmpGraalNative.reachability.mode must be compatibility, audit or optimized, not '" + mode + "'.");
+            }
+            if (RegistrationPlan.Mode.parse(mode) == RegistrationPlan.Mode.OPTIMIZED) {
+                binary.configure(options -> options.classpath(plan.flatMap(ReachabilityPlanTask::getGeneratedDirectory)));
+            }
+        });
+        return plan;
+    }
+
+    /** GRAALVM_HOME/release names the toolchain without running it; absent means unknown. */
+    private static Provider<Properties> release(Project project) {
+        var providers = project.getProviders();
+        return providers.environmentVariable("GRAALVM_HOME")
+            .flatMap(home -> providers.fileContents(project.getLayout().file(providers.provider(() -> new File(home, "release")))).getAsText())
+            .map(ReachabilityTasks::properties);
     }
 
     private static Properties properties(String text) {

@@ -1,0 +1,17 @@
+{
+  "reflection": [
+    {
+      "type": "fixture.user.UserConfigured",
+      "methods": [
+        {"name": "<init>", "parameterTypes": []},
+        {"name": "value", "parameterTypes": []}
+      ]
+    },
+    {
+      "type": "fixture.plugins.Greeter",
+      "methods": [
+        {"name": "run", "parameterTypes": ["java.lang.String"]}
+      ]
+    }
+  ]
+}

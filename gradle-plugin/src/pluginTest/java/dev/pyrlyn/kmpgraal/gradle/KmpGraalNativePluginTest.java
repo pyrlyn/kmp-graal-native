@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
+import java.util.List;
 import java.util.stream.Stream;
 
 import dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityTasks;
@@ -81,6 +82,7 @@ public final class KmpGraalNativePluginTest {
             kmpTargetDependencyIsWired();
             invalidConfigurationsFail();
             inventoryIsUpToDateAndRelocatable();
+            planModesControlTheImageClasspath();
         } finally {
             deleteRecursively(root);
         }
@@ -240,6 +242,80 @@ public final class KmpGraalNativePluginTest {
         Files.writeString(first.resolve("feature-report.json"), "{\"schema\": 1, \"classes\": [], \"resources\": [], \"unresolved\": []}");
         eq(TaskOutcome.SUCCESS, runner(first, task, "--build-cache",
             "-P" + ReachabilityTasks.FEATURE_REPORT_PROPERTY + "=feature-report.json").build().task(task).getOutcome());
+    }
+
+    /**
+     * Only optimized mode may touch the image build: the other modes must leave the binary's
+     * classpath alone and generate nothing.
+     */
+    private static void planModesControlTheImageClasspath() throws IOException {
+        Path dir = Files.createDirectories(root.resolve("plan"));
+        Files.writeString(dir.resolve("settings.gradle.kts"), """
+            pluginManagement { includeBuild("%s") }
+            dependencyResolutionManagement { repositories { mavenCentral() } }
+            rootProject.name = "plan"
+            includeBuild("%s/../compose-feature")
+            """.formatted(pluginBuildDir(), pluginBuildDir()));
+        Files.writeString(dir.resolve("build.gradle.kts"), """
+            plugins { id("%s") }
+            kmpGraalNative {
+                mainClass.set("example.Plain")
+                reachability {
+                    mode.set(providers.gradleProperty("reachabilityMode").orElse("compatibility"))
+                    contracts.from("contract.json")
+                }
+            }
+            tasks.register("%s") {
+                doLast {
+                    val binary = (project.extensions.getByName("graalvmNative") as org.graalvm.buildtools.gradle.dsl.GraalVMExtension)
+                        .binaries.getByName("main")
+                    println("%sgeneratedOnClasspath=" + binary.classpath.files.any { it.path.replace('\\\\', '/').endsWith("kmpGraalNative/plan/generated") })
+                }
+            }
+            """.formatted(PLUGIN_ID, REPORT_TASK, REPORT_PREFIX));
+        Files.writeString(dir.resolve("contract.json"), """
+            {"schema": 1, "profile": "plan-test", "access": "reflection", "replaces": ["example.plugins"],
+             "types": [{"type": "example.plugins.Greeter", "methods": [{"name": "run", "descriptor": "()V"}]}]}
+            """);
+        Path sources = Files.createDirectories(dir.resolve("src/main/java/example"));
+        Files.writeString(sources.resolve("Plain.java"), "package example; public class Plain { public static void main(String[] args) {} }\n");
+        String task = ":" + ReachabilityTasks.PLAN_TASK;
+        Path plan = dir.resolve("build/kmpGraalNative/plan");
+
+        // Without a setting the mode is compatibility.
+        var compatibility = runner(dir, task, REPORT_TASK).build();
+        eq(TaskOutcome.SUCCESS, compatibility.task(task).getOutcome());
+        contains(compatibility.getOutput(), "generatedOnClasspath=false");
+        contains(Files.readString(plan.resolve("plan.json")), "\"status\": \"ignored\"");
+        eq(List.of(), generated(plan));
+
+        var audit = runner(dir, task, REPORT_TASK, "-PreachabilityMode=audit").build();
+        contains(audit.getOutput(), "generatedOnClasspath=false");
+        contains(Files.readString(plan.resolve("plan.json")), "\"status\": \"would-apply\"");
+        eq(List.of(), generated(plan));
+
+        var optimized = runner(dir, task, REPORT_TASK, "-PreachabilityMode=optimized").build();
+        contains(optimized.getOutput(), "generatedOnClasspath=true");
+        contains(Files.readString(plan.resolve("plan.json")), "\"status\": \"applied\"");
+        eq(List.of("META-INF/kmp-graal-native/feature-directives.txt",
+            "META-INF/native-image/kmp-graal-native/generated/reachability-metadata.json",
+            "META-INF/native-image/kmp-graal-native/generated/reachability-provenance.json"), generated(plan));
+        contains(Files.readString(plan.resolve("generated/META-INF/kmp-graal-native/feature-directives.txt")),
+            "expect-method example.plugins.Greeter run ()V");
+        eq(TaskOutcome.UP_TO_DATE, runner(dir, task, "-PreachabilityMode=optimized").build().task(task).getOutcome());
+
+        // Switching back must not leave the optimized files behind.
+        runner(dir, task).build();
+        eq(List.of(), generated(plan));
+        contains(runner(dir, "help", "-PreachabilityMode=fastest").buildAndFail().getOutput(),
+            "kmpGraalNative.reachability.mode must be compatibility, audit or optimized, not 'fastest'.");
+    }
+
+    private static List<String> generated(Path plan) throws IOException {
+        Path directory = plan.resolve("generated");
+        try (Stream<Path> paths = Files.walk(directory)) {
+            return paths.filter(Files::isRegularFile).map(path -> directory.relativize(path).toString().replace('\\', '/')).sorted().toList();
+        }
     }
 
     private static Path inventoryProject(String name, Path cache) throws IOException {

@@ -6,9 +6,11 @@ import java.util.Map;
 import org.gradle.api.GradleException;
 import org.gradle.api.Plugin;
 import org.gradle.api.Project;
+import org.gradle.api.plugins.ExtensionAware;
 import org.gradle.api.plugins.JavaApplication;
 import org.graalvm.buildtools.gradle.dsl.GraalVMExtension;
 
+import dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityExtension;
 import dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityTasks;
 
 /** Wires a separate JVM launcher (or Java application) to Native Build Tools. */
@@ -50,6 +52,9 @@ public final class KmpGraalNativePlugin implements Plugin<Project> {
         });
 
         ReachabilityTasks.registerInventory(project, "main", settings.getComposeFeature());
+        // A nested extension keeps the reachability settings out of the stable top-level API surface.
+        var reachability = ((ExtensionAware) settings).getExtensions().create(ReachabilityExtension.NAME, ReachabilityExtension.class);
+        ReachabilityTasks.registerPlan(project, "main", settings.getComposeFeature(), reachability);
 
         project.afterEvaluate(ignored -> {
             var main = settings.getMainClass().getOrNull();

@@ -20,6 +20,8 @@ import dev.pyrlyn.kmpgraal.gradle.reachability.Rule.Owner;
 final class Inventory {
     static final int SCHEMA = 1;
     static final String UNKNOWN = "UNKNOWN";
+    /** Entry name of rules the Feature registered for an exact contract instead of a jar scan. */
+    static final String FEATURE_DIRECTIVES = "feature-directives";
     private static final int TOP = 10;
     private static final int MARKDOWN_LIST_LIMIT = 20;
 
@@ -97,9 +99,12 @@ final class Inventory {
             String type = String.valueOf(entry.get("type"));
             Integer executables = sum(entry.get("constructors"), entry.get("methods"));
             Integer fields = sum(entry.get("fields"), 0);
-            rules.add(Rule.of(Kind.REFLECTION_TYPE, type, null, null, null, null, origin));
-            rules.add(Rule.of(Kind.REFLECTION_QUERY, type, Rule.DECLARED_EXECUTABLES, null, null, null, origin).withMembers(executables));
-            rules.add(Rule.of(Kind.REFLECTION_QUERY, type, Rule.DECLARED_FIELDS, null, null, null, origin).withMembers(fields));
+            // "none": an exact contract owns reflection for this class, the Feature registered JNI only.
+            if (!"none".equals(entry.get("reflection"))) {
+                rules.add(Rule.of(Kind.REFLECTION_TYPE, type, null, null, null, null, origin));
+                rules.add(Rule.of(Kind.REFLECTION_QUERY, type, Rule.DECLARED_EXECUTABLES, null, null, null, origin).withMembers(executables));
+                rules.add(Rule.of(Kind.REFLECTION_QUERY, type, Rule.DECLARED_FIELDS, null, null, null, origin).withMembers(fields));
+            }
             if ("invoke".equals(entry.get("reflection"))) {
                 rules.add(Rule.of(Kind.REFLECTION_INVOKE, type, Rule.DECLARED_EXECUTABLES, null, null, null, origin).withMembers(executables));
                 rules.add(Rule.of(Kind.REFLECTION_FIELD, type, Rule.DECLARED_FIELDS, null, null, null, origin).withMembers(fields));
@@ -115,12 +120,29 @@ final class Inventory {
             rules.add(Rule.of(Kind.RESOURCE_GLOB, String.valueOf(entry.get("name")), null, null, null, null,
                 new Origin(Owner.FEATURE, String.valueOf(entry.get("jar")), source, null)));
         }
+        var contracts = new ArrayList<Object>();
+        for (Object item : orEmpty(report.get("contracts"))) {
+            var contract = new LinkedHashMap<>(Json.object(item));
+            // Exact members become rules like any other; the contract summary keeps only their number.
+            var exact = orEmpty(contract.remove("exact"));
+            for (Object member : exact) {
+                var entry = Json.object(member);
+                Kind kind = null;
+                for (Kind candidate : Kind.values()) if (candidate.id.equals(entry.get("kind"))) kind = candidate;
+                rules.add(Rule.of(kind == null ? Kind.UNKNOWN : kind, String.valueOf(entry.get("type")), (String) entry.get("member"), null, null,
+                    "contract " + contract.get("id"), new Origin(Owner.FEATURE, FEATURE_DIRECTIVES, source, null)));
+            }
+            contract.put("exactRules", exact.size());
+            contracts.add(contract);
+        }
+        for (Object problem : orEmpty(report.get("directiveProblems"))) unknown.add("Feature directives ignored: " + problem);
         var feature = new LinkedHashMap<String, Object>();
         feature.put("class", source);
         feature.put("composePresent", report.get("composePresent"));
         feature.put("policy", report.get("policy"));
         feature.put("summary", report.get("summary"));
         feature.put("unresolved", orEmpty(report.get("unresolved")));
+        if (!contracts.isEmpty()) feature.put("contracts", contracts);
         return feature;
     }
 

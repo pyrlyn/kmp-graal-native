@@ -26,7 +26,7 @@ public final class RegistrationReportTest {
             "java.lang.NoClassDefFoundError: a/\"quoted\"\\path\n"));
 
         eq(1L, report.jniClasses());
-        eq(2, report.reflectionClasses());
+        eq(2L, report.reflectionClasses());
         eq(1, report.resourceCount());
         eq(1, report.unresolvedCount());
         eq("""
