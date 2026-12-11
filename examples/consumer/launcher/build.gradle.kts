@@ -15,3 +15,6 @@ kmpGraalNative {
 if (providers.gradleProperty("conflictingMain").isPresent) {
     application { mainClass.set("example.WrongMain") }
 }
+if (providers.gradleProperty("strictMetadata").orNull == "true") {
+    graalvmNative { binaries.named("main") { buildArgs.add("--exact-reachability-metadata") } }
+}

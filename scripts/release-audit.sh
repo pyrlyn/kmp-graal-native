@@ -10,7 +10,7 @@ gradle() {
     local project="$1"; shift
     "$ROOT/sample/gradlew" -p "$ROOT/$project" --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx1g "$@"
 }
-for module in compose-feature runtime gradle-plugin compose-macos-arm64-metadata; do
+for module in compose-feature runtime gradle-plugin compose-macos-arm64-metadata access-api access-codegen; do
     artifacts=(jar)
     if [ "$module" != compose-macos-arm64-metadata ]; then artifacts+=(sourcesJar); fi
     gradle "$module" check "${artifacts[@]}"
@@ -30,7 +30,9 @@ done
 python3 "$ROOT/scripts/api-snapshot.py" \
     --feature "$ROOT/compose-feature/build/libs/compose-feature-0.1.0-SNAPSHOT.jar" \
     --runtime "$ROOT/runtime/build/libs/runtime-0.1.0-SNAPSHOT.jar" \
-    --plugin "$ROOT/gradle-plugin/build/libs/kmp-graal-native-gradle-plugin-0.1.0-SNAPSHOT.jar"
+    --plugin "$ROOT/gradle-plugin/build/libs/kmp-graal-native-gradle-plugin-0.1.0-SNAPSHOT.jar" \
+    --access "$ROOT/access-api/build/libs/access-api-0.1.0-SNAPSHOT.jar" \
+    --codegen "$ROOT/access-codegen/build/libs/access-codegen-0.1.0-SNAPSHOT.jar"
 python3 "$ROOT/scripts/staging-audit.py" "$STAGING" "$RUN_DIR/consumer"
 # No composite includes in the copied fixture. No ~/.m2 publication.
 export KMP_GRAAL_STAGING_REPO="$STAGING"

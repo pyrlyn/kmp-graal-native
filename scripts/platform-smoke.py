@@ -165,6 +165,20 @@ def prepare_java_home(directory, system):
     return directory
 
 
+def applied_contracts(report, mode):
+    """Contracts the hosted Feature applied; a mode that did not do what it names is an error.
+
+    Without this an optimized run whose profile silently fell back would pass as proof of the profile."""
+    contracts = report.get("contracts", [])
+    applied = sorted(entry["id"] for entry in contracts if entry["applied"])
+    if mode == "optimized" and (not applied or len(applied) != len(contracts)):
+        raise RuntimeError(f"optimized mode, but the Feature applied {applied} of {len(contracts)} contracts: "
+                           + "; ".join(problem for entry in contracts for problem in entry["problems"]))
+    if mode != "optimized" and contracts:
+        raise RuntimeError(f"{mode} mode must not hand contracts to the Feature, found {len(contracts)}")
+    return applied
+
+
 def inventory(directory):
     return {p.name for p in directory.iterdir() if p.is_file() and p.suffix == ".png"}
 
