@@ -1,0 +1,217 @@
+{
+  "schema": 1,
+  "owner": "generated",
+  "generator": "access-codegen 1",
+  "rules": [
+    {
+      "type": "fixture.keep.IntSink",
+      "member": "getLast()",
+      "access": "invoke",
+      "rationale": "Returns the wrapper on the JVM, under the same name",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.IntSink",
+      "member": "put(int)",
+      "access": "invoke",
+      "rationale": "The typed override, not its bridge",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.IntSink",
+      "member": "setLast(int)",
+      "access": "invoke",
+      "rationale": "Takes the primitive on the JVM",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.IntSink",
+      "member": "wide(kotlin.jvm.functions.Function2,java.lang.Void,java.util.Map$Entry,int[][][],char)",
+      "access": "invoke",
+      "rationale": "Parameter types KSP has to erase",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": null,
+      "access": "type",
+      "rationale": "Loaded by name from a plugin descriptor",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "<init>()",
+      "access": "invoke",
+      "rationale": "Instantiated by the plugin loader without arguments",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "<init>(java.lang.String,int)",
+      "access": "invoke",
+      "rationale": "Instantiated by the plugin loader",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "generic(java.lang.Number,java.util.List,java.util.Map)",
+      "access": "invoke",
+      "rationale": "Erased generic entry point",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "getState()",
+      "access": "invoke",
+      "rationale": "Read by the legacy serializer",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "handle(int,java.lang.Integer)",
+      "access": "invoke",
+      "rationale": "Dispatched by event name, numeric variant",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "handle(java.lang.String,java.lang.String[],int[],fixture.keep.Legacy$Part)",
+      "access": "invoke",
+      "rationale": "Dispatched by event name",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "hook(int)",
+      "access": "invoke",
+      "rationale": "Private hook invoked by the test harness of the plugin host",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "setState(long)",
+      "access": "invoke",
+      "rationale": "Written by the legacy serializer",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "member": "state",
+      "access": "field",
+      "rationale": "Patched by the legacy migration",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy$Hooks",
+      "member": "install(fixture.keep.Legacy,java.util.List)",
+      "access": "invoke",
+      "rationale": "Installed by name",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy$Listener",
+      "member": null,
+      "access": "type",
+      "rationale": "Looked up as a nested type",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.Legacy$Part",
+      "member": "raw",
+      "access": "field",
+      "rationale": "Public field read by a template engine",
+      "source": "Legacy.kt"
+    },
+    {
+      "type": "fixture.keep.LegacyHooks",
+      "member": "topLevelHook(double,boolean)",
+      "access": "invoke",
+      "rationale": "Static entry point named in a configuration file",
+      "source": "Hooks.kt"
+    },
+    {
+      "type": "fixture.keep.LegacyHooks",
+      "member": "topLevelFlag",
+      "access": "field",
+      "rationale": "Static field toggled by a debugger script",
+      "source": "Hooks.kt"
+    },
+    {
+      "type": "fixture.keep.LegacyParts",
+      "member": "getPartState()",
+      "access": "invoke",
+      "rationale": "Read through the facade",
+      "source": "Parts.kt"
+    },
+    {
+      "type": "fixture.keep.LegacyParts",
+      "member": "partEntry(int)",
+      "access": "invoke",
+      "rationale": "Called through the facade by a script",
+      "source": "Parts.kt"
+    },
+    {
+      "type": "fixture.keep.LegacyParts",
+      "member": "setPartState(int)",
+      "access": "invoke",
+      "rationale": "Written through the facade",
+      "source": "Parts.kt"
+    },
+    {
+      "type": "fixture.keep.LegacyParts",
+      "member": "PART_LIMIT",
+      "access": "field",
+      "rationale": "Constant kept on the facade",
+      "source": "Parts.kt"
+    },
+    {
+      "type": "fixture.keep.Level",
+      "member": "getWeight()",
+      "access": "invoke",
+      "rationale": "Read by the rules engine",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.Level",
+      "member": "twice()",
+      "access": "invoke",
+      "rationale": "Called by name from a rules file",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.Limits",
+      "member": "renamed()",
+      "access": "invoke",
+      "rationale": "Renamed entry point",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.Limits",
+      "member": "MAX",
+      "access": "field",
+      "rationale": "Constant read by a template",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.Table$Row",
+      "member": "<init>(fixture.keep.Table,int,java.lang.String)",
+      "access": "invoke",
+      "rationale": "Rows are created by the legacy grid",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.Table$Row",
+      "member": "render()",
+      "access": "invoke",
+      "rationale": "Rendered by name",
+      "source": "Owners.kt"
+    },
+    {
+      "type": "fixture.keep.Tag",
+      "member": "label()",
+      "access": "invoke",
+      "rationale": "Read through the annotation proxy",
+      "source": "Owners.kt"
+    }
+  ]
+}

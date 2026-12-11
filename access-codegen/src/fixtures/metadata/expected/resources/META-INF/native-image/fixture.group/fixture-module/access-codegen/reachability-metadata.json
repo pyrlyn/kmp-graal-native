@@ -1,0 +1,93 @@
+{
+  "reflection": [
+    {
+      "type": "fixture.keep.IntSink",
+      "methods": [
+        { "name": "getLast", "parameterTypes": [] },
+        { "name": "put", "parameterTypes": ["int"] },
+        { "name": "setLast", "parameterTypes": ["int"] },
+        { "name": "wide", "parameterTypes": ["kotlin.jvm.functions.Function2", "java.lang.Void", "java.util.Map$Entry", "int[][][]", "char"] }
+      ]
+    },
+    {
+      "type": "fixture.keep.Legacy",
+      "methods": [
+        { "name": "<init>", "parameterTypes": [] },
+        { "name": "<init>", "parameterTypes": ["java.lang.String", "int"] },
+        { "name": "generic", "parameterTypes": ["java.lang.Number", "java.util.List", "java.util.Map"] },
+        { "name": "getState", "parameterTypes": [] },
+        { "name": "handle", "parameterTypes": ["int", "java.lang.Integer"] },
+        { "name": "handle", "parameterTypes": ["java.lang.String", "java.lang.String[]", "int[]", "fixture.keep.Legacy$Part"] },
+        { "name": "hook", "parameterTypes": ["int"] },
+        { "name": "setState", "parameterTypes": ["long"] }
+      ],
+      "fields": [
+        { "name": "state" }
+      ]
+    },
+    {
+      "type": "fixture.keep.Legacy$Hooks",
+      "methods": [
+        { "name": "install", "parameterTypes": ["fixture.keep.Legacy", "java.util.List"] }
+      ]
+    },
+    {
+      "type": "fixture.keep.Legacy$Listener"
+    },
+    {
+      "type": "fixture.keep.Legacy$Part",
+      "fields": [
+        { "name": "raw" }
+      ]
+    },
+    {
+      "type": "fixture.keep.LegacyHooks",
+      "methods": [
+        { "name": "topLevelHook", "parameterTypes": ["double", "boolean"] }
+      ],
+      "fields": [
+        { "name": "topLevelFlag" }
+      ]
+    },
+    {
+      "type": "fixture.keep.LegacyParts",
+      "methods": [
+        { "name": "getPartState", "parameterTypes": [] },
+        { "name": "partEntry", "parameterTypes": ["int"] },
+        { "name": "setPartState", "parameterTypes": ["int"] }
+      ],
+      "fields": [
+        { "name": "PART_LIMIT" }
+      ]
+    },
+    {
+      "type": "fixture.keep.Level",
+      "methods": [
+        { "name": "getWeight", "parameterTypes": [] },
+        { "name": "twice", "parameterTypes": [] }
+      ]
+    },
+    {
+      "type": "fixture.keep.Limits",
+      "methods": [
+        { "name": "renamed", "parameterTypes": [] }
+      ],
+      "fields": [
+        { "name": "MAX" }
+      ]
+    },
+    {
+      "type": "fixture.keep.Table$Row",
+      "methods": [
+        { "name": "<init>", "parameterTypes": ["fixture.keep.Table", "int", "java.lang.String"] },
+        { "name": "render", "parameterTypes": [] }
+      ]
+    },
+    {
+      "type": "fixture.keep.Tag",
+      "methods": [
+        { "name": "label", "parameterTypes": [] }
+      ]
+    }
+  ]
+}

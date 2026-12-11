@@ -12,6 +12,8 @@ dependencyResolutionManagement {
     }
 }
 rootProject.name = "independent-kmp-consumer"
-include(":shared", ":launcher", ":plain")
+include(":shared", ":launcher", ":launcher-static", ":plain")
 includeBuild("../../compose-feature")
 includeBuild("../../runtime")
+includeBuild("../../access-api")
+includeBuild("../../access-codegen")
