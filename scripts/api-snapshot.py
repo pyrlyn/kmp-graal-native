@@ -26,6 +26,23 @@ CLASSES = {
         "dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityPlanTask",
         "dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityTasks",
     ],
+    "access": [
+        "dev.pyrlyn.kmpgraal.access.AccessExclude",
+        "dev.pyrlyn.kmpgraal.access.AccessFactory",
+        "dev.pyrlyn.kmpgraal.access.AccessRegistry",
+        "dev.pyrlyn.kmpgraal.access.ConstructorAccess",
+        "dev.pyrlyn.kmpgraal.access.FactoryAccess",
+        "dev.pyrlyn.kmpgraal.access.FunctionAccess",
+        "dev.pyrlyn.kmpgraal.access.KeepReflection",
+        "dev.pyrlyn.kmpgraal.access.ParameterAccess",
+        "dev.pyrlyn.kmpgraal.access.PropertyAccess",
+        "dev.pyrlyn.kmpgraal.access.StaticAccess",
+        "dev.pyrlyn.kmpgraal.access.TypeAccess",
+    ],
+    # The processor is loaded by KSP as a service; its provider is the only class users name.
+    "codegen": [
+        "dev.pyrlyn.kmpgraal.access.codegen.AccessCodegenProvider",
+    ],
 }
 
 

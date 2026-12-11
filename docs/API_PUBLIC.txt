@@ -205,3 +205,127 @@ public static org.gradle.api.tasks.TaskProvider<dev.pyrlyn.kmpgraal.gradle.reach
 descriptor: (Lorg/gradle/api/Project;Ljava/lang/String;Lorg/gradle/api/provider/Provider;Ldev/pyrlyn/kmpgraal/gradle/reachability/ReachabilityExtension;)Lorg/gradle/api/tasks/TaskProvider;
 }
 
+# access
+public interface dev.pyrlyn.kmpgraal.access.AccessExclude extends java.lang.annotation.Annotation {
+}
+
+public interface dev.pyrlyn.kmpgraal.access.AccessFactory extends java.lang.annotation.Annotation {
+public abstract java.lang.String key();
+descriptor: ()Ljava/lang/String;
+}
+
+public interface dev.pyrlyn.kmpgraal.access.AccessRegistry {
+public abstract int schemaVersion();
+descriptor: ()I
+public abstract java.util.List<dev.pyrlyn.kmpgraal.access.TypeAccess<?>> types();
+descriptor: ()Ljava/util/List;
+public abstract dev.pyrlyn.kmpgraal.access.TypeAccess<?> find(java.lang.String);
+descriptor: (Ljava/lang/String;)Ldev/pyrlyn/kmpgraal/access/TypeAccess;
+public default dev.pyrlyn.kmpgraal.access.TypeAccess<?> require(java.lang.String);
+descriptor: (Ljava/lang/String;)Ldev/pyrlyn/kmpgraal/access/TypeAccess;
+public abstract java.util.List<dev.pyrlyn.kmpgraal.access.FactoryAccess> factories();
+descriptor: ()Ljava/util/List;
+public default dev.pyrlyn.kmpgraal.access.FactoryAccess factory(java.lang.String, java.lang.Class<?>...);
+descriptor: (Ljava/lang/String;[Ljava/lang/Class;)Ldev/pyrlyn/kmpgraal/access/FactoryAccess;
+}
+
+public interface dev.pyrlyn.kmpgraal.access.ConstructorAccess<T> {
+public abstract java.util.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> parameters();
+descriptor: ()Ljava/util/List;
+public abstract T newInstance(java.lang.Object...);
+descriptor: ([Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public interface dev.pyrlyn.kmpgraal.access.FactoryAccess {
+public abstract java.lang.String key();
+descriptor: ()Ljava/lang/String;
+public abstract java.util.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> parameters();
+descriptor: ()Ljava/util/List;
+public abstract java.lang.Object create(java.lang.Object...);
+descriptor: ([Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public interface dev.pyrlyn.kmpgraal.access.FunctionAccess {
+public abstract java.lang.String name();
+descriptor: ()Ljava/lang/String;
+public abstract java.util.List<dev.pyrlyn.kmpgraal.access.ParameterAccess> parameters();
+descriptor: ()Ljava/util/List;
+public abstract java.lang.Object invoke(java.lang.Object, java.lang.Object...);
+descriptor: (Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+}
+
+public interface dev.pyrlyn.kmpgraal.access.KeepReflection extends java.lang.annotation.Annotation {
+public abstract java.lang.String rationale();
+descriptor: ()Ljava/lang/String;
+}
+
+public final class dev.pyrlyn.kmpgraal.access.ParameterAccess {
+public static final dev.pyrlyn.kmpgraal.access.ParameterAccess$Companion Companion;
+descriptor: Ldev/pyrlyn/kmpgraal/access/ParameterAccess$Companion;
+public static final java.lang.Object DEFAULT;
+descriptor: Ljava/lang/Object;
+public dev.pyrlyn.kmpgraal.access.ParameterAccess(java.lang.String, java.lang.Class<?>, boolean, boolean);
+descriptor: (Ljava/lang/String;Ljava/lang/Class;ZZ)V
+public final java.lang.String name();
+descriptor: ()Ljava/lang/String;
+public final java.lang.Class<?> type();
+descriptor: ()Ljava/lang/Class;
+public final boolean isNullable();
+descriptor: ()Z
+public final boolean isOptional();
+descriptor: ()Z
+public static final boolean matches(java.util.List<dev.pyrlyn.kmpgraal.access.ParameterAccess>, java.lang.Class<?>...);
+descriptor: (Ljava/util/List;[Ljava/lang/Class;)Z
+public static final int defaultMask(java.util.List<dev.pyrlyn.kmpgraal.access.ParameterAccess>, java.lang.Object[]);
+descriptor: (Ljava/util/List;[Ljava/lang/Object;)I
+}
+
+public interface dev.pyrlyn.kmpgraal.access.PropertyAccess {
+public abstract java.lang.String name();
+descriptor: ()Ljava/lang/String;
+public abstract java.lang.Class<?> type();
+descriptor: ()Ljava/lang/Class;
+public abstract boolean isNullable();
+descriptor: ()Z
+public abstract boolean isWritable();
+descriptor: ()Z
+public abstract java.lang.Object get(java.lang.Object);
+descriptor: (Ljava/lang/Object;)Ljava/lang/Object;
+public abstract void set(java.lang.Object, java.lang.Object);
+descriptor: (Ljava/lang/Object;Ljava/lang/Object;)V
+}
+
+public interface dev.pyrlyn.kmpgraal.access.StaticAccess extends java.lang.annotation.Annotation {
+public abstract java.lang.String key();
+descriptor: ()Ljava/lang/String;
+}
+
+public interface dev.pyrlyn.kmpgraal.access.TypeAccess<T> {
+public abstract java.lang.String key();
+descriptor: ()Ljava/lang/String;
+public abstract java.lang.Class<T> type();
+descriptor: ()Ljava/lang/Class;
+public abstract T objectInstance();
+descriptor: ()Ljava/lang/Object;
+public abstract java.util.List<dev.pyrlyn.kmpgraal.access.ConstructorAccess<T>> constructors();
+descriptor: ()Ljava/util/List;
+public abstract java.util.List<dev.pyrlyn.kmpgraal.access.PropertyAccess> properties();
+descriptor: ()Ljava/util/List;
+public abstract java.util.List<dev.pyrlyn.kmpgraal.access.FunctionAccess> functions();
+descriptor: ()Ljava/util/List;
+public default dev.pyrlyn.kmpgraal.access.ConstructorAccess<T> constructor(java.lang.Class<?>...);
+descriptor: ([Ljava/lang/Class;)Ldev/pyrlyn/kmpgraal/access/ConstructorAccess;
+public default dev.pyrlyn.kmpgraal.access.PropertyAccess property(java.lang.String);
+descriptor: (Ljava/lang/String;)Ldev/pyrlyn/kmpgraal/access/PropertyAccess;
+public default dev.pyrlyn.kmpgraal.access.FunctionAccess function(java.lang.String, java.lang.Class<?>...);
+descriptor: (Ljava/lang/String;[Ljava/lang/Class;)Ldev/pyrlyn/kmpgraal/access/FunctionAccess;
+}
+
+# codegen
+public final class dev.pyrlyn.kmpgraal.access.codegen.AccessCodegenProvider implements com.google.devtools.ksp.processing.SymbolProcessorProvider {
+public dev.pyrlyn.kmpgraal.access.codegen.AccessCodegenProvider();
+descriptor: ()V
+public com.google.devtools.ksp.processing.SymbolProcessor create(com.google.devtools.ksp.processing.SymbolProcessorEnvironment);
+descriptor: (Lcom/google/devtools/ksp/processing/SymbolProcessorEnvironment;)Lcom/google/devtools/ksp/processing/SymbolProcessor;
+}
+

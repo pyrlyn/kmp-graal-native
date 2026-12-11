@@ -31,6 +31,7 @@ NATIVE_WINDOW_XFAIL_ENV = "NATIVE_WINDOW_XFAIL"
 NATIVE_WINDOW_XFAIL_UPSTREAM = "oracle-graal-13994"
 NATIVE_WINDOW_TIMEOUT_MESSAGE = "native-window: window process timed out"
 REACHABILITY_MODE_ENV = "REACHABILITY_MODE"
+REACHABILITY_MODES = ("compatibility", "audit", "optimized")
 
 
 def run(args, *, cwd=ROOT, timeout=1800, capture=False):
@@ -163,6 +164,20 @@ def prepare_java_home(directory, system):
     target.mkdir(exist_ok=True)
     shutil.copy2(sidecar, target / name)
     return directory
+
+
+def applied_contracts(report, mode):
+    """Contracts the hosted Feature applied; a mode that did not do what it names is an error.
+
+    Without this an optimized run whose profile silently fell back would pass as proof of the profile."""
+    contracts = report.get("contracts", [])
+    applied = sorted(entry["id"] for entry in contracts if entry["applied"])
+    if mode == "optimized" and (not applied or len(applied) != len(contracts)):
+        raise RuntimeError(f"optimized mode, but the Feature applied {applied} of {len(contracts)} contracts: "
+                           + "; ".join(problem for entry in contracts for problem in entry["problems"]))
+    if mode != "optimized" and contracts:
+        raise RuntimeError(f"{mode} mode must not hand contracts to the Feature, found {len(contracts)}")
+    return applied
 
 
 def inventory(directory):

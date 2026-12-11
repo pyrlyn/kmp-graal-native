@@ -1,0 +1,4 @@
+error: access-codegen [missing-option] KSP option accessCodegen.metadataGroup: @KeepReflection needs it to place META-INF/native-image/<group>/<module>/access-codegen (got nothing)
+error: access-codegen [missing-option] KSP option accessCodegen.metadataModule: @KeepReflection needs it to place META-INF/native-image/<group>/<module>/access-codegen (got nothing)
+error: access-codegen [missing-option] KSP option accessCodegen.registry: set it to the qualified name of the registry object to generate, in a named package (got nothing)
+error: access-codegen: 3 problem(s), nothing was generated. Remove the annotation, or exclude the member with @AccessExclude, to leave it on its current path.

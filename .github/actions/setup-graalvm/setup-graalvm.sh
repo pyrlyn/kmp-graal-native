@@ -60,14 +60,23 @@ verify_sha256() {
   fi
 }
 
+# Prints the launcher in the JDK's own bin directory, the one with java next to it. The archive
+# also ships lib/svm/bin/native-image, and find's order depends on the file system, so the first
+# match alone is not reliable.
 locate_native_image() {
-  local root="$1"
+  local root="$1" pattern candidate
   if [ "$(uname -s)" = Darwin ]; then
     # macOS archives unpack a bundle; the JDK lives under Contents/Home.
-    find "$root" -path '*/Contents/Home/bin/native-image' -print -quit
+    pattern='*/Contents/Home/bin/native-image'
   else
-    find "$root" -path '*/bin/native-image' -print -quit
+    pattern='*/bin/native-image'
   fi
+  while IFS= read -r candidate; do
+    if [ -x "${candidate%/native-image}/java" ]; then
+      printf '%s\n' "$candidate"
+      return
+    fi
+  done < <(find "$root" -path "$pattern" -not -path '*/lib/svm/*')
 }
 
 main() {
@@ -96,4 +105,7 @@ main() {
   "$native_image" --version
 }
 
-main "$@"
+# Sourcing the script (scripts/test-setup-graalvm.py) only defines the functions.
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  main "$@"
+fi
