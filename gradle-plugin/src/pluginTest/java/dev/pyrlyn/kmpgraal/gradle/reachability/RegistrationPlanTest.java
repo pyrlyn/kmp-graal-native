@@ -49,12 +49,13 @@ public final class RegistrationPlanTest {
            {"type": "com.example.app.Plain"}]}
         """;
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws java.io.IOException {
         descriptors();
         contractValidation();
         planModes();
         mismatchFallsBack();
         decisions();
+        bundledProfiles();
         System.out.println("RegistrationPlan: " + checks + " checks passed");
     }
 
@@ -250,6 +251,38 @@ public final class RegistrationPlanTest {
         inventory.put("feature", "UNKNOWN");
         eq(true, Json.array(RegistrationPlan.build(inputs(Mode.AUDIT, 25, hashes, inventory)).document().get("unknown")).stream()
             .anyMatch(item -> item.toString().startsWith("rules of the hosted Feature")));
+    }
+
+    /** Every profile the index ships must be acceptable as it is; a rejected one would silently do nothing. */
+    private static void bundledProfiles() throws java.io.IOException {
+        String base = "/dev/pyrlyn/kmpgraal/gradle/profiles/";
+        var names = resource(base + "index.txt").lines().map(String::strip).filter(line -> !line.isEmpty() && !line.startsWith("#")).toList();
+        eq(List.of("skiko-jni-0.150.2.json"), names);
+        var skiko = Contract.parse("bundled:skiko-jni-0.150.2.json", resource(base + names.get(0)));
+        eq(List.of(), skiko.problems());
+        eq(Contract.Access.JNI, skiko.access());
+        eq(List.of("org.jetbrains.skiko", "org.jetbrains.skia"), skiko.replaces());
+        eq(60, skiko.types().size());
+        eq(65, skiko.types().stream().mapToInt(type -> type.methods().size()).sum());
+        eq(33, skiko.types().stream().mapToInt(type -> type.fields().size()).sum());
+        // macOS arm64 needs the common jar and its own runtime jar, not those of other platforms.
+        var hashes = new LinkedHashMap<String, String>();
+        for (var artifact : skiko.artifacts()) if (artifact.appliesTo("macos", "arm64")) hashes.put(artifact.name(), artifact.sha256());
+        eq(List.of("skiko-awt-0.150.2.jar", "skiko-awt-runtime-macos-arm64-0.150.2.jar"), List.copyOf(hashes.keySet()));
+        eq(List.of(), skiko.mismatches(hashes, "macos", "arm64"));
+        eq(1, skiko.mismatches(hashes, "linux", "x64").size());
+        var plan = RegistrationPlan.build(new Inputs(Mode.OPTIMIZED, "macos", "arm64", 25, true, false, hashes, List.of(skiko), null));
+        eq("{types=54, methods=55, fields=33, typesOfOtherPlatforms=6}", Json.object(contract(plan, 0).get("exact")).toString());
+        String directives = plan.generated().get(RegistrationPlan.DIRECTIVES_PATH);
+        eq(true, directives.contains("scope jni org.jetbrains.skia\n"));
+        eq(false, directives.contains("JumpList"));
+        eq(false, plan.generated().containsKey(RegistrationPlan.METADATA_PATH));
+    }
+
+    private static String resource(String path) throws java.io.IOException {
+        try (var in = RegistrationPlanTest.class.getResourceAsStream(path)) {
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
     }
 
     private static Map<String, Object> rule(String kind, String type, String member, String owner, String reason) {

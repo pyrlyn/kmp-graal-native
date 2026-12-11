@@ -1,0 +1,1574 @@
+{
+  "schema": 1,
+  "profile": "skiko-jni",
+  "skiko": "0.150.2",
+  "source": {
+    "repository": "https://github.com/JetBrains/skiko",
+    "ref": "v0.150.2",
+    "commit": "caed3841b8725429bb9b9805ff162a40eb7bce47"
+  },
+  "artifacts": [
+    {
+      "name": "skiko-awt-0.150.2.jar",
+      "sha256": "6b36a9d9a931f5b4aedc3722ae9e769d13e945a8f18bd480340e625ea10e0171"
+    },
+    {
+      "name": "skiko-awt-runtime-linux-arm64-0.150.2.jar",
+      "sha256": "aa124057c6e50bdea9e0deb4e85649f0c3d78ecd66e3b1b5751bcbe251dfba59",
+      "os": "linux",
+      "arch": "arm64"
+    },
+    {
+      "name": "skiko-awt-runtime-linux-x64-0.150.2.jar",
+      "sha256": "c6c1f9fa37464fd0bcca6e486a6b35307b6e2436199de9d009f877121de1c5c2",
+      "os": "linux",
+      "arch": "x64"
+    },
+    {
+      "name": "skiko-awt-runtime-macos-arm64-0.150.2.jar",
+      "sha256": "abea519fa519f7245412011cc3ab7a5852cb333b3dc3cac08a83f5bd806c7bec",
+      "os": "macos",
+      "arch": "arm64"
+    },
+    {
+      "name": "skiko-awt-runtime-windows-arm64-0.150.2.jar",
+      "sha256": "17109a3d107b0877afc387050c7bca438b517c9dac746724b366dce616fad78d",
+      "os": "windows",
+      "arch": "arm64"
+    },
+    {
+      "name": "skiko-awt-runtime-windows-x64-0.150.2.jar",
+      "sha256": "eebad490c2828198e86e641cbd44958617867ce70f893b21852f07d0be099c0a",
+      "os": "windows",
+      "arch": "x64"
+    }
+  ],
+  "replaces": [
+    "org.jetbrains.skiko",
+    "org.jetbrains.skia"
+  ],
+  "types": [
+    {
+      "type": "java.io.OutputStream",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:22"
+      ],
+      "methods": [
+        {
+          "name": "flush",
+          "descriptor": "()V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:24"
+          ]
+        },
+        {
+          "name": "write",
+          "descriptor": "([BII)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:23"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "java.lang.Boolean",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:35"
+      ],
+      "methods": [
+        {
+          "name": "booleanValue",
+          "descriptor": "()Z",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:37"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "java.lang.Float",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:50"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(F)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:52"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "java.lang.RuntimeException",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:64"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(Ljava/lang/String;)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/BreakIterator.cc:92",
+            "skiko/src/jvmMain/cpp/common/BreakIterator.cc:103",
+            "skiko/src/jvmMain/cpp/common/Image.cc:105",
+            "skiko/src/jvmMain/cpp/common/Image.cc:109",
+            "skiko/src/jvmMain/cpp/common/RuntimeEffect.cc:42",
+            "skiko/src/jvmMain/cpp/common/RuntimeEffect.cc:56",
+            "skiko/src/jvmMain/cpp/common/RuntimeEffect.cc:82"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "java.lang.String",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:77"
+      ],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "type": "java.lang.String[]",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:1106"
+      ],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "type": "java.lang.System",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:109",
+        "skiko/src/jvmMain/cpp/common/jawt.cc:39"
+      ],
+      "methods": [
+        {
+          "name": "getProperty",
+          "descriptor": "(Ljava/lang/String;)Ljava/lang/String;",
+          "static": true,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:111",
+            "skiko/src/jvmMain/cpp/common/jawt.cc:40"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "java.lang.Throwable",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:90"
+      ],
+      "methods": [
+        {
+          "name": "printStackTrace",
+          "descriptor": "()V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:91"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "java.util.Iterator",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:126"
+      ],
+      "methods": [
+        {
+          "name": "hasNext",
+          "descriptor": "()Z",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:129"
+          ]
+        },
+        {
+          "name": "next",
+          "descriptor": "()Ljava/lang/Object;",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:128"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "kotlin.jvm.functions.Function0",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:1169"
+      ],
+      "methods": [
+        {
+          "name": "invoke",
+          "descriptor": "()Ljava/lang/Object;",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:1171"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.AnimationFrameInfo",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:165"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(IIZIZIILorg/jetbrains/skia/IRect;)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:167"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.Color4f",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:230"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(FFFF)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:232"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.Drawable",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:246"
+      ],
+      "methods": [
+        {
+          "name": "_onDraw",
+          "descriptor": "(J)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:248"
+          ]
+        },
+        {
+          "name": "onGetBounds",
+          "descriptor": "()Lorg/jetbrains/skia/Rect;",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:249"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.FontFamilyName",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:262"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:264"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.FontFeature",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:281"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(Ljava/lang/String;I)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:283"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "_tag",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:284"
+          ]
+        },
+        {
+          "name": "end",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:287"
+          ]
+        },
+        {
+          "name": "start",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:286"
+          ]
+        },
+        {
+          "name": "value",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:285"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.FontMetrics",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:350"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(FFFFFFFFFFFLjava/lang/Float;Ljava/lang/Float;Ljava/lang/Float;Ljava/lang/Float;)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:352"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.FontMgr",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:384"
+      ],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.FontVariation",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:410"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(IF)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:412"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "_tag",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:413"
+          ]
+        },
+        {
+          "name": "value",
+          "descriptor": "F",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:414"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.FontVariationAxis",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:427"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(IFFFZ)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:429"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.IPoint",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:479"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(II)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:481"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.IRect",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:506"
+      ],
+      "methods": [
+        {
+          "name": "makeLTRB",
+          "descriptor": "(IIII)Lorg/jetbrains/skia/IRect;",
+          "static": true,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:508"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "bottom",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:512"
+          ]
+        },
+        {
+          "name": "left",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:509"
+          ]
+        },
+        {
+          "name": "right",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:511"
+          ]
+        },
+        {
+          "name": "top",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:510"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.ImageInfo",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:442"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(IIIIJ)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:444"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.PaintFilterCanvas",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:629"
+      ],
+      "methods": [
+        {
+          "name": "onFilter",
+          "descriptor": "(J)Z",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:630"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.Path",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:543"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(J)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:545"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.PathSegment",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:563"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "()V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:565"
+          ]
+        },
+        {
+          "name": "<init>",
+          "descriptor": "(FFFFFFFFZ)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:570"
+          ]
+        },
+        {
+          "name": "<init>",
+          "descriptor": "(FFFFFFFZ)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:569"
+          ]
+        },
+        {
+          "name": "<init>",
+          "descriptor": "(FFFFFFZ)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:568"
+          ]
+        },
+        {
+          "name": "<init>",
+          "descriptor": "(FFFFZZ)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:567"
+          ]
+        },
+        {
+          "name": "<init>",
+          "descriptor": "(IFFZ)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:566"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.Point",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:585"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(FF)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:587"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "x",
+          "descriptor": "F",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:588"
+          ]
+        },
+        {
+          "name": "y",
+          "descriptor": "F",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:589"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.Point[]",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:605"
+      ],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.RRect",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:728"
+      ],
+      "methods": [
+        {
+          "name": "makeComplexLTRB",
+          "descriptor": "(FFFF[F)Lorg/jetbrains/skia/RRect;",
+          "static": true,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:734"
+          ]
+        },
+        {
+          "name": "makeLTRB",
+          "descriptor": "(FFFFF)Lorg/jetbrains/skia/RRect;",
+          "static": true,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:730"
+          ]
+        },
+        {
+          "name": "makeLTRB",
+          "descriptor": "(FFFFFF)Lorg/jetbrains/skia/RRect;",
+          "static": true,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:731"
+          ]
+        },
+        {
+          "name": "makeLTRB",
+          "descriptor": "(FFFFFFFF)Lorg/jetbrains/skia/RRect;",
+          "static": true,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:732"
+          ]
+        },
+        {
+          "name": "makeNinePatchLTRB",
+          "descriptor": "(FFFFFFFF)Lorg/jetbrains/skia/RRect;",
+          "static": true,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:733"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "radii",
+          "descriptor": "[F",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:739"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.RSXform",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:842"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(FFFF)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:844"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.Rect",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:665"
+      ],
+      "methods": [
+        {
+          "name": "makeLTRB",
+          "descriptor": "(FFFF)Lorg/jetbrains/skia/Rect;",
+          "static": true,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:667"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "bottom",
+          "descriptor": "F",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:671",
+            "skiko/src/jvmMain/cpp/common/interop.cc:738"
+          ]
+        },
+        {
+          "name": "left",
+          "descriptor": "F",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:668",
+            "skiko/src/jvmMain/cpp/common/interop.cc:735"
+          ]
+        },
+        {
+          "name": "right",
+          "descriptor": "F",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:670",
+            "skiko/src/jvmMain/cpp/common/interop.cc:737"
+          ]
+        },
+        {
+          "name": "top",
+          "descriptor": "F",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:669",
+            "skiko/src/jvmMain/cpp/common/interop.cc:736"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.impl.Native",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/interop.cc:870"
+      ],
+      "methods": [],
+      "fields": [
+        {
+          "name": "_ptr",
+          "descriptor": "J",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/interop.cc:871"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.paragraph.DecorationStyle",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/paragraph/interop.cc:41"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(ZZZZIIF)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/paragraph/interop.cc:43"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.paragraph.LineMetrics",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/paragraph/interop.cc:11"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(IIIIZDDDDDDDI)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/paragraph/interop.cc:13"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.paragraph.LineMetrics[]",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/paragraph/Paragraph.cc:147"
+      ],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.paragraph.Shadow",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/paragraph/interop.cc:56"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(IFFD)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/paragraph/interop.cc:58"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.paragraph.TextBox",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/paragraph/interop.cc:26"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(FFFFI)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/paragraph/interop.cc:28"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.paragraph.TextBox[]",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/paragraph/Paragraph.cc:96",
+        "skiko/src/jvmMain/cpp/common/paragraph/Paragraph.cc:110"
+      ],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.shaper.BidiRun",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/shaper/interop.cc:14"
+      ],
+      "methods": [],
+      "fields": [
+        {
+          "name": "end",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:15"
+          ]
+        },
+        {
+          "name": "level",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:16"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.shaper.FontMgrRunIterator",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/shaper/interop.cc:24"
+      ],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.shaper.FontRun",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/shaper/interop.cc:38"
+      ],
+      "methods": [
+        {
+          "name": "_getFontPtr",
+          "descriptor": "()J",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:40"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "end",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:39"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.shaper.HbIcuScriptRunIterator",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/shaper/interop.cc:48"
+      ],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.shaper.IcuBidiRunIterator",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/shaper/interop.cc:62"
+      ],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.shaper.LanguageRun",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/shaper/interop.cc:77"
+      ],
+      "methods": [],
+      "fields": [
+        {
+          "name": "end",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:78"
+          ]
+        },
+        {
+          "name": "language",
+          "descriptor": "Ljava/lang/String;",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:79"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.shaper.RunHandler",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/shaper/interop.cc:93"
+      ],
+      "methods": [
+        {
+          "name": "beginLine",
+          "descriptor": "()V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:95"
+          ]
+        },
+        {
+          "name": "commitLine",
+          "descriptor": "()V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:100"
+          ]
+        },
+        {
+          "name": "commitRun",
+          "descriptor": "(Lorg/jetbrains/skia/shaper/RunInfo;[S[Lorg/jetbrains/skia/Point;[I)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:99"
+          ]
+        },
+        {
+          "name": "commitRunInfo",
+          "descriptor": "()V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:97"
+          ]
+        },
+        {
+          "name": "runInfo",
+          "descriptor": "(Lorg/jetbrains/skia/shaper/RunInfo;)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:96"
+          ]
+        },
+        {
+          "name": "runOffset",
+          "descriptor": "(Lorg/jetbrains/skia/shaper/RunInfo;)Lorg/jetbrains/skia/Point;",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:98"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.shaper.RunInfo",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/shaper/interop.cc:114"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(JIFFIII)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:116"
+          ]
+        }
+      ],
+      "fields": [
+        {
+          "name": "_fontPtr",
+          "descriptor": "J",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:117"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.shaper.ScriptRun",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/shaper/interop.cc:150"
+      ],
+      "methods": [],
+      "fields": [
+        {
+          "name": "end",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:151"
+          ]
+        },
+        {
+          "name": "scriptTag",
+          "descriptor": "I",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:152"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.shaper.ShapingOptions",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/shaper/interop.cc:164"
+      ],
+      "methods": [],
+      "fields": [
+        {
+          "name": "features",
+          "descriptor": "[Lorg/jetbrains/skia/FontFeature;",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:166"
+          ]
+        },
+        {
+          "name": "fontMgr",
+          "descriptor": "Lorg/jetbrains/skia/FontMgr;",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:165"
+          ]
+        },
+        {
+          "name": "isApproximatePunctuation",
+          "descriptor": "Z",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:169"
+          ]
+        },
+        {
+          "name": "isApproximateSpaces",
+          "descriptor": "Z",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:168"
+          ]
+        },
+        {
+          "name": "isLeftToRight",
+          "descriptor": "Z",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/shaper/interop.cc:167"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.shaper.TextBlobBuilderRunHandler",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/shaper/interop.cc:185"
+      ],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.skottie.LogLevel",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/skottie/interop.cc:26"
+      ],
+      "methods": [],
+      "fields": [
+        {
+          "name": "ERROR",
+          "descriptor": "Lorg/jetbrains/skia/skottie/LogLevel;",
+          "static": true,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/skottie/interop.cc:30"
+          ]
+        },
+        {
+          "name": "WARNING",
+          "descriptor": "Lorg/jetbrains/skia/skottie/LogLevel;",
+          "static": true,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/skottie/interop.cc:27"
+          ]
+        }
+      ]
+    },
+    {
+      "type": "org.jetbrains.skia.skottie.Logger",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/skottie/interop.cc:11"
+      ],
+      "methods": [
+        {
+          "name": "log",
+          "descriptor": "(Lorg/jetbrains/skia/skottie/LogLevel;Ljava/lang/String;Ljava/lang/String;)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/skottie/interop.cc:13"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.svg.SVGLength",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/svg/interop.cc:12"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(FI)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/svg/interop.cc:14"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skia.svg.SVGPreserveAspectRatio",
+      "platforms": [
+        "all"
+      ],
+      "evidence": [
+        "skiko/src/jvmMain/cpp/common/svg/interop.cc:36"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(II)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/jvmMain/cpp/common/svg/interop.cc:38"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skiko.RenderExceptionsHandler",
+      "platforms": [
+        "windows"
+      ],
+      "evidence": [
+        "skiko/src/awtMain/cpp/windows/exceptions_handler.cc:57",
+        "skiko/src/awtMain/cpp/windows/exceptions_handler.cc:73",
+        "skiko/src/awtMain/cpp/windows/exceptions_handler.cc:83"
+      ],
+      "methods": [
+        {
+          "name": "throwException",
+          "descriptor": "(Ljava/lang/String;)V",
+          "static": true,
+          "evidence": [
+            "skiko/src/awtMain/cpp/windows/exceptions_handler.cc:58",
+            "skiko/src/awtMain/cpp/windows/exceptions_handler.cc:74",
+            "skiko/src/awtMain/cpp/windows/exceptions_handler.cc:84"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skiko.graphicapi.InternalDirectXApi",
+      "platforms": [
+        "windows"
+      ],
+      "evidence": [
+        "skiko/src/awtMain/cpp/windows/InternalDirectXApi.cc:154"
+      ],
+      "methods": [
+        {
+          "name": "isAdapterSupported",
+          "descriptor": "(Ljava/lang/String;)Z",
+          "static": false,
+          "evidence": [
+            "skiko/src/awtMain/cpp/windows/InternalDirectXApi.cc:155"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skiko.redrawer.Direct3DRedrawer",
+      "platforms": [
+        "windows"
+      ],
+      "evidence": [
+        "skiko/src/awtMain/cpp/windows/directXRedrawer.cc:270"
+      ],
+      "methods": [
+        {
+          "name": "isAdapterSupported",
+          "descriptor": "(Ljava/lang/String;)Z",
+          "static": false,
+          "evidence": [
+            "skiko/src/awtMain/cpp/windows/directXRedrawer.cc:271"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skiko.redrawer.MetalRedrawer",
+      "platforms": [
+        "macos"
+      ],
+      "evidence": [
+        "skiko/src/awtMain/objectiveC/macos/MetalRedrawer.mm:112",
+        "skiko/src/awtMain/objectiveC/macos/MetalRedrawer.mm:121"
+      ],
+      "methods": [
+        {
+          "name": "onOcclusionStateChanged",
+          "descriptor": "(Z)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/awtMain/objectiveC/macos/MetalRedrawer.mm:113",
+            "skiko/src/awtMain/objectiveC/macos/MetalRedrawer.mm:121",
+            "skiko/src/awtMain/objectiveC/macos/MetalRedrawer.mm:164"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skiko.windows.JumpListBuilder$JumpListInteropItem",
+      "platforms": [
+        "windows"
+      ],
+      "evidence": [
+        "skiko/src/awtMain/cpp/windows/JumpList.cc:37"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;I)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/awtMain/cpp/windows/JumpList.cc:38"
+          ]
+        },
+        {
+          "name": "getArguments",
+          "descriptor": "()Ljava/lang/String;",
+          "static": false,
+          "evidence": [
+            "skiko/src/awtMain/cpp/windows/JumpList.cc:40"
+          ]
+        },
+        {
+          "name": "getDescription",
+          "descriptor": "()Ljava/lang/String;",
+          "static": false,
+          "evidence": [
+            "skiko/src/awtMain/cpp/windows/JumpList.cc:41"
+          ]
+        },
+        {
+          "name": "getIconNum",
+          "descriptor": "()I",
+          "static": false,
+          "evidence": [
+            "skiko/src/awtMain/cpp/windows/JumpList.cc:43"
+          ]
+        },
+        {
+          "name": "getIconPath",
+          "descriptor": "()Ljava/lang/String;",
+          "static": false,
+          "evidence": [
+            "skiko/src/awtMain/cpp/windows/JumpList.cc:42"
+          ]
+        },
+        {
+          "name": "getTitle",
+          "descriptor": "()Ljava/lang/String;",
+          "static": false,
+          "evidence": [
+            "skiko/src/awtMain/cpp/windows/JumpList.cc:39"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skiko.windows.JumpListBuilder$JumpListInteropItem[]",
+      "platforms": [
+        "windows"
+      ],
+      "evidence": [
+        "skiko/src/awtMain/cpp/windows/JumpList.cc:271"
+      ],
+      "methods": [],
+      "fields": []
+    },
+    {
+      "type": "org.jetbrains.skiko.windows.JumpListException",
+      "platforms": [
+        "windows"
+      ],
+      "evidence": [
+        "skiko/src/awtMain/cpp/windows/JumpList.cc:82"
+      ],
+      "methods": [
+        {
+          "name": "<init>",
+          "descriptor": "(Ljava/lang/String;I)V",
+          "static": false,
+          "evidence": [
+            "skiko/src/awtMain/cpp/windows/JumpList.cc:83"
+          ]
+        }
+      ],
+      "fields": []
+    },
+    {
+      "type": "sun.lwawt.macosx.CAccessible",
+      "platforms": [
+        "macos"
+      ],
+      "evidence": [
+        "skiko/src/awtMain/objectiveC/macos/Accessibility.mm:9"
+      ],
+      "methods": [
+        {
+          "name": "getCAccessible",
+          "descriptor": "(Ljavax/accessibility/Accessible;)Lsun/lwawt/macosx/CAccessible;",
+          "static": true,
+          "evidence": [
+            "skiko/src/awtMain/objectiveC/macos/Accessibility.mm:14"
+          ]
+        }
+      ],
+      "fields": []
+    }
+  ],
+  "unresolved": []
+}

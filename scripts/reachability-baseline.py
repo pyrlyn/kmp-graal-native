@@ -552,15 +552,15 @@ def launch(command):
                           encoding="utf-8", errors="replace", check=True, timeout=300).stdout
 
 
-def gradle_arguments(spec, mode):
+def gradle_arguments(spec, mode, properties=()):
     build_flags, task_flags = MODE_FLAGS[mode]
-    return [*spec["gradle"], *build_flags, spec["task"], *task_flags]
+    return [*spec["gradle"], *(f"-P{item}" for item in properties), *build_flags, spec["task"], *task_flags]
 
 
-def definition(name, options_template):
+def definition(name, options_template, properties=()):
     spec = WORKLOADS[name]
     return {"description": spec["description"], "gradle_working_directory": spec["cwd"],
-            "gradle": {mode: " ".join(["sample/gradlew", *gradle_arguments(spec, mode)]) for mode in MODES},
+            "gradle": {mode: " ".join(["sample/gradlew", *gradle_arguments(spec, mode, properties)]) for mode in MODES},
             "cleaned_before_cold": [f"{root}/{{{','.join(CLEANED)}}}" for root in spec["clean"]],
             "native_image_options": options_template,
             "output_directory": spec["output"], "executable": spec["image"],
@@ -579,12 +579,12 @@ def native_image_options(available, directory, extra=()):
     return options
 
 
-def run_gradle(spec, mode, options, log):
+def run_gradle(spec, mode, options, log, properties=()):
     wrapper = ROOT / "sample" / ("gradlew.bat" if smoke.WINDOWS else "gradlew")
     env = dict(os.environ, NATIVE_IMAGE_OPTIONS=" ".join(options))
     begin = time.perf_counter()
     with open(log, "wb") as stream:
-        code = subprocess.run(shell([str(wrapper), *gradle_arguments(spec, mode)]), cwd=ROOT / spec["cwd"], env=env,
+        code = subprocess.run(shell([str(wrapper), *gradle_arguments(spec, mode, properties)]), cwd=ROOT / spec["cwd"], env=env,
                               stdout=stream, stderr=subprocess.STDOUT, timeout=3600).returncode
     seconds = time.perf_counter() - begin
     text = log.read_text(encoding="utf-8", errors="replace")
@@ -658,7 +658,7 @@ def measure_sample(name, mode, index, context):
         clean(spec)
     print(f"{label}: building", flush=True)
     options = native_image_options(context["available"], directory)
-    seconds, log = run_gradle(spec, mode, options, directory / "gradle.log")
+    seconds, log = run_gradle(spec, mode, options, directory / "gradle.log", context["properties"])
     output = ROOT / spec["output"]
     binary = output / (spec["image"] + EXE)
     build_output = load(directory / "build-output.json") if (directory / "build-output.json").is_file() else UNKNOWN
@@ -714,7 +714,7 @@ def measure_reports(name, context):
         options = native_image_options(available, directory, [
             "-H:+PrintAnalysisCallTree", f"-H:PrintAnalysisCallTreeType={kind}", *extra])
         print(f"{name}-reports: building ({kind} call tree, untimed)", flush=True)
-        _, log = run_gradle(spec, "warm", options, directory / f"{kind.lower()}.log")
+        _, log = run_gradle(spec, "warm", options, directory / f"{kind.lower()}.log", context["properties"])
         summary["native_image_options"].append(scrubber.text(" ".join(options)))
         keep_raw(output, directory / kind.lower())
         return log
@@ -756,6 +756,11 @@ def measure(args):
         die("unset NATIVE_IMAGE_OPTIONS: the harness sets it so the recorded build arguments are exact")
     if re.search(r"\s", str(ROOT)):
         die("the checkout path contains whitespace, which NATIVE_IMAGE_OPTIONS cannot carry")
+    properties = args.gradle_property or []
+    # The value ends up in the recorded command line, which is how a series states what it built.
+    for item in properties:
+        if not re.fullmatch(r"[A-Za-z][\w.]*=[\w.+-]+", item):
+            die(f"--gradle-property takes name=value without spaces or paths, not: {item}")
     native_image = next((path for path in (Path(graal) / "bin" / name for name in
                                            (("native-image.cmd", "native-image.exe") if smoke.WINDOWS
                                             else ("native-image",))) if path.is_file()), None)
@@ -770,12 +775,12 @@ def measure(args):
     gradle_home = Path(os.environ.get("GRADLE_USER_HOME") or Path.home() / ".gradle")
     template_scrubber = Scrubber([(work, "<sample-dir>")])
     context = {
-        "available": available, "out": args.out, "work": work, "runs": args.runs,
+        "available": available, "out": args.out, "work": work, "runs": args.runs, "properties": properties,
         "environment": environment(native_image, args.out),
         # Longest root wins, so the per-sample directory is named before the repository that contains it.
         "scrubber": lambda directory: Scrubber([(directory, "<sample-dir>"), (ROOT, ""), (graal, "<graalvm-home>"),
                                                 (gradle_home, "<gradle-user-home>")]),
-        "definitions": {name: definition(name, template_scrubber.text(" ".join(native_image_options(available, work))))
+        "definitions": {name: definition(name, template_scrubber.text(" ".join(native_image_options(available, work))), properties)
                         for name in names},
     }
     for name in names:
@@ -1120,7 +1125,14 @@ def differences(before, after, path=""):
     if isinstance(before, dict) and isinstance(after, dict):
         return [item for key in sorted(set(before) | set(after))
                 for item in differences(before.get(key, "<absent>"), after.get(key, "<absent>"), f"{path}.{key}")]
-    return [] if before == after else [f"{path.lstrip('.')}: {json.dumps(before)} -> {json.dumps(after)}"]
+    if before == after:
+        return []
+    if isinstance(before, list) and isinstance(after, list):
+        removed, added = ([item for item in one if item not in other] for one, other in ((before, after), (after, before)))
+        # A class path of fifty entries that gained one is unreadable when printed twice in full.
+        if removed or added:
+            return [f"{path.lstrip('.')}: removed {json.dumps(removed)}, added {json.dumps(added)}"]
+    return [f"{path.lstrip('.')}: {json.dumps(before)} -> {json.dumps(after)}"]
 
 
 def comparable(baseline):
@@ -1182,6 +1194,8 @@ def main():
     measuring.add_argument("--builds", type=int, default=3, help="matched cold/warm build pairs (default 3)")
     measuring.add_argument("--runs", type=int, default=5, help="runs of the executable per build (default 5)")
     measuring.add_argument("--reports", action="store_true", help="add untimed builds with analysis reports")
+    measuring.add_argument("--gradle-property", action="append", metavar="NAME=VALUE",
+                           help="extra -P for every build of the series; recorded in the workload definition")
     measuring.add_argument("--out", type=Path, required=True, help="evidence directory (samples/, reports/)")
     measuring.set_defaults(function=measure)
     reporting = commands.add_parser("report", help="aggregate samples into baseline.json and baseline.md")

@@ -133,6 +133,35 @@ A type without `callers` is registered unconditionally.
 `typeReached` is understood by Native Image since GraalVM for JDK 23. For an older or unknown
 target JDK the same rules are generated without conditions, and the plan says so under `unknown`.
 
+## Bundled profiles
+
+A profile is a contract shipped with the plugin for one exact version of a library. The plan
+considers the profiles listed in `profiles/index.txt` unless `bundledProfiles` is `false`.
+
+| Profile | Replaces | Applies to |
+|---|---|---|
+| `skiko-jni` | blanket JNI registration of `org.jetbrains.skiko` and `org.jetbrains.skia` | Skiko 0.150.2: `skiko-awt-0.150.2.jar` and the runtime jar of the target platform, by SHA-256 |
+
+With any other Skiko version the hashes differ, the profile is `not-applicable`, and the Feature
+registers every declared member of both packages for JNI as before. There is no heuristic
+matching of "similar" versions.
+
+The Skiko profile lists what the native library looks up through JNI (`FindClass`,
+`GetMethodID`, `GetFieldID`, `NewObjectArray`, `ThrowNew` and their static variants) in the
+sources of the pinned tag, cross-checked against the published jar and the strings of every
+published native library. Evidence, method and limits are in
+[skiko-jni/README.md](metadata/skiko-jni/README.md). Three things to know:
+
+- Native method **declarations** are not in the profile and need no registration: Skiko binds
+  them by exported symbol name, not with `RegisterNatives`. A declaration and a lookup target are
+  different things; the profile only contains lookup targets.
+- JNI and reflection are independent. The profile replaces JNI registration only; the Feature's
+  query-only reflection registration of the same classes is unchanged.
+- The profile was proven at run time by the strict offscreen render on macOS arm64. Members that
+  only a window uses (`MetalRedrawer.onOcclusionStateChanged`, `CAccessible`), and the Linux and
+  Windows entries, are source-derived and have not been executed in a native image on this
+  project's hosts. That is why the profile is applied only in `optimized` mode.
+
 ## Fixture
 
 `examples/reachability` is one application built three ways by `scripts/reachability-smoke.sh`:
@@ -162,5 +191,8 @@ registrations and code area between the compatible and the optimized image.
   the list is complete; completeness is the author's claim and is recorded under `evidence`.
 - No contract for reflection on Compose or Skiko classes is shipped: there is no proof yet of
   which of them are reflectively accessed, so their blanket query registration stays.
+- JNI lookups made by libraries other than Skiko (the JDK's own AWT and Java2D natives) are not
+  affected: they are registered by GraalVM and by the application's metadata, which the plan
+  never touches.
 - Dynamic reflection with unbounded targets (class names from user input, serialization of
   arbitrary types) cannot be described by a contract; keep the blanket registration for it.

@@ -91,5 +91,10 @@ graalvmNative {
 
 dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityTasks.registerInventory(project, "main", provider { true })
 
+// -PreachabilityMode=audit|optimized; the default builds the image exactly as before.
+val reachability = extensions.create<dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityExtension>("kmpGraalReachability")
+reachability.mode.set(providers.gradleProperty("reachabilityMode").orElse("compatibility"))
+dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityTasks.registerPlan(project, "main", provider { true }, reachability)
+
 tasks.withType<Copy>().configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }
 tasks.withType<Sync>().configureEach { duplicatesStrategy = DuplicatesStrategy.EXCLUDE }

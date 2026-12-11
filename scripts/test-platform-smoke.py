@@ -48,6 +48,20 @@ class HarnessTest(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             smoke.window([sys.executable, "-c", "import time; time.sleep(10)"], "timeout", timeout=0.1)
 
+    def test_reachability_mode_must_do_what_it_names(self):
+        applied = {"id": "skiko-jni", "applied": True, "problems": []}
+        stale = {"id": "skiko-jni", "applied": False, "problems": ["artifact skiko-awt-0.150.2.jar has sha256 x"]}
+        self.assertEqual([], smoke.applied_contracts({}, "compatibility"))
+        self.assertEqual(["skiko-jni"], smoke.applied_contracts({"contracts": [applied]}, "optimized"))
+        # A profile that fell back to blanket registration proves nothing about the profile.
+        with self.assertRaisesRegex(RuntimeError, "applied \\[\\] of 1 contracts: artifact skiko-awt"):
+            smoke.applied_contracts({"contracts": [stale]}, "optimized")
+        with self.assertRaisesRegex(RuntimeError, "applied \\[\\] of 0"):
+            smoke.applied_contracts({}, "optimized")
+        for mode in ("compatibility", "audit"):
+            with self.assertRaisesRegex(RuntimeError, "must not hand contracts"):
+                smoke.applied_contracts({"contracts": [applied]}, mode)
+
     def test_native_window_xfail_only_opt_in_on_macos_arm64(self):
         self.assertFalse(smoke.native_window_xfail_requested(None, "Darwin", "arm64"))
         self.assertFalse(smoke.native_window_xfail_requested("", "Linux", "x86_64"))
