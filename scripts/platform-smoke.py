@@ -12,6 +12,8 @@ import tempfile
 import threading
 import time
 
+from reachability_mode import MODES as REACHABILITY_MODES, applied_contracts
+
 ROOT = Path(__file__).resolve().parents[1]
 WINDOWS = os.name == "nt"
 SAMPLE = ROOT / "sample"
@@ -29,7 +31,6 @@ NATIVE_WINDOW_XFAIL_ENV = "NATIVE_WINDOW_XFAIL"
 NATIVE_WINDOW_XFAIL_UPSTREAM = "oracle-graal-13994"
 NATIVE_WINDOW_TIMEOUT_MESSAGE = "native-window: window process timed out"
 REACHABILITY_MODE_ENV = "REACHABILITY_MODE"
-REACHABILITY_MODES = ("compatibility", "audit", "optimized")
 
 
 def run(args, *, cwd=ROOT, timeout=1800, capture=False):

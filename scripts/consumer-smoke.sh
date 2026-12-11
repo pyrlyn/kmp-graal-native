@@ -9,8 +9,14 @@ CONSUMER="${KMP_GRAAL_CONSUMER_DIR:-$ROOT/examples/consumer}"
 test -f "$CONSUMER/settings.gradle.kts"
 mkdir -p "$ROOT/out"
 RUN_DIR="$(mktemp -d "$ROOT/out/consumer-smoke.XXXXXX")"
+# REACHABILITY_MODE forces the registration plan mode of every build; unset, the build scripts decide.
+MODE_PROPS=()
+if [ -n "${REACHABILITY_MODE:-}" ]; then
+    MODE_PROPS=("-PkmpGraalNative.reachability.mode=$REACHABILITY_MODE")
+fi
 gradle() {
-    "$ROOT/sample/gradlew" -p "$CONSUMER" --no-daemon --max-workers="${GRADLE_WORKERS:-2}" "-Dorg.gradle.jvmargs=-Xmx${GRADLE_HEAP:-1536m}" "$@"
+    "$ROOT/sample/gradlew" -p "$CONSUMER" --no-daemon --max-workers="${GRADLE_WORKERS:-2}" "-Dorg.gradle.jvmargs=-Xmx${GRADLE_HEAP:-1536m}" \
+        ${MODE_PROPS[@]+"${MODE_PROPS[@]}"} "$@"
 }
 # On a machine without the Gradle distribution the wrapper prints its download progress to
 # stdout. Fetch it first, so the runs captured below hold nothing but the program's output.
@@ -54,6 +60,12 @@ if [ "${1:-jvm}" = native ]; then
     fi
     # The configuration consumers get by default (or the selected profile): no strict metadata flags.
     gradle ${PROFILE_PROPS[@]+"${PROFILE_PROPS[@]}"} :launcher:nativeCompile :launcher-static:nativeCompile :plain:nativeCompile
+    if [ -n "${REACHABILITY_MODE:-}" ]; then
+        # A mode that was asked for but not used would let this run pass as proof of that mode.
+        for project in launcher plain; do
+            grep -F "\"mode\": \"$REACHABILITY_MODE\"" "$CONSUMER/$project/build/kmpGraalNative/plan/plan.json"
+        done
+    fi
     "$CONSUMER/launcher/build/native/nativeCompile/kmp-example" example.ReflectiveMessage > "$RUN_DIR/launcher.native"
     "$CONSUMER/launcher-static/build/native/nativeCompile/kmp-example-static" example.ReflectiveMessage > "$RUN_DIR/launcher-static.native"
     "$CONSUMER/plain/build/native/nativeCompile/plain-example" > "$RUN_DIR/plain.native"
@@ -69,8 +81,8 @@ if [ "${1:-jvm}" = native ]; then
     # Sizes of the images built above, before the strict builds below replace them.
     LAUNCHER_BYTES="$(wc -c < "$CONSUMER/launcher/build/native/nativeCompile/kmp-example" | tr -d ' ')"
     PLAIN_BYTES="$(wc -c < "$CONSUMER/plain/build/native/nativeCompile/plain-example" | tr -d ' ')"
-    printf 'EXECUTABLE_BYTES_LAUNCHER=%s EXECUTABLE_BYTES_PLAIN=%s PROFILE=%s\n' \
-        "$LAUNCHER_BYTES" "$PLAIN_BYTES" "${NI_PROFILE:-default}"
+    printf 'EXECUTABLE_BYTES_LAUNCHER=%s EXECUTABLE_BYTES_PLAIN=%s PROFILE=%s REACHABILITY_MODE=%s\n' \
+        "$LAUNCHER_BYTES" "$PLAIN_BYTES" "${NI_PROFILE:-default}" "${REACHABILITY_MODE:-build script}"
     # In addition, strict images: exact reachability metadata at build, and a missing registration
     # ends the run instead of being answered leniently. Always the default profile: the release
     # profile writes its own build report, and the comparison below needs one fixed configuration.

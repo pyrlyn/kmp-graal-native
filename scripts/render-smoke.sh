@@ -28,7 +28,17 @@ if [ "$PROFILE" = release ]; then
 else
     IMAGE_NAME="chat-native-O$OPT"
 fi
-./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g :nativeImage:nativeCompile -PniOpt="$OPT" ${PROFILE_PROPS[@]+"${PROFILE_PROPS[@]}"} ${STRICT_BUILD[@]+"${STRICT_BUILD[@]}"}
+# REACHABILITY_MODE forces the registration plan mode; unset, the build script decides and nothing is checked.
+MODE_PROPS=()
+if [ -n "${REACHABILITY_MODE:-}" ]; then
+    MODE_PROPS=("-PkmpGraalNative.reachability.mode=$REACHABILITY_MODE")
+    export NATIVE_IMAGE_OPTIONS="${NATIVE_IMAGE_OPTIONS:+$NATIVE_IMAGE_OPTIONS }-Ddev.pyrlyn.kmpgraal.report=$RUN_DIR/feature-report.json"
+fi
+./gradlew --no-daemon --max-workers=2 -Dorg.gradle.jvmargs=-Xmx3g :nativeImage:nativeCompile -PniOpt="$OPT" ${PROFILE_PROPS[@]+"${PROFILE_PROPS[@]}"} ${STRICT_BUILD[@]+"${STRICT_BUILD[@]}"} ${MODE_PROPS[@]+"${MODE_PROPS[@]}"}
+if [ -n "${REACHABILITY_MODE:-}" ]; then
+    # An optimized run whose profiles silently fell back must not pass as proof of the profiles.
+    python3 -B "$ROOT/scripts/reachability_mode.py" "$RUN_DIR/feature-report.json" "$REACHABILITY_MODE"
+fi
 # Relocation proves sidecar directory, not a lone executable, is the distribution unit.
 cp -R "$ROOT/native-image/build/native/nativeCompile" "$RUN_DIR/relocated"
 IMAGE="$RUN_DIR/relocated/$IMAGE_NAME"

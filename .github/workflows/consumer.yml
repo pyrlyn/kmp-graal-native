@@ -20,6 +20,10 @@ jobs:
         uses: ./.github/actions/setup-graalvm
       - name: Compile Gradle plugin, run JVM and strict Native Image consumers with and without access adapter
         run: scripts/consumer-smoke.sh native
+      - name: Same consumers with the registration plan forced to optimized (no profile applies to them)
+        env:
+          REACHABILITY_MODE: optimized
+        run: scripts/consumer-smoke.sh native
       - name: Run the access fixture as a strict Native Image and compare it with the JVM
         run: scripts/access-native-smoke.sh
 

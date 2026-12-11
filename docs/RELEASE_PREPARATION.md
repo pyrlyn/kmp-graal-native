@@ -125,6 +125,11 @@ No standalone native distribution is published by this workflow.
 - [ ] Resolve #6 upstream macOS GUI blocker and complete the intended support
       matrix, or owner explicitly narrows the advertised release scope.
 - [ ] Document verified host/version tuple and explicit unsupported behavior.
+- [ ] Reachability mode: a release keeps `compatibility` as the default. The shipped
+      profiles are opt-in (`optimized`) and tied to exact jar hashes; changing the default
+      needs the conditions in
+      [NATIVE_IMAGE_OPTIMIZATION.md](NATIVE_IMAGE_OPTIMIZATION.md#when-the-default-may-change)
+      and the owner's decision.
 - [ ] Verify namespace and plugin ID ownership and marker compatibility with
       existing users; approve public publisher, credentials, package destination
       and version.

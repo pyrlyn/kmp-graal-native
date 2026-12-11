@@ -262,6 +262,7 @@ excluded. Evidence and what was not verified are in
 | optional feature enabled / disabled | `fixture.MainWithOptional` links `fixture.optional.Gate`, `fixture.Main` does not |
 | user metadata and duplicates | the application's own `reachability-metadata.json` (`fixture.user.UserConfigured`, and `Greeter.run` again) |
 | stale contract | `reachability/stale-contract.json` names a method that does not exist |
+| ServiceLoader provider | `fixture.plugins.ReverseCodec`, in the replaced package and not in the contract: Native Image's own service registration must survive |
 | used and unused resource | `:assets` has `used.txt`, read through a computed name, and `unused.txt` |
 | resources contract for another jar or platform | `-PassetsContract=stale` (wrong hash): every entry stays embedded; `-PassetsContract=foreign` (another OS): `not-applicable` in the plan, and the image is the same one |
 | wrong exclusion | `-PassetsContract=wrong` excludes the entry that is read: the strict run must end on it |
@@ -274,6 +275,14 @@ GRAALVM_HOME=/path/to/graalvm scripts/reachability-smoke.sh native
 The native mode builds every image with `--exact-reachability-metadata`, runs it with
 `-XX:MissingRegistrationReportingMode=Exit`, requires the same output as on the JVM, and compares
 registrations and code area between the compatible and the optimized image.
+
+The comparison does not rely on counts alone. Every image is built with the analysis call tree
+(`-H:+PrintAnalysisCallTree`) and the list of embedded resources (`-H:+GenerateEmbeddedResourcesFile`),
+and `scripts/reachability-compare.py` looks up named members in them: `Greeter.run(String)` must be
+reachable in every image; the unused overloads and both methods of `Unused` must be reachable with
+blanket registration and with a contract that fell back, and unreachable with the exact contract;
+`used.txt` must be embedded everywhere, `unused.txt` everywhere except under the applied resources
+contract. A symbol missing from a stripped executable is not used as evidence.
 
 ## Limits
 
