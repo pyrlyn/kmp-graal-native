@@ -30,6 +30,10 @@ jobs:
         run: python3 -B scripts/test-reachability-baseline.py
       - name: Check Skiko JNI scanner and the bundled profile
         run: python3 -B scripts/test-skiko-jni-inventory.py
+      - name: Check the resource inventory and the Skiko resource profile
+        run: python3 -B scripts/test-resource-inventory.py
+      - name: Check the GraalVM setup picks the JDK's native-image
+        run: python3 -B scripts/test-setup-graalvm.py
       - name: Audit historical metadata partition and build platform jar
         shell: bash
         run: |

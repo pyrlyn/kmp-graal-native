@@ -1,0 +1,96 @@
+{
+  "angle-9.9.9.jar": {
+    "example/Loader.class": {
+      "hex": "cafebabe0000004100090100136765745265736f75726365417353747265616d0100176a6176612f7574696c2f536572766963654c6f616465720100156765745265736f7572636543616368654c696d6974"
+    },
+    "example/Plain.class": {
+      "hex": "cafebabe0000004100030100156765745265736f7572636543616368654c696d6974"
+    },
+    "libEGL.dll": {
+      "hex": "4d5a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000400000005045000064aa000000000000000000000000000000000000"
+    },
+    "libEGL.dll.sha256": {
+      "sha256_of": "libEGL.dll"
+    },
+    "libGLESv2.dll.sha256": {
+      "text": "1111111111111111111111111111111111111111111111111111111111111111\n"
+    },
+    "natives/libuniversal.dylib": {
+      "hex": "cafebabe00000002010000070000000300001000000000100000000c0100000c0000000000002000000000100000000e"
+    }
+  },
+  "app-1.0.jar": {
+    "META-INF/native-image/com.example/app/reachability-metadata.json": {
+      "text": "{\"resources\":[{\"glob\":\"messages.properties\"}]}\n"
+    },
+    "META-INF/services/com.example.Spi": {
+      "text": "# providers\ncom.example.SecondImpl\n\ncom.example.FirstImpl # trailing\ncom.example.FirstImpl\n"
+    },
+    "composeResources/app.generated.resources/drawable-dark/logo.png": {
+      "text": "png-dark!"
+    },
+    "composeResources/app.generated.resources/drawable/logo.png": {
+      "text": "png-light"
+    },
+    "composeResources/app.generated.resources/font/body.ttf": {
+      "text": "font"
+    },
+    "composeResources/app.generated.resources/values-fr-rCA/strings.commonMain.cvr": {
+      "text": "bonjour"
+    },
+    "config/build_id.properties": {
+      "text": "id=1\n"
+    },
+    "messages.properties": {
+      "text": "hello=Hello\n"
+    },
+    "messages_de.properties": {
+      "text": "hello=Hallo\n"
+    },
+    "messages_pt_BR.properties": {
+      "text": "hello=Ola\n"
+    },
+    "odd/na|me`s.properties": {
+      "text": "x=1\n"
+    }
+  },
+  "skiko-awt-runtime-linux-arm64-9.9.9.jar": {
+    "libskiko-linux-arm64.so": {
+      "hex": "7f454c460201010000000000000000000300b700000000000000000000000000"
+    },
+    "libskiko-linux-arm64.so.sha256": {
+      "sha256_of": "libskiko-linux-arm64.so"
+    }
+  },
+  "skiko-awt-runtime-macos-arm64-9.9.9.jar": {
+    "META-INF/MANIFEST.MF": {
+      "text": "Manifest-Version: 1.0\n"
+    },
+    "libskiko-macos-arm64.dylib": {
+      "hex": "cffaedfe0c000001000000000000000000000000000000000000000000000000"
+    },
+    "libskiko-macos-arm64.dylib.sha256": {
+      "sha256_of": "libskiko-macos-arm64.dylib"
+    },
+    "libskiko-macos-x64.dylib": {
+      "hex": "cffaedfe07000001000000000000000000000000000000000000000000000000"
+    },
+    "libskiko-macos-x64.dylib.sha256": {
+      "text": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "skiko-awt-runtime-windows-x64-9.9.9.jar": {
+    "META-INF/MANIFEST.MF": {
+      "text": "Manifest-Version: 1.0\n"
+    },
+    "icudtl.dat": {
+      "text": "not real ICU data"
+    },
+    "skiko-windows-x64.dll": {
+      "hex": "4d5a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000040000000504500006486000000000000000000000000000000000000"
+    },
+    "skiko-windows-x64.dll.sha256": {
+      "sha256_of": "skiko-windows-x64.dll"
+    }
+  }
+}

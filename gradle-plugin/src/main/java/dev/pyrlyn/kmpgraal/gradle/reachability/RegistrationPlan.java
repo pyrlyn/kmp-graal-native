@@ -77,6 +77,10 @@ final class RegistrationPlan {
                 // Only the hosted Feature registers blanket rules and verifies exact members.
                 problems.add("the hosted Feature is disabled, so there is no blanket registration to replace");
             }
+            var resources = contract.resources().stream().filter(rule -> rule.appliesTo(inputs.os(), inputs.arch())).toList();
+            if (problems.isEmpty() && contract.access() == Access.RESOURCES && resources.isEmpty()) {
+                problems.add("no resources entry for " + inputs.os() + " " + inputs.arch());
+            }
             String status;
             if (!problems.isEmpty()) status = contract.problems().isEmpty() ? "not-applicable" : "rejected";
             else {
@@ -90,6 +94,15 @@ final class RegistrationPlan {
             report.put("status", status);
             report.put("problems", problems);
             report.put("exact", exactCounts(contract, inputs.os()));
+            if (contract.access() == Access.RESOURCES) {
+                report.put("resources", resources.stream().map(rule -> {
+                    var json = new LinkedHashMap<String, Object>();
+                    json.put("artifact", rule.artifact());
+                    json.put("keep", rule.keep());
+                    json.put("exclude", rule.exclude());
+                    return json;
+                }).toList());
+            }
             contractReports.add(report);
         }
 
@@ -152,8 +165,19 @@ final class RegistrationPlan {
         return json;
     }
 
-    /** Which contract owns a Feature rule of this kind and type, or null. */
-    private static Contract owner(List<Contract> applicable, Kind kind, String type) {
+    /**
+     * Which contract owns a Feature rule of this kind and type, or null. For a resource the type is
+     * the entry name and {@code jar} the classpath entry the Feature took it from.
+     */
+    private static Contract owner(List<Contract> applicable, Kind kind, String type, String jar, Inputs inputs) {
+        if (kind == Kind.RESOURCE_GLOB) {
+            for (Contract contract : applicable) {
+                for (var rule : contract.resources()) {
+                    if (rule.appliesTo(inputs.os(), inputs.arch()) && rule.artifact().equals(jar) && rule.exclude().contains(type)) return contract;
+                }
+            }
+            return null;
+        }
         Access access = switch (kind) {
             case JNI_TYPE, JNI_INVOKE, JNI_FIELD -> Access.JNI;
             case REFLECTION_TYPE, REFLECTION_QUERY, REFLECTION_INVOKE, REFLECTION_FIELD -> Access.REFLECTION;
@@ -203,7 +227,8 @@ final class RegistrationPlan {
             if (Owner.FEATURE.id.equals(owner) && !String.valueOf(rule.get("reason")).startsWith("contract ")) {
                 Kind parsed = null;
                 for (Kind candidate : Kind.values()) if (candidate.id.equals(kind)) parsed = candidate;
-                contract = parsed == null ? null : owner(applicable, parsed, String.valueOf(rule.get("type")));
+                contract = parsed == null ? null
+                    : owner(applicable, parsed, String.valueOf(rule.get("type")), String.valueOf(rule.get("entry")), inputs);
                 if (contract != null) status = replaced;
             }
             counts.merge(status + " " + owner + " " + kind, 1, Integer::sum);
@@ -228,6 +253,7 @@ final class RegistrationPlan {
             json.put("rules", entry.getValue());
             json.put("reason", parts[0].equals("retained")
                 ? (Owner.FEATURE.id.equals(parts[1]) ? "no applicable contract covers it" : "rules of this owner are never changed")
+                : Kind.RESOURCE_GLOB.id.equals(parts[2]) ? "a contract shows that this image never requests the entry"
                 : "an exact contract lists every member this package needs");
             summary.add(json);
         }
@@ -289,6 +315,12 @@ final class RegistrationPlan {
                 if (artifact.appliesTo(inputs.os(), inputs.arch())) out.append("artifact ").append(artifact.name()).append(' ').append(artifact.sha256()).append('\n');
             }
             boolean jni = contract.access() == Access.JNI;
+            for (var rule : contract.resources()) {
+                if (!rule.appliesTo(inputs.os(), inputs.arch())) continue;
+                out.append("platform ").append(rule.os()).append(' ').append(rule.arch()).append('\n');
+                for (String name : rule.keep()) out.append("resource-keep ").append(rule.artifact()).append(' ').append(name).append('\n');
+                for (String name : rule.exclude()) out.append("resource-exclude ").append(rule.artifact()).append(' ').append(name).append('\n');
+            }
             for (String scope : contract.replaces()) out.append("scope ").append(contract.access().id).append(' ').append(scope).append('\n');
             for (var type : contract.types()) {
                 if (!type.appliesTo(inputs.os())) continue;
@@ -305,6 +337,11 @@ final class RegistrationPlan {
             }
         }
         return out.toString();
+    }
+
+    private static String names(Object list) {
+        var names = Json.array(list).stream().map(name -> "`" + name + "`").toList();
+        return names.isEmpty() ? "nothing" : String.join(", ", names);
     }
 
     static String markdown(Map<String, Object> document) {
@@ -327,6 +364,14 @@ final class RegistrationPlan {
             if (problems.isEmpty()) continue;
             out.append("\n`").append(contract.get("id")).append("` is ").append(contract.get("status")).append(", blanket registration stays:\n\n");
             for (Object problem : problems) out.append("- ").append(problem).append('\n');
+        }
+        for (Object item : contracts) {
+            var contract = Json.object(item);
+            for (Object rule : contract.get("resources") == null ? List.of() : Json.array(contract.get("resources"))) {
+                var json = Json.object(rule);
+                out.append("\n`").append(contract.get("id")).append("`, `").append(json.get("artifact")).append("`: keeps ")
+                    .append(names(json.get("keep"))).append("; does not embed ").append(names(json.get("exclude"))).append(".\n");
+            }
         }
         out.append("\n## Decisions\n\n");
         if (document.get("decisions") instanceof Map<?, ?> decisions) {

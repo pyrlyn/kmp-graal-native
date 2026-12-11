@@ -1,0 +1,115 @@
+
+> Task :nativeImage:nativeCompile
+[native-image-plugin] Using GraalVM reachability metadata repository version 1.0.20
+[native-image-plugin] GraalVM Toolchain detection is disabled
+[native-image-plugin] GraalVM location source: GRAALVM_HOME
+[native-image-plugin] The 'gu' tool was not available at the selected GraalVM home to install native-image
+[native-image-plugin] Native Image executable path: <tools>/graalvm-community-25.4.4.1.1+1.1/Contents/Home/lib/svm/bin/native-image
+[native-image-plugin] Probed paths:
+[native-image-plugin]    - <tools>/graalvm-community-25.4.4.1.1+1.1/Contents/Home/bin/native-image
+Picked up NATIVE_IMAGE_OPTIONS: -H:+UnlockExperimentalVMOptions -H:+GenerateEmbeddedResourcesFile -H:BuildOutputJSONFile=<scratch>/build-output.json
+Warning: '-H:+UnlockExperimentalVMOptions' was used repeatedly. Please check your build arguments, for example with '--verbose', and ensure experimental options are not unlocked more than once. Use '-H:-UnlockExperimentalVMOptions' to lock access to experimental options again.
+Warning: Using a deprecated option --no-fallback from command line. No effect, no replacement available
+Warning: Option 'FallbackThreshold' is deprecated and might be removed in a future release: It no longer has any effect, and no replacement is available. Please refer to the GraalVM release notes.
+========================================================================================================================
+GraalVM Native Image: Generating 'chat-native-Odefault' (executable)...
+========================================================================================================================
+For detailed information and explanations on the build output, visit:
+https://github.com/oracle/graal/blob/master/docs/reference-manual/native-image/BuildOutput.md
+------------------------------------------------------------------------------------------------------------------------
+[1/8] Initializing...                                                                                   (6.6s @ 0.33GiB)
+ Builder configuration:
+ - Java version: 25.0.4.1.1+1, vendor version: GraalVM CE 25.4.4.1.1+1.1
+ - Graal compiler: optimization level: 2, target machine: armv8.1-a
+ - C compiler: cc (apple, arm64, 21.0.0)
+ - Assertions: disabled, system assertions: disabled
+ - 1 user-specific feature(s):
+   - kmpgraal.KmpComposeFeature: Compose Desktop and Skiko/Skia reachability registration
+ Image configuration:
+ - Garbage collector: Serial GC (max heap size: 80% of RAM)
+ - Assertions: disabled (class-specific config may apply), system assertions: disabled
+------------------------------------------------------------------------------------------------------------------------
+ 2 experimental option(s) unlocked:
+ - '-H:BuildOutputJSONFile' (origin(s): command line)
+ - '-H:+GenerateEmbeddedResourcesFile' (origin(s): command line)
+------------------------------------------------------------------------------------------------------------------------
+Build resources:
+ - 30.00GiB of memory (46.9% of system memory, capped at 30GiB)
+ - 16 thread(s) (100.0% of 16 available processor(s), determined at start)
+[ComposeNativeImageFeature] compose=true jni=705 reflection=1549 resources=9 unresolved=0
+[2/8] Performing analysis...  [******]                                                                  (8.7s @ 1.50GiB)
+   15,019 types,  25,380 fields, and  76,106 methods found reachable
+    2,059 types,   4,442 fields, and   1,628 methods registered for reflection
+      831 types,   2,026 fields, and   6,496 methods registered for JNI access
+       83 resource accesses registered with 42.53MiB total size
+        4 native libraries: -framework Foundation, dl, pthread, z
+[3/8] Building universe...                                                                              (1.8s @ 1.67GiB)
+[4/8] Parsing methods...      [*]                                                                       (0.9s @ 1.74GiB)
+[5/8] Inlining methods...     [***]                                                                     (0.6s @ 1.96GiB)
+[6/8] Compiling methods...    [***]                                                                    (11.0s @ 1.92GiB)
+[7/8] Laying out methods...   [**]                                                                      (3.7s @ 1.63GiB)
+[8/8] Creating image...       [**]                                                                      (3.6s @ 2.06GiB)
+  24.37MiB (24.90%) for code area:    48,705 compilation units
+  72.50MiB (74.06%) for image heap:  430,274 objects and 17 resources
+   1.02MiB ( 1.04%) for other data
+  97.90MiB in total image size, 97.90MiB in total file size
+------------------------------------------------------------------------------------------------------------------------
+Top 10 origins of code area:                                Top 10 object types in image heap:
+ 945.98KiB java.base/java.util                                42.53MiB byte[] for embedded resources
+ 945.07KiB o.g.n.runtime/com.oracle.svm.core.jni               7.47MiB byte[] for string data
+ 925.95KiB org.jetbrains.skia                                  6.29MiB byte[] for code metadata
+ 703.82KiB java.base/java.lang.invoke                          3.33MiB java.base/java.lang.String
+ 679.52KiB java.desktop/java.awt                               2.91MiB byte[] for reflection metadata
+ 660.47KiB o.g.n.runtime/com.oracle.svm.core.code              1.84MiB java.base/java.lang.Class
+ 460.82KiB androidx.compose.runtime                            1.60MiB o.g.n.runtime/c.o.s.core.hub.DynamicHubCompanion
+ 421.13KiB java.base/java.lang                                 1.23MiB byte[] for general heap data
+ 387.21KiB androidx.compose.ui.node                          659.75KiB o.g.n.runtime/c.o.s.c.j.a.JNIAccessibleMethod
+ 369.58KiB java.desktop/javax.swing                          498.77KiB java.base/java.lang.String[]
+  18.03MiB for 453 more packages                               4.16MiB for 2654 more object types
+------------------------------------------------------------------------------------------------------------------------
+Recommendations:
+ FUTR: Use '--future-defaults=all' to prepare for future releases.
+ HEAP: Set max heap for improved and more predictable memory usage.
+ CPU:  Enable more CPU features with '-march=native' for improved performance.
+------------------------------------------------------------------------------------------------------------------------
+                       2.9s (7.5% of total time) in 460 GCs | Peak RSS: 3.40GiB | CPU load: 8.28
+------------------------------------------------------------------------------------------------------------------------
+Build artifacts:
+ <repo>/native-image/build/native/nativeCompile/chat-native-Odefault (executable, 97.90MiB)
+ <repo>/native-image/build/native/nativeCompile/embedded-resources.json (build_info, 11.43KiB)
+ <repo>/native-image/build/native/nativeCompile/libawt.dylib (jdk_library, 520.75KiB)
+ <repo>/native-image/build/native/nativeCompile/libawt_lwawt.dylib (jdk_library, 1.15MiB)
+ <repo>/native-image/build/native/nativeCompile/libfontmanager.dylib (jdk_library, 1.07MiB)
+ <repo>/native-image/build/native/nativeCompile/libfreetype.dylib (jdk_library, 629.02KiB)
+ <repo>/native-image/build/native/nativeCompile/libjava.dylib (jdk_library_shim, 34.66KiB)
+ <repo>/native-image/build/native/nativeCompile/libjavajpeg.dylib (jdk_library, 240.91KiB)
+ <repo>/native-image/build/native/nativeCompile/libjawt.dylib (jdk_library, 50.86KiB)
+ <repo>/native-image/build/native/nativeCompile/libjvm.dylib (jdk_library_shim, 33.33KiB)
+ <repo>/native-image/build/native/nativeCompile/liblcms.dylib (jdk_library, 291.25KiB)
+ <repo>/native-image/build/native/nativeCompile/libmlib_image.dylib (jdk_library, 477.42KiB)
+ <repo>/native-image/build/native/nativeCompile/libosxapp.dylib (jdk_library, 183.97KiB)
+ <repo>/native-image/build/native/nativeCompile/libosxui.dylib (jdk_library, 95.95KiB)
+ <scratch>/build-output.json (build_info, 1.02KiB)
+========================================================================================================================
+Finished generating 'chat-native-Odefault' in 38.3s.
+
+The build process encountered 3 warnings.
+
+MATCH button.png
+MATCH checkbox.png
+MATCH form.png
+DIFF sample_ChatAppWithScaffold.png pixels=5044/400000 maxDelta=222
+MATCH sample_ChatMessage_friend.png
+MATCH sample_ChatMessage_mine.png
+MATCH sample_SendMessage.png
+MATCH sample_Triangle.png
+MATCH sample_UserPic.png
+MATCH tetris_f00.png
+MATCH tetris_f10.png
+MATCH tetris_f19.png
+MATCH tetris_f20.png
+MATCH tetris_f40.png
+MATCH tetris_f80.png
+MATCH textfield.png
+PASS: 15 deterministic screenshots (offscreen only); distribution size: 103M	<repo>/out/render-smoke.IvW9TE/relocated
+exit=0

@@ -6,5 +6,5 @@ dependencyResolutionManagement {
     repositories { mavenCentral() }
 }
 rootProject.name = "reachability-fixture"
-include(":app")
+include(":app", ":assets")
 includeBuild("../../compose-feature")

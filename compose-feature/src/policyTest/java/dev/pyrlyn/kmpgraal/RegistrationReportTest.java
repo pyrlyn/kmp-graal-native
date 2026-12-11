@@ -64,6 +64,16 @@ public final class RegistrationReportTest {
             """, empty.toJson());
         eq("\"\\u0001\\t\"", RegistrationReport.quote("\u0001\t"));
 
+        empty.add(new RegistrationReport.ContractEntry("native", true, java.util.List.of(), java.util.List.of(), 0, 0, java.util.List.of(),
+            java.util.List.of(new RegistrationReport.ResourceEntry("native-1.0.jar", "lib-x64.dylib")), java.util.List.of()));
+        eq(true, empty.toJson().contains("""
+            "contracts": [
+                {"id": "native", "applied": true, "jniScopes": [], "reflectionScopes": [], "replacedJniClasses": 0, \
+            "replacedReflectionClasses": 0, "problems": [], \
+            "excludedResources": [{"jar": "native-1.0.jar", "name": "lib-x64.dylib"}], "exact": []}
+              ]
+            """.stripTrailing()));
+
         // The report directory may not exist yet: the build creates it on demand.
         var dir = Files.createTempDirectory("registration-report-test");
         var file = dir.resolve("nested/report.json");
