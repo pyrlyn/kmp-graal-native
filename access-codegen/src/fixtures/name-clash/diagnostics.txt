@@ -1,0 +1,3 @@
+error: access-codegen [name-clash] package Models: the generated sources declare the name Models themselves, which hides the package in their code; rename the package, or the registry if the name comes from accessCodegen.registry
+error: access-codegen [name-clash] package accessArguments: the generated sources declare the name accessArguments themselves, which hides the package in their code; rename the package, or the registry if the name comes from accessCodegen.registry
+error: access-codegen: 2 problem(s), nothing was generated. Remove the annotation, or exclude the member with @AccessExclude, to leave it on its current path.
