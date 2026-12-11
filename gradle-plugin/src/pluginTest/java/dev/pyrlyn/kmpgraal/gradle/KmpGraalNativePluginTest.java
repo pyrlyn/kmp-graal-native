@@ -83,6 +83,7 @@ public final class KmpGraalNativePluginTest {
             invalidConfigurationsFail();
             inventoryIsUpToDateAndRelocatable();
             planModesControlTheImageClasspath();
+            planIsCachedAndInvalidatedByItsInputs();
         } finally {
             deleteRecursively(root);
         }
@@ -265,14 +266,7 @@ public final class KmpGraalNativePluginTest {
                     contracts.from("contract.json")
                 }
             }
-            tasks.register("%s") {
-                doLast {
-                    val binary = (project.extensions.getByName("graalvmNative") as org.graalvm.buildtools.gradle.dsl.GraalVMExtension)
-                        .binaries.getByName("main")
-                    println("%sgeneratedOnClasspath=" + binary.classpath.files.any { it.path.replace('\\\\', '/').endsWith("kmpGraalNative/plan/generated") })
-                }
-            }
-            """.formatted(PLUGIN_ID, REPORT_TASK, REPORT_PREFIX));
+            """.formatted(PLUGIN_ID) + REPORT_TASK_CLASSPATH.formatted(REPORT_TASK, REPORT_PREFIX));
         Files.writeString(dir.resolve("contract.json"), """
             {"schema": 1, "profile": "plan-test", "access": "reflection", "replaces": ["example.plugins"],
              "types": [{"type": "example.plugins.Greeter", "methods": [{"name": "run", "descriptor": "()V"}]}]}
@@ -310,6 +304,122 @@ public final class KmpGraalNativePluginTest {
         contains(runner(dir, "help", "-PreachabilityMode=fastest").buildAndFail().getOutput(),
             "kmpGraalNative.reachability.mode must be compatibility, audit or optimized, not 'fastest'.");
     }
+
+    /**
+     * The plan is what an optimized image is built from, so it must be reused exactly when nothing
+     * it reads changed, and never when a contract, a jar of the image or the target JDK did.
+     */
+    private static void planIsCachedAndInvalidatedByItsInputs() throws IOException {
+        Path cache = root.resolve("plan-cache");
+        Path first = planProject("plan-a/app", cache);
+        Path second = planProject("plan-b/app", cache);
+        String task = ":" + ReachabilityTasks.PLAN_TASK;
+        Path report = Path.of("build/kmpGraalNative/plan/plan.json");
+        String[] optimized = {task, "--build-cache"};
+
+        eq(TaskOutcome.SUCCESS, runner(first, optimized).build().task(task).getOutcome());
+        String json = Files.readString(first.resolve(report));
+        contains(json, "\"mode\": \"optimized\"");
+        contains(json, "\"status\": \"applied\"");
+        eq(false, json.contains(root.toString()));
+        eq(TaskOutcome.UP_TO_DATE, runner(first, optimized).build().task(task).getOutcome());
+        // Another checkout of the same project: same plan, same generated files, nothing recomputed.
+        eq(TaskOutcome.FROM_CACHE, runner(second, optimized).build().task(task).getOutcome());
+        eq(json, Files.readString(second.resolve(report)));
+        eq(generated(first.resolve("build/kmpGraalNative/plan")), generated(second.resolve("build/kmpGraalNative/plan")));
+
+        // The command line wins over the build script: back to compatibility without editing it.
+        var compatibility = runner(first, task, REPORT_TASK, "--build-cache", "-P" + ReachabilityTasks.MODE_PROPERTY + "=compatibility").build();
+        eq(TaskOutcome.SUCCESS, compatibility.task(task).getOutcome());
+        contains(compatibility.getOutput(), "generatedOnClasspath=false");
+        contains(Files.readString(first.resolve(report)), "\"status\": \"ignored\"");
+        eq(List.of(), generated(first.resolve("build/kmpGraalNative/plan")));
+        eq(TaskOutcome.FROM_CACHE, runner(first, optimized).build().task(task).getOutcome());
+
+        // A changed contract and a changed jar of the image are different plans.
+        Path contract = first.resolve("contract.json");
+        Files.writeString(contract, Files.readString(contract).replace("\"run\"", "\"stop\""));
+        eq(TaskOutcome.SUCCESS, runner(first, optimized).build().task(task).getOutcome());
+        contains(Files.readString(first.resolve("build/kmpGraalNative/plan/generated/META-INF/kmp-graal-native/feature-directives.txt")),
+            "expect-method example.plugins.Greeter stop ()V");
+        Files.writeString(first.resolve("src/main/java/example/Plain.java"),
+            "package example; public class Plain { public static void main(String[] args) { System.out.println(1); } }\n");
+        eq(TaskOutcome.SUCCESS, runner(first, optimized).build().task(task).getOutcome());
+        // So is the target platform: the plan of one OS is never reused for another.
+        Path buildScript = first.resolve("build.gradle.kts");
+        Files.writeString(buildScript, Files.readString(buildScript) + """
+            tasks.named<dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityPlanTask>("%s") { operatingSystem.set("plan9") }
+            """.formatted(ReachabilityTasks.PLAN_TASK));
+        eq(TaskOutcome.SUCCESS, runner(first, optimized).build().task(task).getOutcome());
+        contains(Files.readString(first.resolve(report)), "\"os\": \"plan9\"");
+
+        // The target JDK decides whether conditions can be emitted. Its feature version, read from
+        // GRAALVM_HOME/release, is the input: not the location, and not the JDK that runs Gradle.
+        var environment = new java.util.HashMap<>(System.getenv());
+        Path metadata = second.resolve("build/kmpGraalNative/plan/generated/META-INF/native-image/kmp-graal-native/generated/reachability-metadata.json");
+        environment.put("GRAALVM_HOME", fakeGraalVm("21.0.9").toString());
+        runner(second, optimized).withEnvironment(environment).build();
+        contains(Files.readString(second.resolve(report)), "\"java\": 21");
+        contains(Files.readString(second.resolve(report)), "typeReached conditions omitted: the target JDK is older than 23");
+        eq(false, Files.readString(metadata).contains("typeReached"));
+        environment.put("GRAALVM_HOME", fakeGraalVm("24.0.1").toString());
+        eq(TaskOutcome.SUCCESS, runner(second, optimized).withEnvironment(environment).build().task(task).getOutcome());
+        contains(Files.readString(second.resolve(report)), "\"java\": 24");
+        contains(Files.readString(metadata), "\"typeReached\": \"example.Plain\"");
+        eq(TaskOutcome.UP_TO_DATE, runner(second, optimized).withEnvironment(environment).build().task(task).getOutcome());
+
+        // Without the hosted Feature there is no blanket registration, so nothing may be generated.
+        Path build = second.resolve("build.gradle.kts");
+        Files.writeString(build, Files.readString(build).replace("mainClass.set(\"example.Plain\")", "mainClass.set(\"example.Plain\")\n    composeFeature.set(false)"));
+        eq(TaskOutcome.SUCCESS, runner(second, optimized).build().task(task).getOutcome());
+        contains(Files.readString(second.resolve(report)), "the hosted Feature is disabled, so there is no blanket registration to replace");
+        eq(List.of(), generated(second.resolve("build/kmpGraalNative/plan")));
+    }
+
+    private static Path fakeGraalVm(String javaVersion) throws IOException {
+        Path home = Files.createDirectories(root.resolve("graalvm-" + javaVersion));
+        Files.writeString(home.resolve("release"), "JAVA_VERSION=\"" + javaVersion + "\"\nGRAALVM_VERSION=\"test\"\n");
+        return home;
+    }
+
+    private static Path planProject(String name, Path cache) throws IOException {
+        Path dir = Files.createDirectories(root.resolve(name));
+        Files.writeString(dir.resolve("settings.gradle.kts"), """
+            pluginManagement { includeBuild("%s") }
+            dependencyResolutionManagement { repositories { mavenCentral() } }
+            rootProject.name = "app"
+            includeBuild("%s/../compose-feature")
+            buildCache { local { directory = file("%s") } }
+            """.formatted(pluginBuildDir(), pluginBuildDir(), cache.toString().replace("\\", "\\\\")));
+        Files.writeString(dir.resolve("build.gradle.kts"), """
+            plugins { id("%s") }
+            kmpGraalNative {
+                mainClass.set("example.Plain")
+                reachability {
+                    mode.set("optimized")
+                    bundledProfiles.set(false)
+                    contracts.from("contract.json")
+                }
+            }
+            """.formatted(PLUGIN_ID) + REPORT_TASK_CLASSPATH.formatted(REPORT_TASK, REPORT_PREFIX));
+        Files.writeString(dir.resolve("contract.json"), """
+            {"schema": 1, "profile": "plan-test", "access": "reflection", "replaces": ["example.plugins"],
+             "types": [{"type": "example.plugins.Greeter", "callers": ["example.Plain"], "methods": [{"name": "run", "descriptor": "()V"}]}]}
+            """);
+        Path sources = Files.createDirectories(dir.resolve("src/main/java/example"));
+        Files.writeString(sources.resolve("Plain.java"), "package example; public class Plain { public static void main(String[] args) {} }\n");
+        return dir;
+    }
+
+    private static final String REPORT_TASK_CLASSPATH = """
+        tasks.register("%s") {
+            doLast {
+                val binary = (project.extensions.getByName("graalvmNative") as org.graalvm.buildtools.gradle.dsl.GraalVMExtension)
+                    .binaries.getByName("main")
+                println("%sgeneratedOnClasspath=" + binary.classpath.files.any { it.path.replace('\\\\', '/').endsWith("kmpGraalNative/plan/generated") })
+            }
+        }
+        """;
 
     private static List<String> generated(Path plan) throws IOException {
         Path directory = plan.resolve("generated");

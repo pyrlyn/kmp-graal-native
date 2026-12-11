@@ -30,6 +30,42 @@ individual rules a contract replaces, pass an inventory of the same classpath:
 `-PkmpGraalNative.inventory=build/kmpGraalNative/inventory/inventory.json`
 (see [reachability inventory](REACHABILITY_INVENTORY.md)). Without it the decisions are `UNKNOWN`.
 
+## Pipeline
+
+The plan is part of the existing plugin and of the existing image build; there is no second
+plugin and no second `nativeCompile`.
+
+```bash
+# 1. What is on the image classpath and who registers what (read-only).
+./gradlew :launcher:kmpGraalNativeInventory
+
+# 2. What exact contracts would replace, without changing the image.
+./gradlew :launcher:kmpGraalNativePlan -PkmpGraalNative.reachability.mode=audit \
+    -PkmpGraalNative.inventory=build/kmpGraalNative/inventory/inventory.json
+
+# 3. The image with the contracts applied. nativeCompile runs the plan task itself.
+./gradlew :launcher:nativeCompile -PkmpGraalNative.reachability.mode=optimized
+
+# Back to the image as it was, whatever the build script says.
+./gradlew :launcher:nativeCompile -PkmpGraalNative.reachability.mode=compatibility
+```
+
+- The Gradle property `kmpGraalNative.reachability.mode` overrides `reachability.mode` of the
+  build script. An unknown value fails the build during configuration.
+- Everything is written under `build/kmpGraalNative/`. Source metadata, metadata inside jars and
+  the GraalVM metadata repository are read, never written. In `optimized` mode the directory
+  `build/kmpGraalNative/plan/generated` joins the image classpath, which is how Native Image
+  finds metadata of any classpath entry; `mainClass`, `--features`, `--no-fallback`, the selected
+  KMP JVM target and the application's own `buildArgs` are not touched.
+- `kmpGraalNativePlan` is cacheable. Its inputs are the jars of the image (by name and content),
+  the contract files, the profiles shipped with the plugin, the mode, the target OS and
+  architecture, the Java feature version read from `GRAALVM_HOME/release`, and the inventory when
+  one is given. No environment variable other than the location of that `release` file is read,
+  and no absolute path is written to the reports. A changed jar or contract gives a new plan;
+  the same project in another checkout takes the plan from the build cache.
+- The inventory is not an input of `nativeCompile`: it reads the image classpath, which in
+  `optimized` mode contains the plan's own output. Pass it to the plan explicitly, as above.
+
 ## What the plan may change
 
 Only registrations **made by the hosted Feature**: a blanket registration for a class inside a

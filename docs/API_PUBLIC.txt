@@ -197,6 +197,8 @@ public static final java.lang.String PLAN_TASK;
 descriptor: Ljava/lang/String;
 public static final java.lang.String INVENTORY_PROPERTY;
 descriptor: Ljava/lang/String;
+public static final java.lang.String MODE_PROPERTY;
+descriptor: Ljava/lang/String;
 public static org.gradle.api.tasks.TaskProvider<dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityInventoryTask> registerInventory(org.gradle.api.Project, java.lang.String, org.gradle.api.provider.Provider<java.lang.Boolean>);
 descriptor: (Lorg/gradle/api/Project;Ljava/lang/String;Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/tasks/TaskProvider;
 public static org.gradle.api.tasks.TaskProvider<dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityPlanTask> registerPlan(org.gradle.api.Project, java.lang.String, org.gradle.api.provider.Provider<java.lang.Boolean>, dev.pyrlyn.kmpgraal.gradle.reachability.ReachabilityExtension);
