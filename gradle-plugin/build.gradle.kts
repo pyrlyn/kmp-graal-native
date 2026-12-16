@@ -1,5 +1,8 @@
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+
 plugins {
     `java-gradle-plugin`
+    alias(libs.plugins.kotlinJvm)
     `maven-publish`
 }
 group = "io.github.pyrlyn"
@@ -9,7 +12,24 @@ java {
     withSourcesJar()
     withJavadocJar()
 }
+
+// Gradle 9.8.2 embeds Kotlin 2.4.10 with language version 2.2 and ships kotlin-stdlib itself, so a
+// plugin must not bring its own stdlib (it would clash with the embedded one on the plugin classpath):
+// - apiVersion/languageVersion 2.2 keep the compiled code within what the embedded runtime supports;
+// - the stdlib is compileOnly, and the Kotlin Gradle plugin's default stdlib dependency is switched
+//   off in gradle.properties, so the published POM gains no kotlin-stdlib dependency.
+// https://docs.gradle.org/9.8.2/userguide/compatibility.html
+// https://docs.gradle.org/9.8.2/userguide/kotlin_dsl.html
+// https://docs.gradle.org/9.8.2/userguide/implementing_gradle_plugins_binary.html
+kotlin {
+    compilerOptions {
+        apiVersion.set(KotlinVersion.KOTLIN_2_2)
+        languageVersion.set(KotlinVersion.KOTLIN_2_2)
+    }
+}
+
 dependencies {
+    compileOnly(kotlin("stdlib"))
     implementation(libs.graal.native.gradle.plugin)
 }
 
@@ -20,6 +40,8 @@ val verifierTestSources = sourceSets.create("verifierTest") {
 
 dependencies {
     add(verifierTestSources.implementationConfigurationName, gradleApi())
+    // compileOnly in main, so the test programs bring their own stdlib to run.
+    add(verifierTestSources.implementationConfigurationName, kotlin("stdlib"))
 }
 
 val verifierTest = tasks.register<JavaExec>("verifierTest") {
@@ -30,10 +52,28 @@ val verifierTest = tasks.register<JavaExec>("verifierTest") {
 
 tasks.check { dependsOn(verifierTest) }
 
+// scripts/render-smoke.sh runs NativeImageReleaseVerifier with a plain `java -cp`, outside Gradle,
+// where no embedded Kotlin runtime exists: the stdlib has to be next to the plugin jar.
+val verifierRuntime = configurations.dependencyScope("verifierRuntime")
+val verifierRuntimeClasspath = configurations.resolvable("verifierRuntimeClasspath") {
+    extendsFrom(verifierRuntime.get())
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+    }
+}
+dependencies {
+    add(verifierRuntime.name, kotlin("stdlib"))
+}
+tasks.register<Sync>("verifierClasspath") {
+    from(verifierRuntimeClasspath)
+    from(tasks.jar)
+    into(layout.buildDirectory.dir("verifier-classpath"))
+}
+
 // Library coordinates used by the plugin are generated from the shared version catalog, so the
 // public constants FEATURE_LIBRARY / SDK stay compile-time constants without a hardcoded version.
 val sharedVersionCatalog = rootDir.resolve("../gradle/libs.versions.toml")
-val generatedCoordinatesDir = layout.buildDirectory.dir("generated/sources/libraryCoordinates/java")
+val generatedCoordinatesDir = layout.buildDirectory.dir("generated/sources/libraryCoordinates/kotlin")
 
 fun catalogVersion(catalog: String, name: String): String {
     val pattern = Regex("""(?m)^\s*""" + Regex.escape(name) + """\s*=\s*"([^"]+)"""")
@@ -51,19 +91,17 @@ val generateLibraryCoordinates = tasks.register("generateLibraryCoordinates") {
         val catalog = catalogFile.readText()
         val libraryVersion = catalogVersion(catalog, "kmpGraalNative")
         val graalSdkVersion = catalogVersion(catalog, "graalSdk")
-        val target = outputDir.get().file("dev/pyrlyn/kmpgraal/gradle/LibraryCoordinates.java").asFile
+        val target = outputDir.get().file("dev/pyrlyn/kmpgraal/gradle/LibraryCoordinates.kt").asFile
         target.parentFile.mkdirs()
         target.writeText(
             """
-            |package dev.pyrlyn.kmpgraal.gradle;
+            |package dev.pyrlyn.kmpgraal.gradle
             |
             |/** Generated from gradle/libs.versions.toml by generateLibraryCoordinates. Do not edit. */
-            |final class LibraryCoordinates {
-            |    private LibraryCoordinates() {}
-            |
-            |    static final String LIBRARY_VERSION = "$libraryVersion";
-            |    static final String FEATURE_LIBRARY = "io.github.pyrlyn:compose-feature:" + LIBRARY_VERSION;
-            |    static final String SDK = "org.graalvm.sdk:nativeimage:$graalSdkVersion";
+            |internal object LibraryCoordinates {
+            |    const val LIBRARY_VERSION: String = "$libraryVersion"
+            |    const val FEATURE_LIBRARY: String = "io.github.pyrlyn:compose-feature:$libraryVersion"
+            |    const val SDK: String = "org.graalvm.sdk:nativeimage:$graalSdkVersion"
             |}
             |
             """.trimMargin(),
@@ -71,8 +109,8 @@ val generateLibraryCoordinates = tasks.register("generateLibraryCoordinates") {
     }
 }
 
-sourceSets.main {
-    java.srcDir(generateLibraryCoordinates)
+kotlin.sourceSets.main {
+    kotlin.srcDir(generateLibraryCoordinates)
 }
 
 // main()-style functional tests using Gradle TestKit (part of the Gradle distribution, no new dependency).
@@ -84,7 +122,11 @@ gradlePlugin {
 }
 dependencies {
     add(pluginTestSources.implementationConfigurationName, gradleTestKit())
+    add(pluginTestSources.implementationConfigurationName, kotlin("stdlib"))
 }
+// The test programs read internal members of the plugin.
+kotlin.target.compilations.named("pluginTest") { associateWith(kotlin.target.compilations.getByName("main")) }
+kotlin.target.compilations.named("verifierTest") { associateWith(kotlin.target.compilations.getByName("main")) }
 val pluginTest = tasks.register<JavaExec>("pluginTest") {
     dependsOn(pluginTestSources.classesTaskName, tasks.pluginUnderTestMetadata)
     classpath = pluginTestSources.runtimeClasspath
