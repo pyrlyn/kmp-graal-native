@@ -8,7 +8,9 @@ list is proven for the exact artifacts on the image classpath. Everything else s
 This page is the entry point. Details: [reachability inventory](REACHABILITY_INVENTORY.md),
 [registration plan and contracts](REGISTRATION_PLAN.md), evidence for the shipped profiles in
 [metadata/skiko-jni](metadata/skiko-jni/README.md) and [metadata/resources](metadata/resources/README.md),
-measurements in [metadata/rollout](metadata/rollout/README.md).
+measurements in [metadata/rollout](metadata/rollout/README.md). Reflection in your own code is a
+separate opt-in: [generated static access adapters](ACCESS_CODEGEN.md) replace it with generated
+calls and keep exact metadata only for what stays reflective.
 
 ## Modes
 
@@ -173,7 +175,8 @@ on shared machines and say nothing about build time.
 - **One application, one host.** The numbers come from the chat sample on macOS arm64. Nothing
   here predicts the effect on another application.
 - **Reflection on Compose and Skiko classes is still blanket.** No contract is shipped for it:
-  there is no proof yet of which classes are accessed reflectively.
+  there is no proof yet of which classes are accessed reflectively. Application classes are a
+  different matter: see [ACCESS_CODEGEN.md](ACCESS_CODEGEN.md).
 - **Resources are pruned on macOS arm64 only**, and only the library of the other architecture.
   Compose resources of an application, locales, resource bundles and service descriptors are
   never pruned.
