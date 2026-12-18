@@ -1,3 +1,10 @@
+---
+title: "Generated static access adapters"
+tags:
+  - kmp-graal-native
+  - reference
+---
+
 # Generated static access adapters (GNI10)
 
 Experimental. Two artifacts, neither published yet:

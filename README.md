@@ -3,6 +3,8 @@
 Compose Multiplatform (Kotlin Multiplatform + Skiko/Skia) on GraalVM Native Image using only the
 Feature API and reachability metadata. No Kotlin compiler changes.
 
+Documentation starts at [docs/Home.md](docs/Home.md).
+
 ## Reusable library (experimental)
 
 The standalone `compose-feature/` Java library separates shared Native Image Feature logic
