@@ -1,3 +1,10 @@
+---
+title: "Native Image optimization"
+tags:
+  - kmp-graal-native
+  - guide
+---
+
 # Native Image optimization: onboarding, fallback and limits (GNI13)
 
 The hosted Feature registers whole packages of Compose, Skiko and Skia for reflection, JNI and
@@ -5,11 +12,11 @@ resources, because without further knowledge it cannot tell what will be looked 
 The optimization layer replaces such a blanket registration with an exact list, but only where the
 list is proven for the exact artifacts on the image classpath. Everything else stays as it was.
 
-This page is the entry point. Details: [reachability inventory](REACHABILITY_INVENTORY.md),
-[registration plan and contracts](REGISTRATION_PLAN.md), evidence for the shipped profiles in
-[metadata/skiko-jni](metadata/skiko-jni/README.md) and [metadata/resources](metadata/resources/README.md),
-measurements in [metadata/rollout](metadata/rollout/README.md). Reflection in your own code is a
-separate opt-in: [generated static access adapters](ACCESS_CODEGEN.md) replace it with generated
+This page is the entry point. Details: [[REACHABILITY_INVENTORY|reachability inventory]],
+[[REGISTRATION_PLAN|registration plan and contracts]], evidence for the shipped profiles in
+[[docs/metadata/skiko-jni/README|metadata/skiko-jni]] and [[docs/metadata/resources/README|metadata/resources]],
+measurements in [[docs/metadata/rollout/README|metadata/rollout]]. Reflection in your own code is a
+separate opt-in: [[ACCESS_CODEGEN|generated static access adapters]] replace it with generated
 calls and keep exact metadata only for what stays reflective.
 
 ## Modes
@@ -110,7 +117,7 @@ contract.
 ## Your own contract
 
 For application code that is looked up by reflection (plugins, handlers found by name), write a
-contract as described in [REGISTRATION_PLAN.md](REGISTRATION_PLAN.md#contract-format) and add it
+contract as described in [[REGISTRATION_PLAN#Contract format|REGISTRATION_PLAN.md]] and add it
 with `contracts.from(...)`. List each member with its JVM descriptor on its declaring class, and
 put the place of the reflective call under `evidence`. The plan verifies that what you listed
 exists; that the list is complete is your claim. `examples/reachability` is a working example
@@ -134,7 +141,7 @@ stay, so both versions keep working.
 
 Three workloads, strict metadata, the same commit for both modes, three cold and three warm
 builds per mode and five runs per build, on one macOS arm64 host. Medians of the cold builds;
-everything else, including the raw samples, is in [metadata/rollout](metadata/rollout/README.md).
+everything else, including the raw samples, is in [[docs/metadata/rollout/README|metadata/rollout]].
 
 | Compose chat sample | compatibility | optimized | Delta |
 |---|---:|---:|---:|
@@ -176,7 +183,7 @@ on shared machines and say nothing about build time.
   here predicts the effect on another application.
 - **Reflection on Compose and Skiko classes is still blanket.** No contract is shipped for it:
   there is no proof yet of which classes are accessed reflectively. Application classes are a
-  different matter: see [ACCESS_CODEGEN.md](ACCESS_CODEGEN.md).
+  different matter: see [[ACCESS_CODEGEN]].
 - **Resources are pruned on macOS arm64 only**, and only the library of the other architecture.
   Compose resources of an application, locales, resource bundles and service descriptors are
   never pruned.

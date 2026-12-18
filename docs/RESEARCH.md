@@ -1,3 +1,10 @@
+---
+title: "KMP + GraalVM Native Image: research and architecture"
+tags:
+  - kmp-graal-native
+  - research
+---
+
 # KMP + GraalVM Native Image: research and architecture
 
 Status: initial library extraction, not a production support guarantee.
