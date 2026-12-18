@@ -57,6 +57,7 @@ object RegistrationPlanTest {
     fun main(args: Array<String>) {
         descriptors()
         contractValidation()
+        contractPlatformNames()
         planModes()
         mismatchFallsBack()
         decisions()
@@ -109,6 +110,101 @@ object RegistrationPlanTest {
             listOf("artifact needs a file name without whitespace and a lowercase sha256: {\"name\": \"x.jar\", \"sha256\": \"ABC\"}"),
             problems("{\"schema\": 1, \"profile\": \"p\", \"artifacts\": [{\"name\": \"x.jar\", \"sha256\": \"ABC\"}]}"),
         )
+    }
+
+    /**
+     * Platform names that the target never spells (macOS, darwin, aarch64) used to be accepted and
+     * then matched nothing: an artifact pin silently stopped checking its jar, and a type silently
+     * dropped out of the exact list while its package still lost the blanket registration.
+     */
+    private fun contractPlatformNames() {
+        val spelled = "is not a lower-case platform name as the target spells it"
+        eq(listOf<String>(), Contract.parse("native.json", JNI_CONTRACT).problems)
+        eq(
+            listOf("artifact x.jar: 'os' $spelled: \"macOS\""),
+            problems(
+                "{\"schema\": 1, \"profile\": \"p\", \"artifacts\": [{\"name\": \"x.jar\", " +
+                    "\"sha256\": \"$HASH\", \"os\": \"macOS\"}]}",
+            ),
+        )
+        eq(
+            listOf("artifact x.jar: 'arch' $spelled: \"aarch64\""),
+            problems(
+                "{\"schema\": 1, \"profile\": \"p\", \"artifacts\": [{\"name\": \"x.jar\", " +
+                    "\"sha256\": \"$HASH\", \"arch\": \"aarch64\"}]}",
+            ),
+        )
+        eq(
+            listOf("artifact x.jar: 'os' $spelled: \"all\""),
+            problems(
+                "{\"schema\": 1, \"profile\": \"p\", \"artifacts\": [{\"name\": \"x.jar\", " +
+                    "\"sha256\": \"$HASH\", \"os\": \"all\"}]}",
+            ),
+        )
+        // A non-string os or arch used to abort the plan task with a ClassCastException.
+        eq(
+            listOf("artifact x.jar: 'os' $spelled: 1"),
+            problems(
+                "{\"schema\": 1, \"profile\": \"p\", \"artifacts\": [{\"name\": \"x.jar\", " +
+                    "\"sha256\": \"$HASH\", \"os\": 1}]}",
+            ),
+        )
+        eq(
+            listOf("a.B: platform $spelled: \"darwin\"", "a.B: platform $spelled: 3"),
+            problems(
+                "{\"schema\": 1, \"profile\": \"p\", \"types\": [{\"type\": \"a.B\", " +
+                    "\"platforms\": [\"darwin\", 3]}]}",
+            ),
+        )
+        eq(
+            listOf<String>(),
+            problems(
+                "{\"schema\": 1, \"profile\": \"p\", \"types\": [{\"type\": \"a.B\", " +
+                    "\"platforms\": [\"all\", \"macos\", \"linux\", \"windows\"]}]}",
+            ),
+        )
+        // A non-string descriptor used to abort the plan task with a ClassCastException.
+        eq(
+            listOf("a.B: method run has no valid JVM descriptor: 1"),
+            problems(
+                "{\"schema\": 1, \"profile\": \"p\", \"types\": [{\"type\": \"a.B\", " +
+                    "\"methods\": [{\"name\": \"run\", \"descriptor\": 1}]}]}",
+            ),
+        )
+        eq(
+            listOf("resources of x.jar: 'arch' $spelled: \"aarch64\""),
+            problems(
+                "{\"schema\": 1, \"profile\": \"r\", \"access\": \"resources\", " +
+                    "\"artifacts\": [{\"name\": \"x.jar\", \"sha256\": \"$HASH\", \"os\": \"macos\", " +
+                    "\"arch\": \"arm64\"}], \"resources\": [{\"artifact\": \"x.jar\", \"os\": \"macos\", " +
+                    "\"arch\": \"aarch64\"}]}",
+            ),
+        )
+
+        // End to end: a rejected contract is not applied, so the blanket registration stays.
+        val typo = Contract.parse(
+            "typo.json",
+            "{\"schema\": 1, \"profile\": \"p\", \"access\": \"reflection\", \"replaces\": [\"org.x\"], " +
+                "\"types\": [{\"type\": \"org.x.A\", \"platforms\": [\"macOS\"], " +
+                "\"methods\": [{\"name\": \"run\", \"descriptor\": \"()V\"}]}]}",
+        )
+        val plan = RegistrationPlan.build(
+            Inputs(Mode.OPTIMIZED, "macos", "arm64", 25, true, false, mapOf("x.jar" to HASH), listOf(typo), null),
+        )
+        eq("rejected", status(plan, 0))
+        eq(emptyMap<String, String>(), plan.generated)
+
+        val unpinned = Contract.parse(
+            "unpinned.json",
+            "{\"schema\": 1, \"profile\": \"p\", \"replaces\": [\"org.x\"], " +
+                "\"artifacts\": [{\"name\": \"x.jar\", \"sha256\": \"$HASH\", \"os\": \"macOS\"}], " +
+                "\"types\": [{\"type\": \"org.x.A\", \"methods\": [{\"name\": \"run\", \"descriptor\": \"()V\"}]}]}",
+        )
+        val other = RegistrationPlan.build(
+            Inputs(Mode.OPTIMIZED, "macos", "arm64", 25, true, false, mapOf("x.jar" to "b".repeat(64)), listOf(unpinned), null),
+        )
+        eq("rejected", status(other, 0))
+        eq(emptyMap<String, String>(), other.generated)
     }
 
     private fun problems(json: String): List<String> = Contract.parse("c.json", json).problems
