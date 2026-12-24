@@ -34,10 +34,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
+      - uses: ./.github/actions/setup-build
       - name: Fetch pinned host GraalVM CE
         uses: ./.github/actions/setup-graalvm
       - name: Run real host Compose native render and window smoke
@@ -69,10 +66,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
+      - uses: ./.github/actions/setup-build
       - name: Fetch pinned Windows x64 GraalVM CE
         shell: pwsh
         run: |

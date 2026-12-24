@@ -1,0 +1,20 @@
+name: Set up JDK and Gradle retries
+description: >-
+  Temurin 21 for the Gradle toolchain, plus Gradle HTTP retries so Maven Central
+  429 Too Many Requests does not fail a job on the first burst of parallel CI.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v5
+      with:
+        distribution: temurin
+        java-version: '21'
+        cache: gradle
+    - name: Retry Maven Central 429 responses
+      shell: bash
+      run: |
+        mkdir -p "$HOME/.gradle"
+        {
+          echo 'systemProp.org.gradle.internal.repository.max.tentatives=8'
+          echo 'systemProp.org.gradle.internal.repository.initial.backoff=2000'
+        } >> "$HOME/.gradle/gradle.properties"
