@@ -9,7 +9,6 @@ on:
         required: true
 permissions:
   contents: read
-  actions: write # stop the run when a job fails
 jobs:
   library:
     if: inputs.stage == 'checks'
@@ -66,6 +65,9 @@ jobs:
   sample-render:
     if: inputs.stage == 'macos'
     # Real Native Image / Compose rendering, not an interactive GUI test.
+    permissions:
+      contents: read
+      actions: write # stop the run when this job fails
     runs-on: macos-15
     timeout-minutes: 40
     steps:
@@ -88,6 +90,9 @@ jobs:
   sample-render-optimized:
     if: inputs.stage == 'macos'
     name: sample-render (optimized, ${{ matrix.profile }})
+    permissions:
+      contents: read
+      actions: write # stop the run when this job fails
     runs-on: macos-15
     timeout-minutes: 40
     strategy:
@@ -116,6 +121,9 @@ jobs:
   sample-native-profile:
     if: inputs.stage == 'linux' || inputs.stage == 'macos'
     name: sample-native (${{ matrix.os }}, ${{ matrix.profile }})
+    permissions:
+      contents: read
+      actions: write # stop the run when this job fails
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     strategy:

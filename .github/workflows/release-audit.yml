@@ -4,9 +4,11 @@ on:
   workflow_call:
 permissions:
   contents: read
-  actions: write # stop the run when a job fails
 jobs:
   staging:
+    permissions:
+      contents: read
+      actions: write # stop the run when this job fails
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

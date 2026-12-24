@@ -9,7 +9,6 @@ on:
         required: true
 permissions:
   contents: read
-  actions: write # stop the run when a job fails
 jobs:
   posix:
     strategy:
@@ -18,6 +17,9 @@ jobs:
         # Optimized mode runs the same real window smoke with the exact Skiko profiles applied.
         mode: [compatibility, optimized]
         runner: ${{ fromJSON(inputs.stage == 'linux' && '["ubuntu-latest", "ubuntu-24.04-arm"]' || '["macos-15"]') }}
+    permissions:
+      contents: read
+      actions: write # stop the run when this job fails
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
@@ -56,6 +58,9 @@ jobs:
       fail-fast: true
       matrix:
         mode: [compatibility, optimized]
+    permissions:
+      contents: read
+      actions: write # stop the run when this job fails
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
