@@ -105,7 +105,7 @@ public final class RegistrationPolicy {
      * for a real window: Linux X11 {@code sun.awt.X11.XToolkit.waitForEvents} calls
      * {@code FindClass("java/lang/Thread")}. Register the class only, not its members.
      */
-    public static List<String> awtJniClasses() {
+    static List<String> awtJniClasses() {
         return List.of("java.lang.Thread");
     }
 
