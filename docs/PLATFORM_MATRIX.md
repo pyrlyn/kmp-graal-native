@@ -1,3 +1,10 @@
+---
+title: "Host packaging and Compose native smoke matrix"
+tags:
+  - kmp-graal-native
+  - reference
+---
+
 # Host packaging and Compose native smoke matrix (GNI04)
 
 This is an experimental **actual-host** matrix, not cross-compilation or a general
@@ -117,7 +124,7 @@ claim; the macOS native window remains blocked pending evidence.
 ## Reachability modes on the matrix (GNI09, GNI13)
 
 Every host of the matrix runs twice, in `compatibility` and in `optimized` mode
-(`REACHABILITY_MODE`, see [NATIVE_IMAGE_OPTIMIZATION.md](NATIVE_IMAGE_OPTIMIZATION.md)). An
+(`REACHABILITY_MODE`, see [[NATIVE_IMAGE_OPTIMIZATION]]). An
 optimized run reads the report of the hosted Feature and fails when a contract fell back, so
 it cannot pass as proof of a profile that was not applied. Gates and markers are the same in
 both modes.
@@ -127,6 +134,6 @@ Run [47898988148](https://github.com/pyrlyn/kmp-graal-native/actions/runs/478989
 and Windows x64 passed the full gate in both modes, including WINDOW_SHOWN and normal disposal
 of the native window; macOS ARM64 passed the offscreen gate in both modes and its native
 window hung in both, as before. The numbers of that run are in
-[metadata/rollout](metadata/rollout/README.md). The `skiko-resources` profile exists for macOS
+[[docs/metadata/rollout/README|metadata/rollout]]. The `skiko-resources` profile exists for macOS
 ARM64 only, so on the other hosts an optimized image embeds the same resources as a
 compatible one.
