@@ -1,13 +1,14 @@
 name: Interop
+# Called by ci.yml, which holds the triggers and the order of the jobs.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_call:
 permissions:
   contents: read
 jobs:
   interop:
+    permissions:
+      contents: read
+      actions: write # stop the run when this job fails
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -20,3 +21,5 @@ jobs:
         uses: ./.github/actions/setup-graalvm
       - name: Native shared library C host and independent FFM downcall/upcall
         run: scripts/interop-smoke.sh
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
