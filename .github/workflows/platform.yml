@@ -1,35 +1,23 @@
 name: Platform
+# Called by ci.yml, which holds the triggers and the order of the jobs.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_call:
+    inputs:
+      stage:
+        description: Jobs to run, `linux` or `desktop` (macOS and Windows)
+        type: string
+        required: true
 permissions:
   contents: read
+  actions: write # stop the run when a job fails
 jobs:
   posix:
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         # Optimized mode runs the same real window smoke with the exact Skiko profiles applied.
         mode: [compatibility, optimized]
-        runner: [macos-15, ubuntu-latest, ubuntu-24.04-arm]
-        include:
-          - runner: macos-15
-            arch: arm64
-            archive: graalvm-community-jdk-25i4-25.0.4.1.1_macos-aarch64_bin.tar.gz
-            sha256: 4ec9932aa4aab1afca0ea31982d32d6f956615c61fe21a227b49756b25adda4f
-            display: hosted-desktop
-          - runner: ubuntu-latest
-            arch: x86_64
-            archive: graalvm-community-jdk-25i4-25.0.4.1.1_linux-x64_bin.tar.gz
-            sha256: 05ccbbe783210b6886ff7b08fcd0b061c5dce4852b05db87284fc0e24abb08e2
-            display: virtual-xvfb
-          - runner: ubuntu-24.04-arm
-            arch: aarch64
-            archive: graalvm-community-jdk-25i4-25.0.4.1.1_linux-aarch64_bin.tar.gz
-            sha256: e5f5e2f59643cf96765c741dc00b206f86c69c8c1bf843fe26050c871e0e2dbc
-            display: virtual-xvfb
+        runner: ${{ fromJSON(inputs.stage == 'linux' && '["ubuntu-latest", "ubuntu-24.04-arm"]' || '["macos-15"]') }}
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     steps:
@@ -43,7 +31,7 @@ jobs:
       - name: Run real host Compose native render and window smoke
         shell: bash
         env:
-          DISPLAY_KIND: ${{ matrix.display }}
+          DISPLAY_KIND: ${{ matrix.runner == 'macos-15' && 'hosted-desktop' || 'virtual-xvfb' }}
           REACHABILITY_MODE: ${{ matrix.mode }}
           # macOS arm64 native window hangs upstream (oracle/graal#13994); record it as xfail.
           NATIVE_WINDOW_XFAIL: ${{ matrix.runner == 'macos-15' && 'oracle-graal-13994' || '' }}
@@ -60,9 +48,12 @@ jobs:
           else
             python3 scripts/platform-smoke.py --display hosted-desktop
           fi
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
   windows:
+    if: inputs.stage == 'desktop'
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         mode: [compatibility, optimized]
     runs-on: windows-latest
@@ -94,3 +85,5 @@ jobs:
         env:
           REACHABILITY_MODE: ${{ matrix.mode }}
         run: scripts\windows-platform-smoke.cmd
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106

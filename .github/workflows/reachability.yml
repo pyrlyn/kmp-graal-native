@@ -1,11 +1,10 @@
 name: Reachability
+# Called by ci.yml, which holds the triggers and the order of the jobs.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_call:
 permissions:
   contents: read
+  actions: write # stop the run when a job fails
 jobs:
   plan:
     runs-on: ubuntu-latest
@@ -20,3 +19,5 @@ jobs:
         uses: ./.github/actions/setup-graalvm
       - name: Registration plan fixture, strict Native Image in compatibility and optimized mode
         run: scripts/reachability-smoke.sh native
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106

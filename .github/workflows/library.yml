@@ -1,13 +1,18 @@
 name: Library
+# Called by ci.yml, which holds the triggers and the order of the jobs.
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
+  workflow_call:
+    inputs:
+      stage:
+        description: Jobs to run, `checks`, `linux` or `macos`
+        type: string
+        required: true
 permissions:
   contents: read
+  actions: write # stop the run when a job fails
 jobs:
   library:
+    if: inputs.stage == 'checks'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -59,6 +64,7 @@ jobs:
             exit 1
           fi
   sample-render:
+    if: inputs.stage == 'macos'
     # Real Native Image / Compose rendering, not an interactive GUI test.
     runs-on: macos-15
     timeout-minutes: 40
@@ -74,15 +80,18 @@ jobs:
         env:
           NI_STRICT: '1'
         run: scripts/render-smoke.sh
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
 
   # The same strict render with both shipped profiles applied, for the default and the release
   # image profile. The script fails if a profile fell back instead of being applied.
   sample-render-optimized:
+    if: inputs.stage == 'macos'
     name: sample-render (optimized, ${{ matrix.profile }})
     runs-on: macos-15
     timeout-minutes: 40
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         profile: [default, release]
     steps:
@@ -99,17 +108,20 @@ jobs:
           NI_PROFILE: ${{ matrix.profile }}
           REACHABILITY_MODE: optimized
         run: scripts/render-smoke.sh
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
 
   # Additional profile/OS coverage for size measurement. The existing sample-render
   # job (macOS, default profile, strict metadata) is unchanged.
   sample-native-profile:
+    if: inputs.stage == 'linux' || inputs.stage == 'macos'
     name: sample-native (${{ matrix.os }}, ${{ matrix.profile }})
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
-        os: [ubuntu-latest, macos-15]
+        os: ["${{ inputs.stage == 'linux' && 'ubuntu-latest' || 'macos-15' }}"]
         profile: [default, release]
         exclude:
           - os: macos-15
@@ -130,3 +142,5 @@ jobs:
           # NoClassDefFoundError: java/awt/GraphicsEnvironment (also on the default profile).
           NI_SKIP_RENDER: ${{ runner.os == 'Linux' && '1' || '0' }}
         run: scripts/render-smoke.sh
+      - if: failure()
+        uses: pyrlyn/ci/.github/actions/stop-run@6ef9d2e4bb1b1e1bcd3b33fad962d0de7e29d106
