@@ -54,6 +54,24 @@ public final class RegistrationPolicyTest {
         rejects(() -> defaults.withApplicationPackage("com.example."));
         rejects(() -> defaults.withApplicationJarStem("../shared"));
         rejects(() -> defaults.withApplicationJarStem("shared.jar"));
+        eq(java.util.List.of("java.lang.Thread"), RegistrationPolicy.awtJniClasses());
+        var awtJni = new java.util.ArrayList<Class<?>>();
+        eq(1, RegistrationPolicy.registerAwtJni(name -> {
+            try {
+                return Class.forName(name);
+            } catch (ClassNotFoundException absent) {
+                return null;
+            }
+        }, awtJni::add));
+        eq(java.util.List.of(Thread.class), awtJni);
+        eq(0, RegistrationPolicy.registerAwtJni(name -> null, type -> {
+            throw new AssertionError("absent type must not be registered: " + type);
+        }));
+        eq(0, RegistrationPolicy.registerAwtJni(name -> {
+            throw new NoClassDefFoundError(name);
+        }, type -> {
+            throw new AssertionError("unlinkable type must not be registered: " + type);
+        }));
         System.out.println("RegistrationPolicy: " + checks + " checks passed");
     }
 }

@@ -1,3 +1,10 @@
+---
+title: "Optional runtime API and native interop"
+tags:
+  - kmp-graal-native
+  - reference
+---
+
 # Optional runtime API and native interop (GNI05)
 
 This milestone is intentionally independent of the Compose GUI and the blocked

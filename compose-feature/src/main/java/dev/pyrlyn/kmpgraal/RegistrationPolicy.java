@@ -3,6 +3,8 @@ package dev.pyrlyn.kmpgraal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.function.Consumer;
+import java.util.function.Function;
 import java.util.regex.Pattern;
 
 /**
@@ -94,6 +96,39 @@ public final class RegistrationPolicy {
             SKIKO_RESOURCE.matcher(entryName).matches()
             || entryName.equals("icudtl.dat")
             || entryName.startsWith("composeResources/"));
+    }
+
+    /**
+     * JDK types AWT native code looks up with JNI {@code FindClass}. They are not
+     * Compose or Skiko classes, so the classpath scan and a Skiko contract never list
+     * them. An image built with {@code --exact-reachability-metadata} still needs them
+     * for a real window: Linux X11 {@code sun.awt.X11.XToolkit.waitForEvents} calls
+     * {@code FindClass("java/lang/Thread")}. Register the class only, not its members.
+     */
+    static List<String> awtJniClasses() {
+        return List.of("java.lang.Thread");
+    }
+
+    /**
+     * Looks up {@link #awtJniClasses()} and hands each resolved class to {@code register}.
+     * Missing or unlinkable types are skipped. Returns how many classes were registered.
+     */
+    static int registerAwtJni(Function<String, Class<?>> finder, Consumer<Class<?>> register) {
+        Objects.requireNonNull(finder, "finder");
+        Objects.requireNonNull(register, "register");
+        int count = 0;
+        for (String name : awtJniClasses()) {
+            Class<?> type;
+            try {
+                type = finder.apply(name);
+            } catch (LinkageError unresolved) {
+                continue;
+            }
+            if (type == null) continue;
+            register.accept(type);
+            count++;
+        }
+        return count;
     }
 
     /** Multi-release entries are not independent binary class names. */

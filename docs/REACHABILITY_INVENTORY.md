@@ -1,3 +1,10 @@
+---
+title: "Reachability inventory"
+tags:
+  - kmp-graal-native
+  - reference
+---
+
 # Reachability inventory (GNI07)
 
 `kmpGraalNativeInventory` describes what one Native Image binary is asked to keep and who asked

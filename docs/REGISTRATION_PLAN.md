@@ -1,3 +1,10 @@
+---
+title: "Registration plan and exact contracts"
+tags:
+  - kmp-graal-native
+  - reference
+---
+
 # Registration plan and exact contracts (GNI08)
 
 The hosted Feature registers whole packages because, without further knowledge, it cannot tell
@@ -28,7 +35,7 @@ kmpGraalNative {
 and `generated/`. The generated directory is empty unless the mode is `optimized`. To see the
 individual rules a contract replaces, pass an inventory of the same classpath:
 `-PkmpGraalNative.inventory=build/kmpGraalNative/inventory/inventory.json`
-(see [reachability inventory](REACHABILITY_INVENTORY.md)). Without it the decisions are `UNKNOWN`.
+(see [[REACHABILITY_INVENTORY|reachability inventory]]). Without it the decisions are `UNKNOWN`.
 
 ## Pipeline
 
@@ -230,7 +237,7 @@ The Skiko profile lists what the native library looks up through JNI (`FindClass
 `GetMethodID`, `GetFieldID`, `NewObjectArray`, `ThrowNew` and their static variants) in the
 sources of the pinned tag, cross-checked against the published jar and the strings of every
 published native library. Evidence, method and limits are in
-[skiko-jni/README.md](metadata/skiko-jni/README.md). Three things to know:
+[[docs/metadata/skiko-jni/README|skiko-jni/README.md]]. Three things to know:
 
 - Native method **declarations** are not in the profile and need no registration: Skiko binds
   them by exported symbol name, not with `RegisterNatives`. A declaration and a lookup target are
@@ -247,7 +254,7 @@ loader builds the one library name it requests from `os.arch`, so an arm64 image
 the x64 library and cannot load it. The `skiko-resources` profile excludes that library and its
 `.sha256` file; on Linux and Windows the runtime jars contain one library and nothing is
 excluded. Evidence and what was not verified are in
-[resources/README.md](metadata/resources/README.md).
+[[docs/metadata/resources/README|resources/README.md]].
 
 ## Fixture
 

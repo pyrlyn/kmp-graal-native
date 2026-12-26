@@ -1,3 +1,10 @@
+---
+title: "Release preparation and compatibility gate"
+tags:
+  - kmp-graal-native
+  - guide
+---
+
 # Release preparation and compatibility gate (GNI06)
 
 This prepares a release locally; **it does not authorize or perform public
@@ -128,7 +135,7 @@ No standalone native distribution is published by this workflow.
 - [ ] Reachability mode: a release keeps `compatibility` as the default. The shipped
       profiles are opt-in (`optimized`) and tied to exact jar hashes; changing the default
       needs the conditions in
-      [NATIVE_IMAGE_OPTIMIZATION.md](NATIVE_IMAGE_OPTIMIZATION.md#when-the-default-may-change)
+      [[NATIVE_IMAGE_OPTIMIZATION#When the default may change|NATIVE_IMAGE_OPTIMIZATION.md]]
       and the owner's decision.
 - [ ] Verify namespace and plugin ID ownership and marker compatibility with
       existing users; approve public publisher, credentials, package destination
