@@ -37,6 +37,9 @@ jobs:
         run: bash ci/cue/gen.sh check
   checks:
     if: github.event_name != 'pull_request' || !github.event.pull_request.draft
+    permissions:
+      contents: read
+      actions: write
     uses: ./.github/workflows/library.yml
     with:
       stage: checks
@@ -44,6 +47,9 @@ jobs:
     needs:
       - workflows
       - checks
+    permissions:
+      contents: read
+      actions: write
     uses: ./.github/workflows/consumer.yml
     with:
       stage: linux
@@ -51,6 +57,9 @@ jobs:
     needs:
       - workflows
       - checks
+    permissions:
+      contents: read
+      actions: write
     uses: ./.github/workflows/library.yml
     with:
       stage: linux
@@ -58,6 +67,9 @@ jobs:
     needs:
       - workflows
       - checks
+    permissions:
+      contents: read
+      actions: write
     uses: ./.github/workflows/platform.yml
     with:
       stage: linux
@@ -65,16 +77,25 @@ jobs:
     needs:
       - workflows
       - checks
+    permissions:
+      contents: read
+      actions: write
     uses: ./.github/workflows/interop.yml
   reachability:
     needs:
       - workflows
       - checks
+    permissions:
+      contents: read
+      actions: write
     uses: ./.github/workflows/reachability.yml
   release-audit:
     needs:
       - workflows
       - checks
+    permissions:
+      contents: read
+      actions: write
     uses: ./.github/workflows/release-audit.yml
   consumer-macos:
     needs:
@@ -84,6 +105,9 @@ jobs:
       - interop
       - reachability
       - release-audit
+    permissions:
+      contents: read
+      actions: write
     uses: ./.github/workflows/consumer.yml
     with:
       stage: macos
@@ -95,6 +119,9 @@ jobs:
       - interop
       - reachability
       - release-audit
+    permissions:
+      contents: read
+      actions: write
     uses: ./.github/workflows/library.yml
     with:
       stage: macos
@@ -106,6 +133,9 @@ jobs:
       - interop
       - reachability
       - release-audit
+    permissions:
+      contents: read
+      actions: write
     uses: ./.github/workflows/platform.yml
     with:
       stage: desktop
@@ -131,4 +161,3 @@ jobs:
       needs: ${{ toJSON(needs) }}
 permissions:
   contents: read
-  actions: write

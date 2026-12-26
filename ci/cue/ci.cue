@@ -4,6 +4,9 @@ import (
 	"github.com/pyrlyn/ci/pipeline"
 )
 
+// The called workflows end their jobs with stop-run, which needs actions: write.
+_stop: pipeline.#StopPermissions
+
 // All checks, in order: the library and policy checks, then the Linux jobs, then macOS and Windows.
 // The jobs themselves live in the workflows called here. A failed job stops the rest.
 //
@@ -21,60 +24,67 @@ workflows: ci: {
 		}
 		workflow_dispatch: null
 	}
-	permissions: {
-		contents: "read"
-		actions:  "write" // stop the run when a job fails
-	}
+	permissions: contents: "read"
 	// Every push to main runs to its end. A pull request and the manual runs on its branch share a
 	// group, so a new run replaces the old one.
 	concurrency: pipeline.#Concurrency & {#push: "sha", "cancel-in-progress": "${{ github.event_name != 'push' }}"}
 	jobs: {
 		workflows: pipeline.#Generated
 		checks: {
-			if:   pipeline.#NotDraft
-			uses: "./.github/workflows/library.yml"
+			if:          pipeline.#NotDraft
+			permissions: _stop
+			uses:        "./.github/workflows/library.yml"
 			with: stage: "checks"
 		}
 		"consumer-linux": {
-			needs: ["workflows", "checks"]
-			uses:  "./.github/workflows/consumer.yml"
+			needs:       ["workflows", "checks"]
+			permissions: _stop
+			uses:        "./.github/workflows/consumer.yml"
 			with: stage: "linux"
 		}
 		"sample-linux": {
-			needs: ["workflows", "checks"]
-			uses:  "./.github/workflows/library.yml"
+			needs:       ["workflows", "checks"]
+			permissions: _stop
+			uses:        "./.github/workflows/library.yml"
 			with: stage: "linux"
 		}
 		"platform-linux": {
-			needs: ["workflows", "checks"]
-			uses:  "./.github/workflows/platform.yml"
+			needs:       ["workflows", "checks"]
+			permissions: _stop
+			uses:        "./.github/workflows/platform.yml"
 			with: stage: "linux"
 		}
 		interop: {
-			needs: ["workflows", "checks"]
-			uses:  "./.github/workflows/interop.yml"
+			needs:       ["workflows", "checks"]
+			permissions: _stop
+			uses:        "./.github/workflows/interop.yml"
 		}
 		reachability: {
-			needs: ["workflows", "checks"]
-			uses:  "./.github/workflows/reachability.yml"
+			needs:       ["workflows", "checks"]
+			permissions: _stop
+			uses:        "./.github/workflows/reachability.yml"
 		}
 		"release-audit": {
-			needs: ["workflows", "checks"]
-			uses:  "./.github/workflows/release-audit.yml"
+			needs:       ["workflows", "checks"]
+			permissions: _stop
+			uses:        "./.github/workflows/release-audit.yml"
 		}
 		"consumer-macos": {
-			needs: ["consumer-linux", "sample-linux", "platform-linux", "interop", "reachability", "release-audit"]
-			uses:  "./.github/workflows/consumer.yml"
+			needs:       ["consumer-linux", "sample-linux", "platform-linux", "interop", "reachability", "release-audit"]
+			permissions: _stop
+			uses:        "./.github/workflows/consumer.yml"
 			with: stage: "macos"
 		}
 		"sample-macos": {
-			needs: ["consumer-linux", "sample-linux", "platform-linux", "interop", "reachability", "release-audit"]
-			uses:  "./.github/workflows/library.yml"
+			needs:       ["consumer-linux", "sample-linux", "platform-linux", "interop", "reachability", "release-audit"]
+			permissions: _stop
+			uses:        "./.github/workflows/library.yml"
 			with: stage: "macos"
 		}
 		"platform-desktop": {
-			needs: ["consumer-linux", "sample-linux", "platform-linux", "interop", "reachability", "release-audit"]
-			uses:  "./.github/workflows/platform.yml"
+			needs:       ["consumer-linux", "sample-linux", "platform-linux", "interop", "reachability", "release-audit"]
+			permissions: _stop
+			uses:        "./.github/workflows/platform.yml"
 			with: stage: "desktop"
 		}
 		"manual-result": pipeline.#ManualResult & {needs: ["workflows", "checks", "consumer-linux", "sample-linux", "platform-linux", "interop", "reachability", "release-audit", "consumer-macos", "sample-macos", "platform-desktop"]}
