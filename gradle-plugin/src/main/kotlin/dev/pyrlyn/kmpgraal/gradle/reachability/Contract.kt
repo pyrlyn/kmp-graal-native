@@ -135,8 +135,17 @@ internal data class Contract(
                 return
             }
             // Pruning by jar name alone would also hit a jar that merely has the same entries.
-            if (artifacts.none { pinned -> pinned.name == artifact && os == pinned.os && arch == pinned.arch }) {
-                problems.add("resources of $artifact: the contract does not pin that artifact for $os $arch")
+            val platformOs = platformName(os, false, "resources of $artifact: 'os'", problems)
+            val platformArch =
+                platformName(arch, false, "resources of $artifact: 'arch'", problems, arch = true)
+            if (platformOs == null || platformArch == null) return
+            val pinnedHere = artifacts.any { pinned ->
+                pinned.name == artifact && platformOs == pinned.os && platformArch == pinned.arch
+            }
+            if (!pinnedHere) {
+                problems.add(
+                    "resources of $artifact: the contract does not pin that artifact for $platformOs $platformArch",
+                )
             }
             val keep = ArrayList<String>()
             for (entry in list(json["keep"], "keep", problems)) {
@@ -158,7 +167,7 @@ internal data class Contract(
                     exclude.add(name)
                 }
             }
-            resources.add(Resources(artifact, os, arch, keep.toList(), exclude.toList()))
+            resources.add(Resources(artifact, platformOs, platformArch, keep.toList(), exclude.toList()))
         }
 
         private fun list(value: Any?, key: String, problems: MutableList<String>): List<Any?> {
@@ -166,6 +175,44 @@ internal data class Contract(
             val list = Json.asArray(value)
             if (list == null) problems.add("'$key' must be an array")
             return list ?: emptyList()
+        }
+
+        /** Present, but not a usable platform name; a problem was recorded for it. */
+        private val INVALID = String()
+
+        /**
+         * Platform names are compared exactly with the target, which the plugin spells in lower
+         * case (os names such as macos, architectures arm64 and x64). An alias such as macOS,
+         * darwin or aarch64 would match no target, and the artifact pin or type it belongs to
+         * would be skipped without a word: a pin silently stops checking its jar, and a type
+         * silently drops out of the exact list while its package still loses the blanket
+         * registration. Such names are rejected, so the contract is not applied.
+         */
+        private fun platformName(
+            value: Any?,
+            allowAll: Boolean,
+            what: String,
+            problems: MutableList<String>,
+            arch: Boolean = false,
+        ): String? {
+            if (value is String && TOKEN.matches(value)) {
+                if (allowAll && value == ALL_PLATFORMS) return value
+                val canonical = if (arch) Targets.architecture(value) else Targets.operatingSystem(value)
+                if (canonical == value && (allowAll || value != ALL_PLATFORMS)) return value
+            }
+            problems.add(
+                "$what is not a lower-case platform name as the target spells it: " + Json.write(value).strip(),
+            )
+            return null
+        }
+
+        /** Optional os/arch of an artifact: null when absent, [INVALID] when unusable. */
+        private fun platform(
+            json: Map<String, Any?>, key: String, what: String, problems: MutableList<String>,
+        ): String? {
+            if (!json.containsKey(key) || json[key] == null) return null
+            val name = platformName(json[key], false, "$what: '$key'", problems, arch = key == "arch")
+            return name ?: INVALID
         }
 
         private fun artifact(item: Any?, artifacts: MutableList<Artifact>, problems: MutableList<String>) {
@@ -176,7 +223,10 @@ internal data class Contract(
                 problems.add("artifact needs a file name without whitespace and a lowercase sha256: " + Json.write(item).strip())
                 return
             }
-            artifacts.add(Artifact(name, hash, json["os"] as String?, json["arch"] as String?))
+            val os = platform(json, "os", "artifact $name", problems)
+            val arch = platform(json, "arch", "artifact $name", problems)
+            if (os === INVALID || arch === INVALID) return
+            artifacts.add(Artifact(name, hash, os, arch))
         }
 
         private fun type(item: Any?, access: Access, types: MutableList<Type>, problems: MutableList<String>) {
@@ -187,7 +237,10 @@ internal data class Contract(
                 return
             }
             val platforms = ArrayList<String>()
-            for (platform in list(json["platforms"], "platforms", problems)) platforms.add(platform.toString())
+            for (item in list(json["platforms"], "platforms", problems)) {
+                val platform = platformName(item, true, "$name: platform", problems) ?: continue
+                platforms.add(platform)
+            }
             if (platforms.isEmpty()) platforms.add(ALL_PLATFORMS)
             val callers = LinkedHashSet<String>()
             for (caller in list(json["callers"], "callers", problems)) {
@@ -215,13 +268,19 @@ internal data class Contract(
                 problems.add("$where without a valid name: " + Json.write(item).strip())
                 return null
             }
-            val descriptor = json["descriptor"] as String?
+            val descriptor = json["descriptor"]
+            if (descriptor != null && descriptor !is String) {
+                problems.add(
+                    "$where $name has no valid JVM descriptor: " + Json.write(descriptor).strip(),
+                )
+                return null
+            }
             // JNI looks members up by descriptor, so it is mandatory there; a reflection field has none.
             val required = method || access == Access.JNI
             val invalid = if (descriptor == null) {
                 required
             } else {
-                !(if (method) Descriptors.isMethod(descriptor) else Descriptors.isField(descriptor))
+                !(if (method) Descriptors.isMethod(descriptor as String) else Descriptors.isField(descriptor as String))
             }
             if (invalid) {
                 problems.add("$where $name has no valid JVM descriptor: $descriptor")
@@ -232,7 +291,7 @@ internal data class Contract(
                 problems.add("$where $name: 'access' must be invoke or query")
                 return null
             }
-            return Member(name, descriptor, "query" == mode)
+            return Member(name, descriptor as String?, "query" == mode)
         }
     }
 }

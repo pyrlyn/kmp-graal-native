@@ -12,10 +12,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
+      - uses: ./.github/actions/setup-build
       - name: Build standalone library and run policy checks
         run: ./sample/gradlew -p compose-feature --no-daemon --max-workers=2 check jar
       - name: Check access API and generator golden tests
@@ -64,10 +61,7 @@ jobs:
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
+      - uses: ./.github/actions/setup-build
       - name: Fetch exact baseline GraalVM CE on ephemeral runner
         uses: ./.github/actions/setup-graalvm
       - name: Trace JVM and render exact reachability Native Image
@@ -87,10 +81,7 @@ jobs:
         profile: [default, release]
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
+      - uses: ./.github/actions/setup-build
       - name: Fetch exact baseline GraalVM CE on ephemeral runner
         uses: ./.github/actions/setup-graalvm
       - name: Trace JVM and render exact reachability Native Image in optimized mode
@@ -116,10 +107,7 @@ jobs:
             profile: default
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: '21'
+      - uses: ./.github/actions/setup-build
       - name: Fetch exact baseline GraalVM CE on ephemeral runner
         uses: ./.github/actions/setup-graalvm
       - name: Build the selected Native Image profile
