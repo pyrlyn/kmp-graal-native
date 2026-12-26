@@ -10,3 +10,4 @@ sample/local.properties
 # Obsidian: per-user state
 .obsidian/workspace*.json
 .obsidian/cache
+ci/cue/.deps/
