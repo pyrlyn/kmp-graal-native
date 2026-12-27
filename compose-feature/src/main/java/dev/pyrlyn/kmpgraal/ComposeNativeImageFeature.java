@@ -40,8 +40,9 @@ public class ComposeNativeImageFeature implements Feature {
     public final void beforeAnalysis(BeforeAnalysisAccess access) {
         boolean compose = access.findClassByName("androidx.compose.runtime.Composable") != null;
         var report = new RegistrationReport(getClass().getName(), compose, policy);
-        // Class-only JNI: AWT native code FindClass lookups that no Skiko contract lists.
-        RegistrationPolicy.registerAwtJni(access::findClassByName, type -> RuntimeJNIAccess.register(type));
+        // JNI lookups of AWT native code that no Skiko contract lists.
+        RegistrationPolicy.registerAwtJni(access::findClassByName, type -> RuntimeJNIAccess.register(type),
+            method -> RuntimeJNIAccess.register(method));
         var directiveProblems = new ArrayList<String>();
         var directives = FeatureDirectives.load(access.getApplicationClassLoader(), access.getApplicationClassPath(),
             access::findClassByName, imagePlatform(), directiveProblems);
