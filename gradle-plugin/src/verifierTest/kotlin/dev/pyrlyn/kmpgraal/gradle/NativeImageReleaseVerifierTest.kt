@@ -45,6 +45,14 @@ object NativeImageReleaseVerifierTest {
         return file
     }
 
+    private fun fakeNativeImage(home: Path, body: String): Path {
+        val bin = Files.createDirectories(home.resolve("bin"))
+        val script = bin.resolve("native-image")
+        Files.writeString(script, "#!/bin/sh\n$body\n")
+        isTrue(script.toFile().setExecutable(true), "fake native-image is executable")
+        return home
+    }
+
     private fun verify(image: Path, format: String) = NativeImageReleaseVerifier.verify(
         image, format,
         NativeImageReleaseProfile.PINNED_GRAALVM_CE_VERSION,
@@ -122,6 +130,30 @@ object NativeImageReleaseVerifierTest {
             val sleep = Path.of("/bin/sleep")
             if (Files.isRegularFile(sleep)) {
                 fails("timed out") { NativeImageReleaseVerifier.runSmoke(sleep, listOf("30"), Duration.ofSeconds(1)) }
+            }
+
+            // Toolchain check: a native-image that never exits must hit the timeout, not hang the build.
+            if (Files.isRegularFile(Path.of("/bin/sh")) && !System.getProperty("os.name").lowercase(Locale.ROOT).contains("windows")) {
+                val goodHome = fakeNativeImage(dir.resolve("graal-good"), "echo 'native-image " + profile.PINNED_GRAALVM_JDK_VERSION + "'")
+                NativeImageReleaseVerifier.assertToolchainVersion(
+                    goodHome, profile.PINNED_GRAALVM_CE_VERSION, profile.PINNED_GRAALVM_JDK_VERSION,
+                )
+                checks++
+                val wrongHome = fakeNativeImage(dir.resolve("graal-wrong"), "echo 'native-image 0.0.0'")
+                fails("does not mention") {
+                    NativeImageReleaseVerifier.assertToolchainVersion(
+                        wrongHome, profile.PINNED_GRAALVM_CE_VERSION, profile.PINNED_GRAALVM_JDK_VERSION,
+                    )
+                }
+                val hungHome = fakeNativeImage(dir.resolve("graal-hung"), "exec sleep 30")
+                val started = System.nanoTime()
+                fails("Timed out") {
+                    NativeImageReleaseVerifier.assertToolchainVersion(
+                        hungHome, profile.PINNED_GRAALVM_CE_VERSION, profile.PINNED_GRAALVM_JDK_VERSION,
+                        Duration.ofSeconds(1),
+                    )
+                }
+                isTrue(Duration.ofNanos(System.nanoTime() - started) < Duration.ofSeconds(20), "version check honours its timeout")
             }
         } finally {
             Files.walk(dir).use { walk ->

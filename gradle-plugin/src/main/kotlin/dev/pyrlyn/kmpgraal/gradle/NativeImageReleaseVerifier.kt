@@ -125,26 +125,40 @@ object NativeImageReleaseVerifier {
 
     @JvmStatic
     @Throws(IOException::class, InterruptedException::class)
-    internal fun assertToolchainVersion(graalVmHome: Path, pinnedCeVersion: String, pinnedJdkVersion: String) {
+    internal fun assertToolchainVersion(
+        graalVmHome: Path,
+        pinnedCeVersion: String,
+        pinnedJdkVersion: String,
+        timeout: Duration = Duration.ofSeconds(TOOLCHAIN_VERSION_TIMEOUT_SECONDS),
+    ) {
         val nativeImage = graalVmHome.resolve("bin").resolve(nativeImageExecutableName())
         if (!Files.isRegularFile(nativeImage)) {
             throw IllegalStateException("GRAALVM_HOME does not contain native-image: $nativeImage")
         }
-        val process = ProcessBuilder(nativeImage.toString(), "--version")
-            .redirectErrorStream(true)
-            .start()
-        val output = String(process.inputStream.readAllBytes(), StandardCharsets.UTF_8)
-        if (!process.waitFor(TOOLCHAIN_VERSION_TIMEOUT_SECONDS, TimeUnit.SECONDS)) {
-            process.destroyForcibly()
-            throw IllegalStateException("Timed out reading native-image --version from $nativeImage")
-        }
-        if (process.exitValue() != 0) {
-            throw IllegalStateException("native-image --version failed: $output")
-        }
-        if (!output.contains(pinnedCeVersion) && !output.contains(pinnedJdkVersion)) {
-            throw IllegalStateException(
-                "GRAALVM_HOME native-image --version does not mention the pinned version $pinnedCeVersion or $pinnedJdkVersion:\n$output",
-            )
+        // Redirect output to a file: reading the pipe directly would block until the process exits,
+        // so a hung native-image would never reach the timeout below.
+        val log = Files.createTempFile("native-image-version-", ".log")
+        try {
+            val process = ProcessBuilder(nativeImage.toString(), "--version")
+                .redirectErrorStream(true)
+                .redirectOutput(log.toFile())
+                .start()
+            if (!process.waitFor(maxOf(1L, timeout.toMillis()), TimeUnit.MILLISECONDS)) {
+                process.destroyForcibly()
+                process.waitFor()
+                throw IllegalStateException("Timed out reading native-image --version from $nativeImage")
+            }
+            val output = Files.readString(log)
+            if (process.exitValue() != 0) {
+                throw IllegalStateException("native-image --version failed: $output")
+            }
+            if (!output.contains(pinnedCeVersion) && !output.contains(pinnedJdkVersion)) {
+                throw IllegalStateException(
+                    "GRAALVM_HOME native-image --version does not mention the pinned version $pinnedCeVersion or $pinnedJdkVersion:\n$output",
+                )
+            }
+        } finally {
+            Files.deleteIfExists(log)
         }
     }
 
