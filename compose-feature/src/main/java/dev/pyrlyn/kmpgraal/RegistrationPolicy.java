@@ -1,7 +1,9 @@
 package dev.pyrlyn.kmpgraal;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.Consumer;
 import java.util.function.Function;
@@ -99,34 +101,48 @@ public final class RegistrationPolicy {
     }
 
     /**
-     * JDK types AWT native code looks up with JNI {@code FindClass}. They are not
+     * JDK types AWT native code looks up with JNI {@code FindClass}, each with the static
+     * no-argument methods it then looks up with {@code GetStaticMethodID}. They are not
      * Compose or Skiko classes, so the classpath scan and a Skiko contract never list
      * them. An image built with {@code --exact-reachability-metadata} still needs them
      * for a real window: Linux X11 {@code sun.awt.X11.XToolkit.waitForEvents} calls
-     * {@code FindClass("java/lang/Thread")}. Register the class only, not its members.
+     * {@code Thread.yield()} whenever it polls with a zero timeout. That depends on event
+     * timing, so an agent trace of the same window can miss it.
      */
-    static List<String> awtJniClasses() {
-        return List.of("java.lang.Thread");
+    static Map<String, List<String>> awtJniMembers() {
+        return Map.of("java.lang.Thread", List.of("yield"));
     }
 
     /**
-     * Looks up {@link #awtJniClasses()} and hands each resolved class to {@code register}.
-     * Missing or unlinkable types are skipped. Returns how many classes were registered.
+     * Looks up {@link #awtJniMembers()} and hands each resolved class to {@code registerClass}
+     * and each of its listed methods to {@code registerMethod}. Missing or unlinkable types and
+     * missing methods are skipped. Returns how many classes were registered.
      */
-    static int registerAwtJni(Function<String, Class<?>> finder, Consumer<Class<?>> register) {
+    static int registerAwtJni(Function<String, Class<?>> finder, Consumer<Class<?>> registerClass,
+                              Consumer<Method> registerMethod) {
         Objects.requireNonNull(finder, "finder");
-        Objects.requireNonNull(register, "register");
+        Objects.requireNonNull(registerClass, "registerClass");
+        Objects.requireNonNull(registerMethod, "registerMethod");
         int count = 0;
-        for (String name : awtJniClasses()) {
+        for (var entry : awtJniMembers().entrySet()) {
             Class<?> type;
             try {
-                type = finder.apply(name);
+                type = finder.apply(entry.getKey());
             } catch (LinkageError unresolved) {
                 continue;
             }
             if (type == null) continue;
-            register.accept(type);
+            registerClass.accept(type);
             count++;
+            for (String name : entry.getValue()) {
+                Method method;
+                try {
+                    method = type.getDeclaredMethod(name);
+                } catch (NoSuchMethodException | LinkageError unresolved) {
+                    continue;
+                }
+                registerMethod.accept(method);
+            }
         }
         return count;
     }

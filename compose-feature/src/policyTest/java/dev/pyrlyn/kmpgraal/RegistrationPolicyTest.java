@@ -54,24 +54,36 @@ public final class RegistrationPolicyTest {
         rejects(() -> defaults.withApplicationPackage("com.example."));
         rejects(() -> defaults.withApplicationJarStem("../shared"));
         rejects(() -> defaults.withApplicationJarStem("shared.jar"));
-        eq(java.util.List.of("java.lang.Thread"), RegistrationPolicy.awtJniClasses());
         var awtJni = new java.util.ArrayList<Class<?>>();
+        var awtJniMethods = new java.util.ArrayList<java.lang.reflect.Method>();
         eq(1, RegistrationPolicy.registerAwtJni(name -> {
             try {
                 return Class.forName(name);
             } catch (ClassNotFoundException absent) {
                 return null;
             }
-        }, awtJni::add));
+        }, awtJni::add, awtJniMethods::add));
         eq(java.util.List.of(Thread.class), awtJni);
+        // XToolkit.waitForEvents calls GetStaticMethodID(Thread, "yield", "()V") right after FindClass.
+        eq(1, awtJniMethods.size());
+        var yieldMethod = awtJniMethods.get(0);
+        eq(Thread.class, yieldMethod.getDeclaringClass());
+        eq("yield", yieldMethod.getName());
+        eq(void.class, yieldMethod.getReturnType());
+        eq(0, yieldMethod.getParameterCount());
+        eq(true, java.lang.reflect.Modifier.isStatic(yieldMethod.getModifiers()));
+        java.util.function.Consumer<java.lang.reflect.Method> noMethod = method -> {
+            throw new AssertionError("no method must be registered: " + method);
+        };
+        eq(1, RegistrationPolicy.registerAwtJni(name -> Object.class, type -> { }, noMethod));
         eq(0, RegistrationPolicy.registerAwtJni(name -> null, type -> {
             throw new AssertionError("absent type must not be registered: " + type);
-        }));
+        }, noMethod));
         eq(0, RegistrationPolicy.registerAwtJni(name -> {
             throw new NoClassDefFoundError(name);
         }, type -> {
             throw new AssertionError("unlinkable type must not be registered: " + type);
-        }));
+        }, noMethod));
         System.out.println("RegistrationPolicy: " + checks + " checks passed");
     }
 }
