@@ -11,7 +11,7 @@
 
 [tools]
 java = "temurin-21"
-gradle = "9.8.2"
+gradle = "9.9.4"
 
 [env]
 # GraalVM CE 25.4.4.1.1 (Innovation 4, JDK 25.0.4.1.1)
