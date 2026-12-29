@@ -1,3 +1,6 @@
+> [!WARNING]
+> **In development.** This project has no stable release yet.
+
 # kmp-graal-native
 
 Compose Multiplatform (Kotlin Multiplatform + Skiko/Skia) on GraalVM Native Image using only the
