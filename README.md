@@ -1,3 +1,10 @@
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg">
+    <img src="assets/logo.svg" alt="kmp-graal-native logo" width="96" height="96">
+  </picture>
+</p>
+
 # kmp-graal-native
 
 Compose Multiplatform (Kotlin Multiplatform + Skiko/Skia) on GraalVM Native Image using only the
