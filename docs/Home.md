@@ -58,3 +58,7 @@ Recorded measurements and the documents that explain them live under
 - [AGENTS.md](../AGENTS.md): repository rules, including the documentation rule.
 - [sample/README.md](../sample/README.md): the upstream README of the JetBrains chat sample.
 - [LICENSE](../LICENSE) and [NOTICE](../NOTICE).
+
+## Review notes
+
+- [[2026-12-27-review-notes|Review notes (Dec 27)]]: remarks from the review of Dec 27, 2026.
