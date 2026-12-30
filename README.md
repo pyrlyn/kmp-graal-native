@@ -1,4 +1,7 @@
-# kmp-graal-native
+> [!WARNING]
+> **In development.** This project has no stable release yet.
+
+<h1><picture><source media="(prefers-color-scheme: dark)" srcset="assets/logo-dark.svg"><img src="assets/logo.svg" width="32" height="32" align="absmiddle" alt=""></picture> kmp-graal-native</h1>
 
 Compose Multiplatform (Kotlin Multiplatform + Skiko/Skia) on GraalVM Native Image using only the
 Feature API and reachability metadata. No Kotlin compiler changes.
