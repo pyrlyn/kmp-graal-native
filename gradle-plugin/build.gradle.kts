@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     `java-gradle-plugin`
@@ -26,6 +27,9 @@ kotlin {
         apiVersion.set(KotlinVersion.KOTLIN_2_2)
         languageVersion.set(KotlinVersion.KOTLIN_2_2)
     }
+    // `check` compares the public API with api/*.api; after an intended change run updateKotlinAbi.
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation()
 }
 
 dependencies {

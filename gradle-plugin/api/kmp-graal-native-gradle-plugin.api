@@ -1,0 +1,149 @@
+public abstract class dev/pyrlyn/kmpgraal/gradle/KmpGraalNativeExtension {
+	public fun <init> ()V
+	public abstract fun getComposeFeature ()Lorg/gradle/api/provider/Property;
+	public abstract fun getExpectedGraalVmVersion ()Lorg/gradle/api/provider/Property;
+	public abstract fun getFeatureClass ()Lorg/gradle/api/provider/Property;
+	public abstract fun getImageName ()Lorg/gradle/api/provider/Property;
+	public abstract fun getJvmTarget ()Lorg/gradle/api/provider/Property;
+	public abstract fun getMainClass ()Lorg/gradle/api/provider/Property;
+	public abstract fun getOptimization ()Lorg/gradle/api/provider/Property;
+	public abstract fun getProfile ()Lorg/gradle/api/provider/Property;
+	public abstract fun getReleaseSmokeArguments ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getReleaseSmokeTimeoutSeconds ()Lorg/gradle/api/provider/Property;
+	public abstract fun getTargetProject ()Lorg/gradle/api/provider/Property;
+}
+
+public final class dev/pyrlyn/kmpgraal/gradle/KmpGraalNativePlugin : org/gradle/api/Plugin {
+	public static final field Companion Ldev/pyrlyn/kmpgraal/gradle/KmpGraalNativePlugin$Companion;
+	public static final field FEATURE_LIBRARY Ljava/lang/String;
+	public static final field SDK Ljava/lang/String;
+	public fun <init> ()V
+	public synthetic fun apply (Ljava/lang/Object;)V
+	public fun apply (Lorg/gradle/api/Project;)V
+}
+
+public final class dev/pyrlyn/kmpgraal/gradle/KmpGraalNativePlugin$Companion {
+}
+
+public final class dev/pyrlyn/kmpgraal/gradle/NativeImageBinaryFormats {
+	public static final field ELF_MAGIC I
+	public static final field FORMAT_ELF Ljava/lang/String;
+	public static final field FORMAT_MACHO Ljava/lang/String;
+	public static final field FORMAT_PE Ljava/lang/String;
+	public static final field INSTANCE Ldev/pyrlyn/kmpgraal/gradle/NativeImageBinaryFormats;
+	public static final field MACHO_CIGAM_32 I
+	public static final field MACHO_CIGAM_64 I
+	public static final field MACHO_FAT_CIGAM I
+	public static final field MACHO_FAT_CIGAM_64 I
+	public static final field MACHO_FAT_MAGIC I
+	public static final field MACHO_FAT_MAGIC_64 I
+	public static final field MACHO_MAGIC_32 I
+	public static final field MACHO_MAGIC_64 I
+	public static final field PE_DOS_MAGIC I
+	public static final fun detectFormat ([B)Ljava/lang/String;
+	public static final fun expectedFormatForHost (Ljava/lang/String;)Ljava/lang/String;
+	public static final fun readBigEndianInt ([BI)I
+	public static final fun readLittleEndianUShort ([BI)I
+}
+
+public final class dev/pyrlyn/kmpgraal/gradle/NativeImageReleaseProfile {
+	public static final field BUILD_OUTPUT_JSON_FILE_NAME Ljava/lang/String;
+	public static final field DEFAULT_SMOKE_TIMEOUT_SECONDS I
+	public static final field GENERATE_DEBUG_INFO_DISABLED Ljava/lang/String;
+	public static final field INSTANCE Ldev/pyrlyn/kmpgraal/gradle/NativeImageReleaseProfile;
+	public static final field PINNED_GRAALVM_CE_VERSION Ljava/lang/String;
+	public static final field PINNED_GRAALVM_JDK_VERSION Ljava/lang/String;
+	public static final field PROFILE_DEFAULT Ljava/lang/String;
+	public static final field PROFILE_PROPERTY Ljava/lang/String;
+	public static final field PROFILE_RELEASE Ljava/lang/String;
+	public static final field SAMPLE_PROFILE_PROPERTY Ljava/lang/String;
+	public static final field SAMPLE_RELEASE_IMAGE_NAME Ljava/lang/String;
+	public static final field SERIAL_GC_NAME Ljava/lang/String;
+	public static final field SIZE_OPTIMIZATION_LEVEL Ljava/lang/String;
+	public static final field VERIFY_TASK_NAME Ljava/lang/String;
+	public static final fun isKnownProfile (Ljava/lang/String;)Z
+	public static final fun isRelease (Ljava/lang/String;)Z
+	public static final fun sizeBuildArguments (Ljava/lang/String;)Ljava/util/List;
+}
+
+public final class dev/pyrlyn/kmpgraal/gradle/NativeImageReleaseVerifier {
+	public static final field HEADER_BYTES_TO_READ I
+	public static final field INSTANCE Ldev/pyrlyn/kmpgraal/gradle/NativeImageReleaseVerifier;
+	public static final field SKIP_SMOKE_ARGUMENT Ljava/lang/String;
+	public static final fun main ([Ljava/lang/String;)V
+	public static final fun verify (Ljava/nio/file/Path;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/nio/file/Path;Ljava/util/List;Ljava/time/Duration;)V
+	public static final fun verify (Ljava/nio/file/Path;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/nio/file/Path;Ljava/util/List;Ljava/time/Duration;Z)V
+	public static synthetic fun verify$default (Ljava/nio/file/Path;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/nio/file/Path;Ljava/util/List;Ljava/time/Duration;ZILjava/lang/Object;)V
+}
+
+public abstract class dev/pyrlyn/kmpgraal/gradle/VerifyNativeReleaseImage : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getExpectedFormat ()Lorg/gradle/api/provider/Property;
+	public abstract fun getGraalVmHome ()Lorg/gradle/api/provider/Property;
+	public abstract fun getImageFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getPinnedGraalVmCeVersion ()Lorg/gradle/api/provider/Property;
+	public abstract fun getPinnedGraalVmJdkVersion ()Lorg/gradle/api/provider/Property;
+	public abstract fun getSmokeArguments ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getSmokeTimeoutSeconds ()Lorg/gradle/api/provider/Property;
+	public final fun verify ()V
+}
+
+public abstract class dev/pyrlyn/kmpgraal/gradle/reachability/ReachabilityExtension {
+	public static final field Companion Ldev/pyrlyn/kmpgraal/gradle/reachability/ReachabilityExtension$Companion;
+	public static final field NAME Ljava/lang/String;
+	public fun <init> ()V
+	public abstract fun getBundledProfiles ()Lorg/gradle/api/provider/Property;
+	public abstract fun getContracts ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getFailOnMismatch ()Lorg/gradle/api/provider/Property;
+	public abstract fun getMode ()Lorg/gradle/api/provider/Property;
+}
+
+public final class dev/pyrlyn/kmpgraal/gradle/reachability/ReachabilityExtension$Companion {
+}
+
+public abstract class dev/pyrlyn/kmpgraal/gradle/reachability/ReachabilityInventoryTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getBuildOutput ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getClasspathOrder ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getConfigurationDirectories ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getCoordinates ()Lorg/gradle/api/provider/ListProperty;
+	public abstract fun getFeatureEnabled ()Lorg/gradle/api/provider/Property;
+	public abstract fun getFeatureReport ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getGradleUserHome ()Lorg/gradle/api/file/DirectoryProperty;
+	public abstract fun getImageClasspath ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getJavaRelease ()Lorg/gradle/api/provider/Property;
+	public abstract fun getJsonFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getMarkdownFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getRootDirectory ()Lorg/gradle/api/file/DirectoryProperty;
+	public abstract fun getTarget ()Lorg/gradle/api/provider/MapProperty;
+}
+
+public abstract class dev/pyrlyn/kmpgraal/gradle/reachability/ReachabilityPlanTask : org/gradle/api/DefaultTask {
+	public fun <init> ()V
+	public abstract fun getArchitecture ()Lorg/gradle/api/provider/Property;
+	public abstract fun getBundledProfiles ()Lorg/gradle/api/provider/Property;
+	public abstract fun getContracts ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getFailOnMismatch ()Lorg/gradle/api/provider/Property;
+	public abstract fun getFeatureEnabled ()Lorg/gradle/api/provider/Property;
+	public abstract fun getGeneratedDirectory ()Lorg/gradle/api/file/DirectoryProperty;
+	public abstract fun getImageClasspath ()Lorg/gradle/api/file/ConfigurableFileCollection;
+	public abstract fun getInventory ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getJavaRelease ()Lorg/gradle/api/provider/Property;
+	public abstract fun getJsonFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getMarkdownFile ()Lorg/gradle/api/file/RegularFileProperty;
+	public abstract fun getMode ()Lorg/gradle/api/provider/Property;
+	public abstract fun getOperatingSystem ()Lorg/gradle/api/provider/Property;
+}
+
+public final class dev/pyrlyn/kmpgraal/gradle/reachability/ReachabilityTasks {
+	public static final field BUILD_OUTPUT_PROPERTY Ljava/lang/String;
+	public static final field FEATURE_REPORT_PROPERTY Ljava/lang/String;
+	public static final field INSTANCE Ldev/pyrlyn/kmpgraal/gradle/reachability/ReachabilityTasks;
+	public static final field INVENTORY_PROPERTY Ljava/lang/String;
+	public static final field INVENTORY_TASK Ljava/lang/String;
+	public static final field MODE_PROPERTY Ljava/lang/String;
+	public static final field PLAN_TASK Ljava/lang/String;
+	public static final fun registerInventory (Lorg/gradle/api/Project;Ljava/lang/String;Lorg/gradle/api/provider/Provider;)Lorg/gradle/api/tasks/TaskProvider;
+	public static final fun registerPlan (Lorg/gradle/api/Project;Ljava/lang/String;Lorg/gradle/api/provider/Provider;Ldev/pyrlyn/kmpgraal/gradle/reachability/ReachabilityExtension;)Lorg/gradle/api/tasks/TaskProvider;
+}
+

@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     alias(libs.plugins.kotlinJvm)
@@ -9,6 +10,9 @@ group = "io.github.pyrlyn"
 version = libs.versions.kmpGraalNative.get()
 kotlin {
     jvmToolchain(21)
+    // `check` compares the public API with api/*.api; after an intended change run updateKotlinAbi.
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation()
     compilerOptions {
         // Java callers can pass null, and the contract answers with the NullPointerException
         // messages of Objects.requireNonNull, not with the compiler-generated parameter check.

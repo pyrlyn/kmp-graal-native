@@ -72,6 +72,20 @@ refreshing the baseline. It is a descriptor-level gate, not a proof of
 behavioral compatibility or downstream Kotlin exhaustive-switch safety.
 The separate real consumer and C ABI tests exercise behavior.
 
+Two checks keep a new public class from slipping past that list:
+
+- The Kotlin modules (`gradle-plugin`, `access-api`, `access-codegen`) commit their whole public API
+  as `<module>/api/*.api`. Their `check` compares it with the code, so a pull request fails at once.
+  After an intended change, run `./sample/gradlew -p <module> updateKotlinAbi` and review the diff.
+  The dump leaves out Kotlin `internal` declarations.
+- For the Java modules (`compose-feature`, `runtime`), `scripts/api-snapshot.py` refuses a public
+  class of the jar that its list does not name.
+
+The dumps show four public types of the plugin that `docs/API_PUBLIC.txt` never listed:
+`VerifyNativeReleaseImage`, `NativeImageBinaryFormats`, `NativeImageReleaseProfile` and
+`NativeImageReleaseVerifier`. Decide before the first release whether consumers may use them;
+if not, make them `internal`.
+
 Timestamps and archive entry order are normalized. The staging audit rebuilds
 each binary/source archive and compares SHA-256 bytes on the same toolchain
 and workspace, then inspects actual staged package contents. This is same-host
