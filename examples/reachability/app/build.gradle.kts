@@ -7,7 +7,11 @@ java { toolchain { languageVersion.set(JavaLanguageVersion.of(21)) } }
 val entryPoint = providers.gradleProperty("fixtureMain").orElse("fixture.Main")
 val contract = providers.gradleProperty("fixtureContract").orElse("reachability/fixture-contract.json")
 
-dependencies { implementation(project(":assets")) }
+// Order matters: both jars have files/shared.txt, and a lookup finds the one that comes first.
+dependencies {
+    implementation(project(":assets"))
+    implementation(project(":more-assets"))
+}
 
 // A resources contract pins its jar by hash, so the fixture writes it from the jar it describes.
 // -PassetsContract picks what the contract claims: the truth, another jar, another platform, or a lie.
@@ -32,13 +36,18 @@ val assetsContract = tasks.register("assetsContract") {
         val sha256 = if (variant.get() == "stale") "0".repeat(64) else actual
         val platform = if (variant.get() == "foreign") "plan9" else os
         val (kept, excluded) = if (variant.get() == "wrong") "unused" to "used" else "used" to "unused"
-        val entry = "composeResources/fixture.assets/files"
+        val root = "composeResources/fixture.assets"
+        val entry = "$root/files"
+        // values-pl is kept although the fixture never selects that locale: a run that does not ask
+        // for a translation is no proof that no user will.
+        val keep = listOf("$entry/$kept.txt", "$entry/shared.txt") +
+            listOf("values", "values-de", "values-pl").map { "$root/$it/greeting.txt" }
         output.get().asFile.writeText(
             """
             {"schema": 1, "profile": "fixture-assets", "access": "resources",
              "artifacts": [{"name": "${file.name}", "sha256": "$sha256", "os": "$platform", "arch": "$arch"}],
              "resources": [{"artifact": "${file.name}", "os": "$platform", "arch": "$arch",
-               "keep": ["$entry/$kept.txt"],
+               "keep": [${keep.joinToString { "\"$it\"" }}],
                "exclude": [{"name": "$entry/$excluded.txt", "evidence": ["fixture/Main.java reads $kept.txt only"]}]}],
              "unresolved": []}
             """.trimIndent() + "\n"

@@ -6,4 +6,7 @@ inherited: from Child via Parent
 user: application metadata kept
 service: erutxif
 asset: in use
+shared: first jar
+greeting de-AT: Hallo
+greeting ja: Hello
 optional: optional feature present

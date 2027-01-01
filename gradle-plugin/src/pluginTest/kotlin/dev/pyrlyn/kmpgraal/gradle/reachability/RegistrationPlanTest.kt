@@ -486,6 +486,14 @@ object RegistrationPlanTest {
                     "\"arch\": \"arm64\", \"keep\": [\"a.so\"], \"exclude\": [{\"name\": \"a.so\", \"evidence\": [\"x\"]}]}]}",
             ),
         )
+        // A library and its checksum are one unit, whichever of the two the contract gets wrong.
+        fun pair(keep: String, exclude: String) = problems(
+            head + "\"resources\": [{\"artifact\": \"n.jar\", \"os\": \"macos\", \"arch\": \"arm64\", " +
+                "\"keep\": [\"$keep\"], \"exclude\": [{\"name\": \"$exclude\", \"evidence\": [\"x\"]}]}]}",
+        )
+        eq(listOf("n.jar: a.so is kept, but its checksum a.so.sha256 is excluded"), pair("a.so", "a.so.sha256"))
+        eq(listOf("n.jar: a.so is excluded, but its checksum a.so.sha256 is kept"), pair("a.so.sha256", "a.so"))
+        eq(listOf<String>(), pair("a.so", "b.so.sha256"))
         eq(
             listOf("resources entry needs 'artifact', 'os' and 'arch': {\"artifact\": \"n.jar\"}"),
             problems(head + "\"resources\": [{\"artifact\": \"n.jar\"}]}"),

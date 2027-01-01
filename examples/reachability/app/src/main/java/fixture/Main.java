@@ -3,6 +3,8 @@ package fixture;
 import fixture.spi.Codec;
 import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.List;
+import java.util.Locale;
 import java.util.ServiceLoader;
 
 /**
@@ -37,10 +39,29 @@ public final class Main {
             System.out.println("service: " + codec.encode("fixture"));
         }
         // A jar entry requested by a computed name; the jar has a second entry nothing asks for.
-        String asset = "/composeResources/fixture.assets/files/" + name("", "used").substring(1).toLowerCase(java.util.Locale.ROOT) + ".txt";
+        System.out.println("asset: " + read("files/" + computed("used")));
+        // Two jars have this path: the image has to answer like the class path, the first one wins.
+        System.out.println("shared: " + read("files/" + computed("shared")));
+        // Localized text: the region falls back to the language, an unknown language to the default.
+        for (String tag : new String[] {"de-AT", "ja"}) {
+            System.out.println("greeting " + tag + ": " + read(directory(Locale.forLanguageTag(tag)) + "/greeting.txt"));
+        }
+    }
+
+    /** The translations that exist, as generated resource accessors list them: nothing absent is requested. */
+    private static String directory(Locale locale) {
+        return List.of("de", "pl").contains(locale.getLanguage()) ? "values-" + locale.getLanguage() : "values";
+    }
+
+    private static String computed(String file) {
+        return name("", file).substring(1).toLowerCase(Locale.ROOT) + ".txt";
+    }
+
+    private static String read(String path) throws java.io.IOException {
+        String asset = "/composeResources/fixture.assets/" + path;
         try (var in = Main.class.getResourceAsStream(asset)) {
             if (in == null) throw new IllegalStateException("resource " + asset + " is not in the image");
-            System.out.println("asset: " + new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).strip());
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).strip();
         }
     }
 

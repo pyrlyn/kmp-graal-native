@@ -61,7 +61,8 @@ public final class FeatureDirectivesTest {
         return contract;
     }
 
-    private static final Set<String> JAR_ENTRIES = Set.of("native-1.0.jar!lib-arm64.dylib", "native-1.0.jar!lib-x64.dylib");
+    private static final Set<String> JAR_ENTRIES = Set.of("native-1.0.jar!lib-arm64.dylib", "native-1.0.jar!lib-x64.dylib",
+        "native-1.0.jar!lib-arm64.dylib.sha256", "native-1.0.jar!lib-x64.dylib.sha256");
     private static final String NATIVE_JAR = "artifact native-1.0.jar " + HASH + "\n";
 
     private static void resources() {
@@ -98,6 +99,16 @@ public final class FeatureDirectivesTest {
         eq(List.of("resource lib-x64.dylib of native-1.0.jar is both kept and excluded"),
             verified(NATIVE_JAR + "platform macos arm64\nresource-keep native-1.0.jar lib-x64.dylib\n"
                 + "resource-exclude native-1.0.jar lib-x64.dylib\n", hashes).problems);
+        // A library and its checksum are one unit: a loader that asks for one asks for the other.
+        String pair = NATIVE_JAR + "platform macos arm64\nresource-keep native-1.0.jar lib-arm64.dylib\n"
+            + "resource-exclude native-1.0.jar lib-x64.dylib\n";
+        eq(List.of(), verified(pair + "resource-keep native-1.0.jar lib-arm64.dylib.sha256\n"
+            + "resource-exclude native-1.0.jar lib-x64.dylib.sha256\n", hashes).problems);
+        var split = verified(pair + "resource-exclude native-1.0.jar lib-arm64.dylib.sha256\n"
+            + "resource-keep native-1.0.jar lib-x64.dylib.sha256\n", hashes);
+        eq(List.of("resource lib-arm64.dylib of native-1.0.jar is kept, but its checksum lib-arm64.dylib.sha256 is excluded",
+            "resource lib-x64.dylib of native-1.0.jar is excluded, but its checksum lib-x64.dylib.sha256 is kept"), split.problems);
+        eq(null, new FeatureDirectives(List.of(split)).excluding("native-1.0.jar", "lib-x64.dylib"));
         eq(List.of("f:4: expected one 'platform <os> <arch>': platform linux x64"), FeatureDirectives.parse("f",
             FeatureDirectives.HEADER + "\ncontract c fallback\nplatform macos arm64\nplatform linux x64\n").problems());
 

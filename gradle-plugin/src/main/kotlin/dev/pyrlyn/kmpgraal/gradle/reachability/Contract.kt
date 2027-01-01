@@ -65,6 +65,7 @@ internal data class Contract(
     companion object {
         const val SCHEMA = 1
         const val ALL_PLATFORMS = "all"
+        private const val CHECKSUM_SUFFIX = ".sha256"
 
         private val PACKAGE = Regex("[A-Za-z_$][A-Za-z0-9_$]*(\\.[A-Za-z_$][A-Za-z0-9_$]*)*")
         private val TYPE = Regex(PACKAGE.pattern + "(\\[\\])*")
@@ -167,8 +168,20 @@ internal data class Contract(
                     exclude.add(name)
                 }
             }
+            splitChecksums(keep, exclude).forEach { split -> problems.add("$artifact: $split") }
             resources.add(Resources(artifact, platformOs, platformArch, keep.toList(), exclude.toList()))
         }
+
+        /**
+         * A library and its `.sha256` file are requested together, so a contract that keeps one and
+         * excludes the other is wrong about one of them. Keep in sync with FeatureDirectives, which
+         * says the same about directives written by hand.
+         */
+        private fun splitChecksums(keep: List<String>, exclude: List<String>): List<String> =
+            keep.filter { name -> exclude.contains(name + CHECKSUM_SUFFIX) }
+                .map { name -> "$name is kept, but its checksum $name$CHECKSUM_SUFFIX is excluded" } +
+                exclude.filter { name -> keep.contains(name + CHECKSUM_SUFFIX) }
+                    .map { name -> "$name is excluded, but its checksum $name$CHECKSUM_SUFFIX is kept" }
 
         private fun list(value: Any?, key: String, problems: MutableList<String>): List<Any?> {
             if (value == null) return emptyList()

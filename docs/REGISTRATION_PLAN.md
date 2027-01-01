@@ -215,7 +215,12 @@ out of the image only if all of this holds, otherwise everything is embedded as 
    Image target platform;
 3. every `keep` and `exclude` entry exists in the jar, and every excluded entry has `evidence`;
 4. the Feature selects no entry of that jar that the contract does not list. A new file in the jar
-   means the contract no longer describes it.
+   means the contract no longer describes it;
+5. a library and its `.sha256` file are listed together. The loader asks for both, so a contract
+   that keeps one and excludes the other is rejected.
+
+A contract covers one jar. If a second jar has an entry with the same path, the image still embeds
+that path although the contract excludes it, because the Feature registers resources by name.
 
 The build log states the outcome: `contract <id> applied: … excluded resources=<n>`.
 
@@ -271,6 +276,8 @@ excluded. Evidence and what was not verified are in
 | stale contract | `reachability/stale-contract.json` names a method that does not exist |
 | ServiceLoader provider | `fixture.plugins.ReverseCodec`, in the replaced package and not in the contract: Native Image's own service registration must survive |
 | used and unused resource | `:assets` has `used.txt`, read through a computed name, and `unused.txt` |
+| localized resources | `:assets` has `values`, `values-de` and `values-pl`. The run asks for de-AT (falls back to `values-de`) and ja (falls back to `values`); `values-pl` is listed under `keep` and must be embedded although nothing reads it |
+| the same path in two jars | `files/shared.txt` in `:assets` and `:more-assets`: the first jar on the classpath answers, as on the JVM |
 | resources contract for another jar or platform | `-PassetsContract=stale` (wrong hash): every entry stays embedded; `-PassetsContract=foreign` (another OS): `not-applicable` in the plan, and the image is the same one |
 | wrong exclusion | `-PassetsContract=wrong` excludes the entry that is read: the strict run must end on it |
 
@@ -288,8 +295,9 @@ The comparison does not rely on counts alone. Every image is built with the anal
 and `scripts/reachability-compare.py` looks up named members in them: `Greeter.run(String)` must be
 reachable in every image; the unused overloads and both methods of `Unused` must be reachable with
 blanket registration and with a contract that fell back, and unreachable with the exact contract;
-`used.txt` must be embedded everywhere, `unused.txt` everywhere except under the applied resources
-contract. A symbol missing from a stripped executable is not used as evidence.
+`used.txt`, `shared.txt` and the unread `values-pl` greeting must be embedded everywhere, `unused.txt`
+everywhere except under the applied resources contract. A symbol missing from a stripped
+executable is not used as evidence.
 
 ## Limits
 
