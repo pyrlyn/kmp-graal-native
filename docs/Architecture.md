@@ -143,7 +143,9 @@ caller-owned temporary file for native APIs that need a path. See [[RUNTIME_INTE
    native libraries (AWT and related) next to it; the whole output directory is what gets distributed
    ([[PLATFORM_MATRIX]]).
 5. With the `release` profile, `verifyNativeRelease` checks the binary format and the embedded
-   GraalVM version of the produced executable and runs it with the configured smoke arguments.
+   versions of the produced executable and runs it with the configured smoke arguments. The
+   executable must contain the exact pinned GraalVM version and its JDK version; a different
+   GraalVM release on the same JDK is refused.
 
 ## Design decisions
 
