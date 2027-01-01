@@ -1,4 +1,5 @@
 import java.time.Duration
+import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
 
 plugins {
     alias(libs.plugins.kotlinJvm)
@@ -6,7 +7,12 @@ plugins {
 }
 group = "io.github.pyrlyn"
 version = libs.versions.kmpGraalNative.get()
-kotlin { jvmToolchain(21) }
+kotlin {
+    jvmToolchain(21)
+    // `check` compares the public API with api/*.api; after an intended change run updateKotlinAbi.
+    @OptIn(ExperimentalAbiValidation::class)
+    abiValidation()
+}
 java {
     withSourcesJar()
     withJavadocJar()

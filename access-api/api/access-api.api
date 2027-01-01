@@ -1,0 +1,79 @@
+public abstract interface annotation class dev/pyrlyn/kmpgraal/access/AccessExclude : java/lang/annotation/Annotation {
+}
+
+public abstract interface annotation class dev/pyrlyn/kmpgraal/access/AccessFactory : java/lang/annotation/Annotation {
+	public abstract fun key ()Ljava/lang/String;
+}
+
+public abstract interface class dev/pyrlyn/kmpgraal/access/AccessRegistry {
+	public abstract fun factories ()Ljava/util/List;
+	public fun factory (Ljava/lang/String;[Ljava/lang/Class;)Ldev/pyrlyn/kmpgraal/access/FactoryAccess;
+	public abstract fun find (Ljava/lang/String;)Ldev/pyrlyn/kmpgraal/access/TypeAccess;
+	public fun require (Ljava/lang/String;)Ldev/pyrlyn/kmpgraal/access/TypeAccess;
+	public abstract fun schemaVersion ()I
+	public abstract fun types ()Ljava/util/List;
+}
+
+public abstract interface class dev/pyrlyn/kmpgraal/access/ConstructorAccess {
+	public abstract fun newInstance ([Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun parameters ()Ljava/util/List;
+}
+
+public abstract interface class dev/pyrlyn/kmpgraal/access/FactoryAccess {
+	public abstract fun create ([Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun key ()Ljava/lang/String;
+	public abstract fun parameters ()Ljava/util/List;
+}
+
+public abstract interface class dev/pyrlyn/kmpgraal/access/FunctionAccess {
+	public abstract fun invoke (Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun name ()Ljava/lang/String;
+	public abstract fun parameters ()Ljava/util/List;
+}
+
+public abstract interface annotation class dev/pyrlyn/kmpgraal/access/KeepReflection : java/lang/annotation/Annotation {
+	public abstract fun rationale ()Ljava/lang/String;
+}
+
+public final class dev/pyrlyn/kmpgraal/access/ParameterAccess {
+	public static final field Companion Ldev/pyrlyn/kmpgraal/access/ParameterAccess$Companion;
+	public static final field DEFAULT Ljava/lang/Object;
+	public fun <init> (Ljava/lang/String;Ljava/lang/Class;ZZ)V
+	public static final fun defaultMask (Ljava/util/List;[Ljava/lang/Object;)I
+	public final fun isNullable ()Z
+	public final fun isOptional ()Z
+	public static final fun matches (Ljava/util/List;[Ljava/lang/Class;)Z
+	public final fun name ()Ljava/lang/String;
+	public final fun type ()Ljava/lang/Class;
+}
+
+public final class dev/pyrlyn/kmpgraal/access/ParameterAccess$Companion {
+	public final fun defaultMask (Ljava/util/List;[Ljava/lang/Object;)I
+	public final fun matches (Ljava/util/List;[Ljava/lang/Class;)Z
+}
+
+public abstract interface class dev/pyrlyn/kmpgraal/access/PropertyAccess {
+	public abstract fun get (Ljava/lang/Object;)Ljava/lang/Object;
+	public abstract fun isNullable ()Z
+	public abstract fun isWritable ()Z
+	public abstract fun name ()Ljava/lang/String;
+	public abstract fun set (Ljava/lang/Object;Ljava/lang/Object;)V
+	public abstract fun type ()Ljava/lang/Class;
+}
+
+public abstract interface annotation class dev/pyrlyn/kmpgraal/access/StaticAccess : java/lang/annotation/Annotation {
+	public abstract fun key ()Ljava/lang/String;
+}
+
+public abstract interface class dev/pyrlyn/kmpgraal/access/TypeAccess {
+	public fun constructor ([Ljava/lang/Class;)Ldev/pyrlyn/kmpgraal/access/ConstructorAccess;
+	public abstract fun constructors ()Ljava/util/List;
+	public fun function (Ljava/lang/String;[Ljava/lang/Class;)Ldev/pyrlyn/kmpgraal/access/FunctionAccess;
+	public abstract fun functions ()Ljava/util/List;
+	public abstract fun key ()Ljava/lang/String;
+	public abstract fun objectInstance ()Ljava/lang/Object;
+	public abstract fun properties ()Ljava/util/List;
+	public fun property (Ljava/lang/String;)Ldev/pyrlyn/kmpgraal/access/PropertyAccess;
+	public abstract fun type ()Ljava/lang/Class;
+}
+
