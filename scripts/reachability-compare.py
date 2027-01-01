@@ -61,6 +61,9 @@ UNUSED_METHODS = ("fixture.plugins.Greeter#run(int)", "fixture.plugins.Greeter#r
                   "fixture.plugins.Unused#format(java.lang.String,java.lang.Object)")
 USED_RESOURCE = "composeResources/fixture.assets/files/used.txt"
 UNUSED_RESOURCE = "composeResources/fixture.assets/files/unused.txt"
+# Kept by the contract although this run never asks for it: the locale of another user.
+OTHER_LOCALE = "composeResources/fixture.assets/values-pl/greeting.txt"
+SHARED_RESOURCE = "composeResources/fixture.assets/files/shared.txt"
 
 
 def evidence(run_dir):
@@ -77,11 +80,13 @@ def evidence(run_dir):
         require(method not in methods["optimized"], f"optimized: {method} is not in the contract and must be unreachable")
     for name, found in resources.items():
         require(USED_RESOURCE in found, f"{name}: {USED_RESOURCE} is read and must be embedded")
+        require(OTHER_LOCALE in found, f"{name}: {OTHER_LOCALE} is unread here but must stay embedded")
+        require(SHARED_RESOURCE in found, f"{name}: {SHARED_RESOURCE} is in two jars and must be embedded")
     require(UNUSED_RESOURCE in resources["compatibility"] and UNUSED_RESOURCE in resources["assets-stale"],
             f"{UNUSED_RESOURCE} must stay embedded without an applicable resources contract")
     require(UNUSED_RESOURCE not in resources["optimized"], f"optimized: {UNUSED_RESOURCE} must not be embedded")
     print(f"analysis reports: {len(USED_METHODS)} used and {len(UNUSED_METHODS)} unused methods, "
-          "1 used and 1 unused resource are where they must be")
+          "used, unused, localized and duplicate resources are where they must be")
 
 
 def main():

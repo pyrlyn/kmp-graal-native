@@ -35,6 +35,8 @@ final class FeatureDirectives {
     /** Classpath resource, one or more per image; written by the Gradle plugin or by hand. */
     static final String RESOURCE = "META-INF/kmp-graal-native/feature-directives.txt";
     static final String HEADER = "kmp-graal-native-directives 1";
+    /** What Skiko's loader appends to a library name; keep in sync with Contract in the Gradle plugin. */
+    private static final String CHECKSUM_SUFFIX = ".sha256";
     private static final String AMBIGUOUS = "<several different jars of this name>";
 
     enum Access { JNI, REFLECTION }
@@ -131,6 +133,8 @@ final class FeatureDirectives {
                     }
                 }
             }
+            requireWholeChecksumPairs(keptResources, excludedResources, "kept", "excluded");
+            requireWholeChecksumPairs(excludedResources, keptResources, "excluded", "kept");
             var jniTypes = new LinkedHashSet<Class<?>>();
             for (String name : jniClasses) {
                 Class<?> type = find(finder, name);
@@ -162,6 +166,19 @@ final class FeatureDirectives {
             for (Member member : expectedFields) {
                 Field field = field(finder, member);
                 if (field != null) requireDeclared(member, field.getDeclaringClass());
+            }
+        }
+
+        /** A library and its checksum file are requested together: both stay or both go. */
+        private void requireWholeChecksumPairs(Map<String, Set<String>> libraries, Map<String, Set<String>> checksums,
+                                               String libraryIs, String checksumIs) {
+            for (var jar : libraries.entrySet()) {
+                for (String entry : jar.getValue()) {
+                    if (checksums.getOrDefault(jar.getKey(), Set.of()).contains(entry + CHECKSUM_SUFFIX)) {
+                        problem("resource " + entry + " of " + jar.getKey() + " is " + libraryIs + ", but its checksum "
+                            + entry + CHECKSUM_SUFFIX + " is " + checksumIs);
+                    }
+                }
             }
         }
 
