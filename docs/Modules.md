@@ -22,7 +22,7 @@ Hosted Native Image Feature for Compose Desktop and Skiko. Java 21, plain `java-
 - [RegistrationPolicy](../compose-feature/src/main/java/dev/pyrlyn/kmpgraal/RegistrationPolicy.java):
   immutable rules deciding which classes and resources are registered.
 - `ClasspathJarScanner`, `FeatureDirectives`, `RegistrationReport`: package-private helpers for
-  jar scanning, plan directives and the build report.
+  classpath scanning, plan directives and the build report.
 - Depends on `org.graalvm.sdk:nativeimage` as `compileOnly` only.
 - Tests: `policyTest`, `scannerTest`, `reportTest`, `directivesTest` (source set `policyTest`).
 

@@ -51,7 +51,7 @@ flowchart TD
 ### Hosted Feature
 
 [ComposeNativeImageFeature](../compose-feature/src/main/java/dev/pyrlyn/kmpgraal/ComposeNativeImageFeature.java)
-implements `org.graalvm.nativeimage.hosted.Feature`. In `beforeAnalysis` it scans the jars of the
+implements `org.graalvm.nativeimage.hosted.Feature`. In `beforeAnalysis` it scans the
 application classpath (`ClasspathJarScanner`) and asks a `RegistrationPolicy` what to do with each
 entry:
 
@@ -61,6 +61,15 @@ entry:
 | Classes in `androidx.compose.runtime.*` (when Compose is on the classpath) | reflection |
 | Classes in an application package or jar the application opted in | reflection, including invocation of declared members |
 | Skiko native libraries and their `.sha256` files, `icudtl.dat`, `composeResources/**` | resource |
+
+What counts as an entry depends on the kind of classpath element:
+
+| Classpath element | Handling |
+| --- | --- |
+| Jar | every entry |
+| Multi-release jar | the entries the target JDK sees, under their base name, so a class or resource that exists only below `META-INF/versions/` is included |
+| Exploded directory | every file, reported as `<directory name>/`; an application jar stem never matches a directory, an application package does |
+| Named module | refused: the build stops when Compose, Skiko or the Feature was loaded from the module path. An application package without a single class on the classpath only prints a warning |
 
 Application packages and jars are never selected by default. An application opts in by
 subclassing the Feature with `RegistrationPolicy.defaults().withApplicationPackage(...)` or
@@ -136,7 +145,7 @@ caller-owned temporary file for native APIs that need a path. See [[RUNTIME_INTE
    Feature library are on the image classpath.
 2. `nativeCompile` runs. In `optimized` mode the plan task runs first and its generated directory
    is added to the image classpath.
-3. Inside the builder, the Feature scans the classpath jars and registers classes and resources,
+3. Inside the builder, the Feature scans the classpath and registers classes and resources,
    honouring the directives of applied contracts. Native Image also reads the reachability
    metadata shipped by the application and its dependencies.
 4. Native Image writes the executable. For a Compose Desktop image it also writes sidecar

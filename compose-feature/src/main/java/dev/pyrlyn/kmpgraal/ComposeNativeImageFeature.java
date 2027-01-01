@@ -38,6 +38,8 @@ public class ComposeNativeImageFeature implements Feature {
 
     @Override
     public final void beforeAnalysis(BeforeAnalysisAccess access) {
+        ClasspathJarScanner.requireUnnamedModule(ComposeNativeImageFeature.class);
+        ClasspathJarScanner.requireClasspath(access::findClassByName);
         boolean compose = access.findClassByName("androidx.compose.runtime.Composable") != null;
         var report = new RegistrationReport(getClass().getName(), compose, policy);
         // JNI lookups of AWT native code that no Skiko contract lists.
@@ -49,6 +51,10 @@ public class ComposeNativeImageFeature implements Feature {
         for (String problem : directiveProblems) System.err.println("[ComposeNativeImageFeature] directives ignored: " + problem);
         report.addDirectiveProblems(directiveProblems);
         var selection = ClasspathJarScanner.scan(access.getApplicationClassPath(), policy, compose);
+        for (String name : ClasspathJarScanner.unmatchedPackages(selection, policy)) {
+            System.err.println("[ComposeNativeImageFeature] application package " + name
+                + " has no class on the classpath; named modules on the module path are not supported");
+        }
         for (var selected : selection) {
             if (selected.kind() == ClasspathJarScanner.Kind.RESOURCE) directives.requireListed(selected.jarName(), selected.name());
         }
@@ -65,7 +71,7 @@ public class ComposeNativeImageFeature implements Feature {
                         .add(new RegistrationReport.ResourceEntry(jarName, selected.name()));
                     continue;
                 }
-                // Classpath-only scope: named module-path resources need module-qualified metadata.
+                // The Feature is in the unnamed module (checked above), and so is every scanned resource.
                 RuntimeResourceAccess.addResource(ComposeNativeImageFeature.class.getModule(), selected.name());
                 report.add(new RegistrationReport.ResourceEntry(jarName, selected.name()));
                 continue;

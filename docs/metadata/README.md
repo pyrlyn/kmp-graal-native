@@ -50,7 +50,7 @@ Use only for the tested tuple:
 Other hosts / versions are unsupported for this bundle until tested. The Linux x64
 small consumer result is not Linux Compose support. The sample offscreen result is
 not an interactive GUI, arbitrary font/localization, or event/accessibility proof.
-The fallback scanner is not yet a complete module-path or exploded-directory scanner.
+The fallback scanner reads classpath jars and exploded directories; the module path is refused.
 
 For an independent composite consumer on this exact host and dependency tuple,
 add `includeBuild("/path/to/repo/compose-macos-arm64-metadata")` in settings and

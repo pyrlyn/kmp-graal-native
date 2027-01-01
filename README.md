@@ -185,7 +185,7 @@ All tests are plain `main()`-style Java checks (no test framework dependency) an
 `check`:
 
 ```bash
-./sample/gradlew -p compose-feature check   # policyTest (RegistrationPolicy) + reportTest (registration report) + scannerTest (classpath jar scanning) + directivesTest (exact contracts)
+./sample/gradlew -p compose-feature check   # policyTest (RegistrationPolicy) + reportTest (registration report) + scannerTest (classpath scanning) + directivesTest (exact contracts)
 ./sample/gradlew -p runtime check           # runtimeTest
 ./sample/gradlew -p gradle-plugin check     # pluginTest (Gradle TestKit functional checks of the plugin) + reachabilityTest (inventory) + planTest (contracts and registration plan)
 scripts/reachability-smoke.sh               # registration plan fixture on the JVM; add `native` with GRAALVM_HOME for strict images
@@ -204,7 +204,7 @@ KSP's own programmatic entry point, so the processor runs in-process instead of 
 build. The tests themselves are still plain `main()` programs.
 
 `scannerTest` exercises the package-private `ClasspathJarScanner`, which selects resource and
-class entries from classpath jars before `ComposeNativeImageFeature` registers them with the
+class entries from classpath jars and directories before `ComposeNativeImageFeature` registers them with the
 Native Image hosted APIs. `pluginTest` uses Gradle TestKit (part of Gradle itself) with throwaway
 builds under `gradle-plugin/build/testkit` and an isolated Gradle user home there; it checks the
 plugin's dependencies, tasks, Native Image build arguments, KMP target wiring and validation errors,
