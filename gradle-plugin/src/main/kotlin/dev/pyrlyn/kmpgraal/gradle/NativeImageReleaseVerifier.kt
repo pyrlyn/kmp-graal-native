@@ -12,14 +12,16 @@ import java.util.concurrent.TimeUnit
  * Post-build checks for a release Native Image executable.
  *
  * GraalVM version is confirmed in two ways, both without the `strings` tool:
- *  1. The preferred check scans the executable bytes for the UTF-8 encoding of the
- *     pinned GraalVM CE vendor version and the matching JDK version
+ *  1. The executable bytes must contain the UTF-8 encoding of both the pinned GraalVM CE
+ *     vendor version and the matching JDK version
  *     ([NativeImageReleaseProfile.PINNED_GRAALVM_CE_VERSION],
  *     [NativeImageReleaseProfile.PINNED_GRAALVM_JDK_VERSION]). SubstrateVM
  *     embeds the vendor string in the image heap, so this inspects the binary itself.
  *  2. If `GRAALVM_HOME` is set, `$GRAALVM_HOME/bin/native-image --version`
- *     must also mention the same pin, so a mismatched toolchain cannot slip through
- *     if the embedded marker were ever absent.
+ *     must also mention both, so a mismatched toolchain is reported as such.
+ *
+ * Several GraalVM releases can share one JDK version, so the JDK version alone proves nothing. A
+ * version matches only as a whole: `25.4.4.1.1` is found in `25.4.4.1.1+1.1`, not in `25.4.4.1.10`.
  *
  * The HTML `--emit build-report` / `-H:+BuildReport` output is not used:
  * it is not present in GraalVM Community Edition 25.4.4.1.1. The experimental
@@ -68,9 +70,14 @@ object NativeImageReleaseVerifier {
                 "Release native image format is $actualFormat but this host expects $expectedFormat: $imageFile",
             )
         }
-        if (!containsUtf8(imageFile, pinnedCeVersion) && !containsUtf8(imageFile, pinnedJdkVersion)) {
+        if (!containsVersion(imageFile, pinnedCeVersion)) {
             throw IllegalStateException(
-                "Release native image does not embed the pinned GraalVM version ($pinnedCeVersion or $pinnedJdkVersion): $imageFile",
+                "Release native image does not embed the pinned GraalVM version $pinnedCeVersion: $imageFile",
+            )
+        }
+        if (!containsVersion(imageFile, pinnedJdkVersion)) {
+            throw IllegalStateException(
+                "Release native image does not embed the pinned JDK version $pinnedJdkVersion: $imageFile",
             )
         }
         if (graalVmHome != null) {
@@ -86,42 +93,61 @@ object NativeImageReleaseVerifier {
     internal fun readPrefix(file: Path, length: Int): ByteArray =
         Files.newInputStream(file).use { it.readNBytes(length) }
 
+    /** Whether [file] contains [version] as a whole version, see [indexOfVersion]. */
     @JvmStatic
     @Throws(IOException::class)
-    internal fun containsUtf8(file: Path, marker: String): Boolean {
-        val needle = marker.toByteArray(StandardCharsets.UTF_8)
+    internal fun containsVersion(file: Path, version: String): Boolean {
+        val needle = version.toByteArray(StandardCharsets.UTF_8)
         if (needle.isEmpty()) return false
-        // Stream in overlapping chunks so a marker that spans a boundary is still found.
-        val overlap = needle.size - 1
-        var previousTail = ByteArray(0)
+        // Stream in overlapping chunks. The overlap keeps one byte more than the version, so a match
+        // at the end of a chunk is seen again together with the bytes on both sides of it.
+        var tail = ByteArray(0)
+        var tailAtStart = true
         Files.newInputStream(file).use { input ->
             val buffer = ByteArray(SCAN_CHUNK_BYTES)
             while (true) {
                 val read = input.read(buffer)
                 if (read == -1) break
-                val window = ByteArray(previousTail.size + read)
-                System.arraycopy(previousTail, 0, window, 0, previousTail.size)
-                System.arraycopy(buffer, 0, window, previousTail.size, read)
-                if (indexOf(window, needle) >= 0) return true
-                val tail = minOf(overlap, window.size)
-                previousTail = ByteArray(tail)
-                System.arraycopy(window, window.size - tail, previousTail, 0, tail)
+                val window = tail + buffer.copyOf(read)
+                if (indexOfVersion(window, needle, atStart = tailAtStart, atEnd = false) >= 0) return true
+                val kept = minOf(needle.size + 1, window.size)
+                tailAtStart = tailAtStart && kept == window.size
+                tail = window.copyOfRange(window.size - kept, window.size)
             }
         }
-        return false
+        return indexOfVersion(tail, needle, atStart = tailAtStart, atEnd = true) >= 0
     }
 
+    /** Whether [text] contains [version] as a whole version, see [indexOfVersion]. */
     @JvmStatic
-    internal fun indexOf(haystack: ByteArray, needle: ByteArray): Int {
+    internal fun containsVersion(text: String, version: String): Boolean {
+        val needle = version.toByteArray(StandardCharsets.UTF_8)
+        if (needle.isEmpty()) return false
+        return indexOfVersion(text.toByteArray(StandardCharsets.UTF_8), needle, atStart = true, atEnd = true) >= 0
+    }
+
+    /**
+     * Index of the first [needle] in [haystack] that is not part of a longer version number, so the
+     * bytes around it are neither digits nor dots. [atStart] and [atEnd] tell whether the haystack
+     * begins and ends where the scanned data does; a match at any other edge is not decided here.
+     */
+    private fun indexOfVersion(haystack: ByteArray, needle: ByteArray, atStart: Boolean, atEnd: Boolean): Int {
         var i = 0
         while (i + needle.size <= haystack.size) {
             var j = 0
             while (j < needle.size && haystack[i + j] == needle[j]) j++
-            if (j == needle.size) return i
+            if (j == needle.size) {
+                val end = i + needle.size
+                val startsVersion = if (i == 0) atStart else !isVersionByte(haystack[i - 1])
+                val endsVersion = if (end == haystack.size) atEnd else !isVersionByte(haystack[end])
+                if (startsVersion && endsVersion) return i
+            }
             i++
         }
         return -1
     }
+
+    private fun isVersionByte(byte: Byte): Boolean = byte == '.'.code.toByte() || byte in '0'.code.toByte()..'9'.code.toByte()
 
     @JvmStatic
     @Throws(IOException::class, InterruptedException::class)
@@ -152,9 +178,14 @@ object NativeImageReleaseVerifier {
             if (process.exitValue() != 0) {
                 throw IllegalStateException("native-image --version failed: $output")
             }
-            if (!output.contains(pinnedCeVersion) && !output.contains(pinnedJdkVersion)) {
+            if (!containsVersion(output, pinnedCeVersion)) {
                 throw IllegalStateException(
-                    "GRAALVM_HOME native-image --version does not mention the pinned version $pinnedCeVersion or $pinnedJdkVersion:\n$output",
+                    "GRAALVM_HOME native-image --version does not mention the pinned GraalVM version $pinnedCeVersion:\n$output",
+                )
+            }
+            if (!containsVersion(output, pinnedJdkVersion)) {
+                throw IllegalStateException(
+                    "GRAALVM_HOME native-image --version does not mention the pinned JDK version $pinnedJdkVersion:\n$output",
                 )
             }
         } finally {

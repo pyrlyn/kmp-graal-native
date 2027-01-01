@@ -108,18 +108,41 @@ object NativeImageReleaseVerifierTest {
             val elfWrongFormat = write(dir, "elf-as-macho", be(formats.ELF_MAGIC), profile.PINNED_GRAALVM_CE_VERSION)
             fails("expects " + formats.FORMAT_MACHO) { verify(elfWrongFormat, formats.FORMAT_MACHO) }
 
+            // The strings a real image of the pinned release embeds.
+            val ce = profile.PINNED_GRAALVM_CE_VERSION
+            val jdk = profile.PINNED_GRAALVM_JDK_VERSION
             val versioned = write(
-                dir, "elf-versioned", be(formats.ELF_MAGIC),
-                "vendor GraalVM CE " + profile.PINNED_GRAALVM_CE_VERSION + " end",
+                dir, "elf-versioned", be(formats.ELF_MAGIC), "com.oracle.svm.core.VM=GraalVM CE $ce+1.1\u0000$jdk\u0000",
             )
-            isTrue(NativeImageReleaseVerifier.containsUtf8(versioned, profile.PINNED_GRAALVM_CE_VERSION), "embedded vendor version")
+            NativeImageReleaseVerifier.verify(
+                versioned, formats.FORMAT_ELF, ce, jdk, null, emptyList(), Duration.ofSeconds(1), runSmoke = false,
+            )
+            checks++
 
-            // Marker that straddles a 64KiB chunk boundary.
-            val overlap = dir.resolve("overlap")
-            val prefix = ByteArray(NativeImageReleaseVerifier.SCAN_CHUNK_BYTES - 3) { 'x'.code.toByte() }
-            val marker = profile.PINNED_GRAALVM_JDK_VERSION.toByteArray(StandardCharsets.UTF_8)
-            Files.write(overlap, prefix + marker)
-            isTrue(NativeImageReleaseVerifier.containsUtf8(overlap, profile.PINNED_GRAALVM_JDK_VERSION), "chunk-boundary marker")
+            // Another GraalVM release on the same JDK, and one whose version only starts or ends like the pin.
+            val jdkOnly = write(dir, "elf-jdk-only", be(formats.ELF_MAGIC), "GraalVM CE 0.0.0+1.1\u0000$jdk\u0000")
+            fails("pinned GraalVM version $ce") { verify(jdkOnly, formats.FORMAT_ELF) }
+            for (other in listOf("${ce}0", "$ce.2", "1$ce", "1.$ce")) {
+                val longer = write(dir, "elf-$other", be(formats.ELF_MAGIC), "GraalVM CE $other+1.1\u0000$jdk\u0000")
+                fails("pinned GraalVM version $ce") { verify(longer, formats.FORMAT_ELF) }
+            }
+            val otherJdk = write(dir, "elf-other-jdk", be(formats.ELF_MAGIC), "GraalVM CE $ce+1.1\u0000${jdk}0\u0000")
+            fails("pinned JDK version $jdk") { verify(otherJdk, formats.FORMAT_ELF) }
+
+            // A version is found, and its neighbours are respected, wherever the 64KiB chunks split it.
+            val chunk = NativeImageReleaseVerifier.SCAN_CHUNK_BYTES
+            val split = dir.resolve("split")
+            for (start in chunk - ce.length - 2..chunk + 2) {
+                val filler = "x".repeat(start)
+                for ((text, expected) in listOf(
+                    ce to true, "$ce+1.1" to true, "${ce}0" to false, "$ce." to false, "1$ce" to false, "$ce.0 $ce" to true,
+                )) {
+                    Files.writeString(split, filler + text)
+                    eq(expected, NativeImageReleaseVerifier.containsVersion(split, ce))
+                }
+            }
+            Files.writeString(split, ce)
+            isTrue(NativeImageReleaseVerifier.containsVersion(split, ce), "the version is the whole file")
 
             // Smoke: reuse a real host executable that exits 0. Format/version are tested separately.
             val echo = Path.of("/bin/echo")
@@ -134,7 +157,9 @@ object NativeImageReleaseVerifierTest {
 
             // Toolchain check: a native-image that never exits must hit the timeout, not hang the build.
             if (Files.isRegularFile(Path.of("/bin/sh")) && !System.getProperty("os.name").lowercase(Locale.ROOT).contains("windows")) {
-                val goodHome = fakeNativeImage(dir.resolve("graal-good"), "echo 'native-image " + profile.PINNED_GRAALVM_JDK_VERSION + "'")
+                val goodHome = fakeNativeImage(
+                    dir.resolve("graal-good"), "echo 'native-image $jdk'; echo 'Substrate VM GraalVM CE $ce+1.1 (build $jdk+1, serial gc)'",
+                )
                 NativeImageReleaseVerifier.assertToolchainVersion(
                     goodHome, profile.PINNED_GRAALVM_CE_VERSION, profile.PINNED_GRAALVM_JDK_VERSION,
                 )
@@ -144,6 +169,12 @@ object NativeImageReleaseVerifierTest {
                     NativeImageReleaseVerifier.assertToolchainVersion(
                         wrongHome, profile.PINNED_GRAALVM_CE_VERSION, profile.PINNED_GRAALVM_JDK_VERSION,
                     )
+                }
+                val sameJdkHome = fakeNativeImage(
+                    dir.resolve("graal-same-jdk"), "echo 'native-image $jdk'; echo 'Substrate VM GraalVM CE ${ce}0+1.1 (build $jdk+1, serial gc)'",
+                )
+                fails("pinned GraalVM version $ce") {
+                    NativeImageReleaseVerifier.assertToolchainVersion(sameJdkHome, ce, jdk)
                 }
                 val hungHome = fakeNativeImage(dir.resolve("graal-hung"), "exec sleep 30")
                 val started = System.nanoTime()
