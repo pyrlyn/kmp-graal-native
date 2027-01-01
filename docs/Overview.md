@@ -68,8 +68,8 @@ Known gaps, as stated in the existing documents:
 - macOS x64 is neither built nor tested.
 - Reflection on Compose and Skiko classes is still registered package-wide; no contract is
   shipped for it.
-- The classpath scanner reads jars only. Named modules, exploded class directories and
-  multi-release overrides are not handled ([[RESEARCH#Proposed layers]]).
+- Named modules are not supported: the Feature stops the build when Compose, Skiko or the Feature
+  itself is on the module path ([[Architecture#Hosted Feature]]).
 - Public publication, a release version and the support matrix are open release gates
   ([[RELEASE_PREPARATION#Release checklist]]).
 

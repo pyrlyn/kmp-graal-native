@@ -11,8 +11,10 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.jar.Attributes;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
+import java.util.jar.Manifest;
 import java.util.stream.Stream;
 
 /** main()-style checks for classpath jar scanning, no test framework dependency. */
@@ -54,7 +56,7 @@ public final class ClasspathJarScannerTest {
             SKIKO_CLASS, SKIA_CLASS, MULTI_RELEASE_CLASS, MODULE_INFO, SKIKO_LIBRARY, ICU_DATA);
         Path compose = jar(work.resolve("runtime-desktop.jar"), COMPOSE_RUNTIME_CLASS, COMPOSE_RESOURCE);
         Path app = jar(work.resolve("shared-desktop-1.0.jar"), APP_CLASS, OTHER_CLASS, UNRELATED_RESOURCE);
-        Path classesDir = Files.createDirectories(work.resolve("classes.jar")); // directory, not a jar file
+        Path classesDir = Files.createDirectories(work.resolve("classes.jar")); // an empty directory, not a jar file
         Path notJar = Files.writeString(work.resolve("notes.txt"), "not a jar");
         List<Path> classPath = List.of(skiko, classesDir, notJar, compose, app);
 
@@ -88,6 +90,17 @@ public final class ClasspathJarScannerTest {
         // Multi-release and module-info entries are never independent classes.
         eq(false, defaults.stream().anyMatch(e -> e.contains("META-INF") || e.contains("module-info")));
 
+        explodedDirectory(work);
+        multiRelease(work);
+        namedModules();
+
+        // Opted-in packages without a single class on the classpath are named, resources do not count.
+        eq(List.of(), ClasspathJarScanner.unmatchedPackages(
+            ClasspathJarScanner.scan(classPath, appPolicy, true), appPolicy));
+        var absent = appPolicy.withApplicationPackage("com.example.ap").withApplicationPackage("composeResources");
+        eq(List.of("com.example.ap", "composeResources"), ClasspathJarScanner.unmatchedPackages(
+            ClasspathJarScanner.scan(classPath, absent, true), absent));
+
         // Empty classpath.
         eq(List.of(), scan(List.of(), RegistrationPolicy.defaults(), true));
 
@@ -100,6 +113,66 @@ public final class ClasspathJarScannerTest {
         } catch (IllegalStateException expected) {
             eq(true, expected.getMessage().startsWith("Cannot read application classpath jar: "));
             eq(true, expected.getCause() instanceof IOException);
+        }
+    }
+
+    /** A directory is scanned like a jar, sorted by path, and is never mistaken for a jar of its name. */
+    private static void explodedDirectory(Path work) throws IOException {
+        Path classes = work.resolve("exploded/shared-main.jar");
+        for (String name : List.of(SKIKO_CLASS, MULTI_RELEASE_CLASS, MODULE_INFO, SKIKO_LIBRARY, COMPOSE_RUNTIME_CLASS,
+            COMPOSE_RESOURCE, APP_CLASS, OTHER_CLASS, UNRELATED_RESOURCE)) {
+            Path file = classes.resolve(name);
+            Files.createDirectories(file.getParent());
+            Files.writeString(file, name);
+        }
+        var policy = RegistrationPolicy.defaults().withApplicationPackage("com.example.app").withApplicationJarStem("shared");
+        eq(List.of(
+            "CLASS shared-main.jar/ androidx.compose.runtime.Composer REFLECTION",
+            "CLASS shared-main.jar/ com.example.app.Main REFLECTION",
+            "RESOURCE shared-main.jar/ " + COMPOSE_RESOURCE,
+            "RESOURCE shared-main.jar/ " + SKIKO_LIBRARY,
+            "CLASS shared-main.jar/ org.jetbrains.skiko.SkiaLayer JNI_AND_REFLECTION"
+        ), scan(List.of(classes), policy, true));
+    }
+
+    /** Entries for the running JDK or older appear once, under their base name; newer ones do not. */
+    private static void multiRelease(Path work) throws IOException {
+        int running = Runtime.version().feature();
+        String[] entries = {
+            SKIKO_CLASS,
+            "META-INF/versions/9/" + SKIKO_CLASS,
+            "META-INF/versions/9/" + SKIA_CLASS,
+            "META-INF/versions/" + running + "/" + COMPOSE_RESOURCE,
+            "META-INF/versions/" + (running + 1) + "/" + COMPOSE_RUNTIME_CLASS,
+        };
+        var manifest = new Manifest();
+        manifest.getMainAttributes().put(Attributes.Name.MANIFEST_VERSION, "1.0");
+        manifest.getMainAttributes().put(Attributes.Name.MULTI_RELEASE, "true");
+        eq(List.of(
+            "CLASS mr.jar org.jetbrains.skiko.SkiaLayer JNI_AND_REFLECTION",
+            "CLASS mr.jar org.jetbrains.skia.Canvas JNI_AND_REFLECTION",
+            "RESOURCE mr.jar " + COMPOSE_RESOURCE
+        ), scan(List.of(jar(work.resolve("mr.jar"), manifest, entries)), RegistrationPolicy.defaults(), true));
+        // Without the manifest attribute the versioned entries are inert.
+        eq(List.of("CLASS plain.jar org.jetbrains.skiko.SkiaLayer JNI_AND_REFLECTION"),
+            scan(List.of(jar(work.resolve("plain.jar"), entries)), RegistrationPolicy.defaults(), true));
+    }
+
+    /** Library classes from a named module stop the build; absent, unlinkable or classpath ones do not. */
+    private static void namedModules() {
+        ClasspathJarScanner.requireClasspath(name -> null);
+        ClasspathJarScanner.requireClasspath(name -> ClasspathJarScannerTest.class);
+        ClasspathJarScanner.requireClasspath(name -> { throw new NoClassDefFoundError(name); });
+        for (String library : List.of("androidx.compose.runtime.Composable", "org.jetbrains.skiko.SkiaLayer", "org.jetbrains.skia.Canvas")) {
+            checks++;
+            try {
+                // Any class of a named module will do; java.lang.String is in java.base.
+                ClasspathJarScanner.requireClasspath(name -> name.equals(library) ? String.class : null);
+                throw new AssertionError("expected IllegalStateException for " + library);
+            } catch (IllegalStateException expected) {
+                eq(true, expected.getMessage().contains("java.lang.String is in the named module java.base."));
+                eq(true, expected.getMessage().contains("on the classpath (-cp)"));
+            }
         }
     }
 
@@ -116,7 +189,12 @@ public final class ClasspathJarScannerTest {
     }
 
     private static Path jar(Path path, String... entries) throws IOException {
-        try (OutputStream out = Files.newOutputStream(path); var jar = new JarOutputStream(out)) {
+        return jar(path, null, entries);
+    }
+
+    private static Path jar(Path path, Manifest manifest, String... entries) throws IOException {
+        try (OutputStream out = Files.newOutputStream(path);
+             var jar = manifest == null ? new JarOutputStream(out) : new JarOutputStream(out, manifest)) {
             for (String name : entries) {
                 jar.putNextEntry(new JarEntry(name));
                 jar.write(name.getBytes(StandardCharsets.UTF_8));

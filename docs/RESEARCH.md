@@ -61,9 +61,9 @@ run with reusable Compose/Skiko logic.
 3. **Reachability metadata and platform adapter**: prove minimal metadata using real
    native execution and strict missing-registration detection. Decide which records
    belong to Compose/Skiko upstream, which to this library, and which to app code.
-   Validate platform-specific AWT and Skiko resources. Named modules, exploded class
-   directories, multi-release overrides and duplicate-class precedence are explicit
-   gaps of the initial classpath-jar scanner; do not assert arbitrary classpath support.
+   Validate platform-specific AWT and Skiko resources. Named modules are refused, and
+   duplicate-class precedence is an explicit gap of the classpath scanner; exploded class
+   directories and multi-release jars are scanned ([[Architecture#Hosted Feature]]).
 4. **Distribution**: retain generated library directory including AWT native sidecars
    and test from a relocated directory on each real OS/architecture; distinguish
    headless image checks from actual window launch (and interactions in later tests).
