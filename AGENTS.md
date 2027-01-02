@@ -2,6 +2,13 @@
 
 If an AGENTS.md or CLAUDE.md exists higher in the tree, follow it too; on conflict, ask the creator.
 
+Before changing this repository, read the [organization-wide policy](https://github.com/pyrlyn/.github/blob/main/docs/Home.md),
+including Markdown filenames, toolchains, verification and accepted pull request rules.
+Follow the applicable [Kotlin/Gradle profile](https://github.com/pyrlyn/.github/blob/main/docs/profiles/kotlin.md)
+and [CUE-generated CI profile](https://github.com/pyrlyn/.github/blob/main/docs/profiles/ci-cue.md).
+Follow more-specific local and nested agent instructions as well. Do not silently override mandatory
+organization safety or owner rules; ask the maintainer if instructions conflict.
+
 ## What this repo is
 
 Experimental tooling for building Compose Multiplatform desktop applications (the Kotlin JVM
@@ -25,24 +32,16 @@ Gradle build, run through the wrapper in `sample/`.
 
 ## Documentation
 
-Docs and specs are kept in Obsidian format. The repository root is the vault (`.obsidian/`);
-notes live in `docs/` and start from `docs/Home.md`.
-
-- Every note starts with YAML frontmatter: `title` and `tags` (the repository name plus the note
-  type: `moc`, `overview`, `architecture`, `module`, `guide`, `reference`, `spec`, `research` or
-  `adr`).
-- Link notes with wiki-links (`[[Note]]`, `[[Note#Heading]]`, `[[Note|text]]`) and embed with
-  `![[file]]`. Use Markdown links only for URLs and for source files and folders.
-- Every new note is linked from `docs/Home.md` or from a note it links to. No orphan notes and no
-  broken wiki-links.
-- `README.md`, `AGENTS.md`, `CONTRIBUTING.md`, the changelog and the plan files stay plain GitHub
-  Markdown.
-- A change that alters behavior a note describes updates that note in the same pull request.
+The repository root is the Obsidian vault (`.obsidian/`); notes live in `docs/` and start from
+`docs/Home.md`. Follow the [organization Markdown vault rules](https://github.com/pyrlyn/.github/blob/main/docs/markdown-vault.md).
+Use wiki-links and embeds for internal vault notes; use Markdown links only for external URLs and
+source files and folders. Preserve these repository-specific paths and conventions.
 
 ## CI workflows
 
-`.github/workflows/*.yml` are generated from the CUE package in `ci/cue`, which takes the shared
-rules from [pyrlyn/ci](https://github.com/pyrlyn/ci). Edit the CUE, never the YAML:
+`.github/workflows/*.yml` are generated from the CUE package in `ci/cue`, using
+[pyrlyn/ci](https://github.com/pyrlyn/ci). Follow the [organization CI rules](https://github.com/pyrlyn/.github/blob/main/docs/ci-and-infra.md)
+and use these exact repository commands:
 
 ```bash
 bash ci/cue/gen.sh         # write the workflows
