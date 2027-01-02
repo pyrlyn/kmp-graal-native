@@ -13,6 +13,7 @@ reachability metadata only. This note is the map of the vault.
 ## Start here
 
 - [[Overview]]: what the project is, what works today and what does not.
+- [[remaining-work|Remaining work]]: what is left before a first release and after it, in order.
 - [[Architecture]]: the components and how a native image build flows through them.
 - [[Modules]]: every Gradle build in the repository, with entry points.
 - [[Build]]: toolchain pins, build and test commands, what CI runs.
